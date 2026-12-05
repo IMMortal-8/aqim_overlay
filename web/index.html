@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-ui-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>أَقِمْ — تذكير الصلاة للاعبين</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" aria-label="التنقل الرئيسي">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <path d="M21.8 19.6A9.5 9.5 0 0 1 11.4 7.3a10.2 10.2 0 1 0 13.3 13.3c-.9.3-1.9.1-2.9-1Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">أَقِمْ</span>
+          <span class="brand-sub" id="sidebar-version">الإصدار 2.0.0</span>
+        </div>
+      </div>
+
+      <div class="overlay-quick-status">
+        <div class="status-info">
+          <span class="status-dot" id="overlay-status-dot"></span>
+          <span id="overlay-status-text">الأوفرلاي مفعّل</span>
+        </div>
+        <input type="checkbox" switch id="quick-overlay-toggle" class="aqim-switch" aria-label="تفعيل أو إيقاف الأوفرلاي">
+      </div>
+
+      <nav class="nav-list" role="tablist" aria-label="أقسام التطبيق">
+        <button type="button" class="nav-item active" data-view="dashboard" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>الرئيسية والمواقيت</span>
+        </button>
+        <button type="button" class="nav-item" data-view="location" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>
+          <span>المدينة والموقع</span>
+        </button>
+        <button type="button" class="nav-item" data-view="mosque" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M6 20v-7l6-5 6 5v7M10 20v-5h4v5M12 3v3"/></svg>
+          <span>أوقات المسجد</span>
+        </button>
+        <button type="button" class="nav-item" data-view="overlay" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <span>الأوفرلاي والمظهر</span>
+        </button>
+        <button type="button" class="nav-item" data-view="alerts" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>التنبيهات والصوت</span>
+        </button>
+        <button type="button" class="nav-item" data-view="updates" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span>الإعدادات والتحديث</span>
+          <span class="nav-badge hidden" id="update-nav-badge">جديد</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn-ghost btn-sm" id="btn-open-onboarding">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>الجولة التعريفية</span>
+        </button>
+        <button type="button" class="btn-danger-ghost btn-sm" id="btn-quit-app">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span>إنهاء التطبيق</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-right">
+          <button type="button" class="city-pill" id="topbar-city-btn" title="تغيير المدينة">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>
+            <span id="topbar-city-name">الرياض</span>
+            <span class="pill-edit-hint">تغيير</span>
+          </button>
+          <div class="date-meta">
+            <span id="topbar-hijri" class="hijri-text">--</span>
+            <span class="dot-sep">•</span>
+            <span id="topbar-gregorian" class="greg-text">--</span>
+          </div>
+        </div>
+        <div class="topbar-left">
+          <span class="source-pill" id="topbar-source">حساب فلكي محلي</span>
+          <button type="button" class="btn-icon" id="btn-refresh-times" title="تحديث المواقيت">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable View Container -->
+      <div class="content-scroll">
+        <!-- VIEW 1: DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="hero-card" id="hero-card" data-urgency="calm">
+            <div class="hero-main">
+              <div class="hero-text">
+                <span class="hero-badge" id="hero-badge">🕌 الصلاة القادمة</span>
+                <h1 class="hero-prayer" id="hero-prayer">--</h1>
+                <p class="hero-message" id="hero-message">جاري تحميل مواقيت الصلاة...</p>
+                <span class="hero-sublabel" id="hero-sublabel">--</span>
+              </div>
+              <div class="hero-timer-box">
+                <div class="hero-countdown" id="hero-countdown">--:--</div>
+                <div class="hero-timer-caption" id="hero-timer-caption">متبقي</div>
+              </div>
+            </div>
+            <div class="hero-progress-wrap hidden" id="hero-progress-wrap">
+              <div class="hero-progress-bar">
+                <div class="hero-progress-fill" id="hero-progress-fill"></div>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn-primary" id="btn-dismiss-prayer">
+                <span>✓ صليت / إخفاء التنبيه الحالي</span>
+              </button>
+              <div class="hero-test-group">
+                <button type="button" class="btn-secondary btn-sm" data-preview="pre_adhan">معاينة قبل الأذان</button>
+                <button type="button" class="btn-secondary btn-sm" data-preview="adhan">معاينة الأذان</button>
+                <button type="button" class="btn-warning btn-sm" data-preview="iqamah_urgent">معاينة الإقامة (عاجل)</button>
+                <button type="button" class="btn-ghost btn-sm" data-preview="clear">إخفاء المعاينة</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-header">
+            <div>
+              <h2>مواقيت اليوم</h2>
+              <p class="muted">وقت الشروق اليوم: <strong id="sunrise-time">--:--</strong></p>
+            </div>
+            <button type="button" class="btn-secondary btn-sm" id="btn-goto-mosque">
+              تعديل أوقات المسجد (الأذان والإقامة) ←
+            </button>
+          </div>
+
+          <div class="prayer-grid" id="prayer-grid">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </section>
+
+        <!-- VIEW 2: LOCATION & CALCULATION -->
+        <section class="view" id="view-location">
+          <div class="page-head">
+            <div>
+              <h1>المدينة والموقع</h1>
+              <p class="muted">اختر مدينتك (مثل الأحساء، الرياض، جدة...) أو حدد موقعك تلقائياً لضبط المواقيت بدقة.</p>
+            </div>
+            <button type="button" class="btn-primary" id="btn-detect-location">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+              <span>تحديد موقعي تلقائياً</span>
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="city-toolbar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="city-search-input" placeholder="ابحث عن مدينتك... مثال: الأحساء، الهفوف، الدمام، الرياض" autocomplete="off">
+              </div>
+              <div class="filter-chips" id="region-filters">
+                <button type="button" class="chip active" data-region="all">الكل</button>
+                <button type="button" class="chip" data-region="السعودية">السعودية</button>
+                <button type="button" class="chip" data-region="gulf">الخليج</button>
+                <button type="button" class="chip" data-region="arab">العالم العربي</button>
+              </div>
+            </div>
+
+            <div class="city-grid" id="city-grid">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-title-row">
+                <h3>إحداثيات مخصصة (اختياري)</h3>
+                <input type="checkbox" switch id="chk-custom-coords" class="aqim-switch" aria-label="تفعيل الإحداثيات المخصصة">
+              </div>
+              <p class="muted small">استخدم هذا الخيار إذا لم تكن مدينتك في القائمة أو أردت إحداثيات مسجدك بالضبط.</p>
+              <div class="form-grid" id="custom-coords-fields">
+                <label class="field">
+                  <span>اسم المدينة / الحي</span>
+                  <input type="text" id="input-custom-name" placeholder="مثال: الهفوف — حي السلمانية">
+                </label>
+                <label class="field">
+                  <span>خط العرض (Latitude)</span>
+                  <input type="number" step="0.0001" id="input-custom-lat">
+                </label>
+                <label class="field">
+                  <span>خط الطول (Longitude)</span>
+                  <input type="number" step="0.0001" id="input-custom-lon">
+                </label>
+                <label class="field">
+                  <span>فرق التوقيت (UTC)</span>
+                  <input type="number" step="0.5" min="-12" max="14" id="input-custom-tz">
+                </label>
+              </div>
+              <button type="button" class="btn-secondary btn-sm mt-12" id="btn-save-custom-coords">حفظ الإحداثيات المخصصة</button>
+            </div>
+
+            <div class="card">
+              <h3>طريقة الحساب والمزامنة</h3>
+              <div class="form-stack">
+                <label class="field">
+                  <span>طريقة حساب المواقيت</span>
+                  <select id="select-calc-method"></select>
+                </label>
+                <label class="switch-row">
+                  <div>
+                    <strong>المزامنة عبر الإنترنت (Aladhan API)</strong>
+                    <span class="muted small">يزامن المواقيت يومياً ويحتفظ بنسخة محلية للعمل أوفلاين.</span>
+                  </div>
+                  <input type="checkbox" switch id="chk-use-online" class="aqim-switch">
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: MOSQUE ADJUSTMENTS -->
+        <section class="view" id="view-mosque">
+          <div class="page-head">
+            <div>
+              <h1>تعديل أوقات المسجد (الأذان والإقامة)</h1>
+              <p class="muted">بعض المساجد تتقدم أو تتأخر في الأذان أو تختلف في مدة الإقامة — عدّل كل صلاة وشاهد الوقت الفعلي مباشرة.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="preset-bar">
+              <div class="preset-group">
+                <span class="preset-label">قوالب سريعة للإقامة:</span>
+                <button type="button" class="chip" data-iqamah-preset="saudi">الافتراضي السعودي (25/20/20/10/20)</button>
+                <button type="button" class="chip" data-iqamah-preset="fast">إقامة سريعة (20/15/15/7/15)</button>
+                <button type="button" class="chip" data-iqamah-preset="slow">إقامة متأخرة (30/25/25/12/25)</button>
+              </div>
+              <div class="preset-group">
+                <span class="preset-label">تعديل جماعي للأذان:</span>
+                <button type="button" class="btn-secondary btn-xs" id="btn-adhan-all-minus">-1 دقيقة للكل</button>
+                <button type="button" class="btn-secondary btn-xs" id="btn-adhan-all-plus">+1 دقيقة للكل</button>
+                <button type="button" class="btn-ghost btn-xs" id="btn-adhan-all-reset">تصفير الكل</button>
+              </div>
+            </div>
+
+            <div class="mosque-list" id="mosque-list">
+              <!-- Populated dynamically with per-prayer Adhan & Iqamah steppers -->
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: OVERLAY & APPEARANCE -->
+        <section class="view" id="view-overlay">
+          <div class="page-head">
+            <div>
+              <h1>الأوفرلاي والمظهر</h1>
+              <p class="muted">خصّص شكل الأوفرلاي وموقعه على الشاشة بدون التأثير على لعبك (Click-Through).</p>
+            </div>
+            <div class="head-actions">
+              <button type="button" class="btn-primary btn-sm" data-preview="iqamah_urgent">تجربة على الشاشة الآن</button>
+            </div>
+          </div>
+
+          <!-- Live Simulated Preview -->
+          <div class="card preview-stage">
+            <div class="preview-stage-label">معاينة تفاعلية لشكل الأوفرلاي</div>
+            <div class="mock-overlay" id="mock-overlay" data-theme="glass_dark">
+              <div class="mock-stripe"></div>
+              <div class="mock-body">
+                <div class="mock-top">
+                  <span class="mock-badge" id="mock-badge">⚡ الحق! إقامة العصر</span>
+                  <span class="mock-timer">04:58</span>
+                </div>
+                <p class="mock-msg" id="mock-msg">باقي 5 دقائق وتقام الصلاة — وقف اللعب والحق الجماعة!</p>
+                <div class="mock-progress"><div class="mock-progress-fill"></div></div>
+                <div class="mock-foot">
+                  <span>متبقي على الإقامة</span>
+                  <span>Ctrl+Alt+S للإخفاء</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <h3>وضع العرض</h3>
+              <div class="option-cards" id="display-mode-cards">
+                <button type="button" class="option-card" data-mode="smart">
+                  <strong>ذكي (موصى به)</strong>
+                  <span>يختفي وقت اللعب العادي ويظهر قبل الأذان وقبل الإقامة.</span>
+                </button>
+                <button type="button" class="option-card" data-mode="always_pill">
+                  <strong>شريط مصغّر دائم (Mini Pill)</strong>
+                  <span>شريط صغير جداً في الزاوية يظهر العدّاد دائماً.</span>
+                </button>
+                <button type="button" class="option-card" data-mode="toast_only">
+                  <strong>تنبيهات مؤقتة فقط</strong>
+                  <span>يظهر لثوانٍ معدودة عند كل تنبيه ثم يختفي.</span>
+                </button>
+              </div>
+
+              <h3 class="mt-20">ثيم الأوفرلاي</h3>
+              <div class="theme-swatches" id="overlay-theme-swatches">
+                <button type="button" class="swatch" data-theme="glass_dark"><span class="swatch-dot" style="background:#101824;border-color:#38bdf8"></span>زجاجي داكن</button>
+                <button type="button" class="swatch" data-theme="emerald_night"><span class="swatch-dot" style="background:#0a241f;border-color:#10b981"></span>ليلي زمردي</button>
+                <button type="button" class="swatch" data-theme="royal_gold"><span class="swatch-dot" style="background:#1c170d;border-color:#d9b056"></span>ذهبي ملكي</button>
+                <button type="button" class="swatch" data-theme="cyber_purple"><span class="swatch-dot" style="background:#180f2b;border-color:#a855f7"></span>أرجواني قيمنق</button>
+                <button type="button" class="swatch" data-theme="minimal"><span class="swatch-dot" style="background:#181a1f;border-color:#94a3b8"></span>بسيط شفاف</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>موقع الأوفرلاي على الشاشة</h3>
+              <div class="monitor-picker" id="monitor-picker">
+                <button type="button" class="pos-dot pos-top-right" data-pos="top_right">أعلى اليمين</button>
+                <button type="button" class="pos-dot pos-top-center" data-pos="top_center">أعلى الوسط</button>
+                <button type="button" class="pos-dot pos-top-left" data-pos="top_left">أعلى اليسار</button>
+                <button type="button" class="pos-dot pos-bottom-right" data-pos="bottom_right">أسفل اليمين</button>
+                <button type="button" class="pos-dot pos-bottom-left" data-pos="bottom_left">أسفل اليسار</button>
+              </div>
+
+              <div class="form-stack mt-16">
+                <div class="range-field">
+                  <div class="range-head">
+                    <label for="range-opacity">الشفافية</label>
+                    <span id="val-opacity">92%</span>
+                  </div>
+                  <input type="range" id="range-opacity" min="45" max="100" value="92">
+                </div>
+
+                <div class="field">
+                  <span>الحجم</span>
+                  <div class="segmented" id="scale-segmented">
+                    <button type="button" data-scale="small">صغير</button>
+                    <button type="button" data-scale="medium">متوسط</button>
+                    <button type="button" data-scale="large">كبير</button>
+                  </div>
+                </div>
+
+                <div class="two-col-inline">
+                  <label class="field">
+                    <span>الهامش الأفقي (px)</span>
+                    <input type="number" id="input-margin-x" min="0" max="240" step="4">
+                  </label>
+                  <label class="field">
+                    <span>الهامش العمودي (px)</span>
+                    <input type="number" id="input-margin-y" min="0" max="240" step="4">
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: ALERTS & SOUND -->
+        <section class="view" id="view-alerts">
+          <div class="page-head">
+            <div>
+              <h1>التنبيهات والصوت</h1>
+              <p class="muted">تحكّم في أوقات التنبيه قبل الأذان وقبل الإقامة وأسلوب الرسائل.</p>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <h3>مواعيد التنبيه</h3>
+              <div class="form-stack">
+                <div class="field">
+                  <span>التنبيه قبل الأذان (دقائق)</span>
+                  <div class="chip-selector" id="pre-adhan-chips">
+                    <button type="button" class="chip" data-min="30">30 د</button>
+                    <button type="button" class="chip" data-min="20">20 د</button>
+                    <button type="button" class="chip" data-min="15">15 د</button>
+                    <button type="button" class="chip" data-min="10">10 د</button>
+                    <button type="button" class="chip" data-min="5">5 د</button>
+                    <button type="button" class="chip" data-min="3">3 د</button>
+                  </div>
+                </div>
+
+                <label class="switch-row">
+                  <div>
+                    <strong>إظهار تنبيه عند دخول وقت الأذان</strong>
+                    <span class="muted small">ينبّهك فور دخول الأذان لتستعد وتتوضأ.</span>
+                  </div>
+                  <input type="checkbox" switch id="chk-notify-adhan" class="aqim-switch">
+                </label>
+
+                <div class="field">
+                  <span>التنبيه قبل الإقامة (دقائق)</span>
+                  <div class="chip-selector" id="pre-iqamah-chips">
+                    <button type="button" class="chip" data-min="15">15 د</button>
+                    <button type="button" class="chip" data-min="10">10 د</button>
+                    <button type="button" class="chip" data-min="5">5 د</button>
+                    <button type="button" class="chip" data-min="3">3 د</button>
+                    <button type="button" class="chip" data-min="2">2 د</button>
+                    <button type="button" class="chip" data-min="1">1 د</button>
+                  </div>
+                </div>
+
+                <div class="range-field">
+                  <div class="range-head">
+                    <label for="range-sticky">تثبيت الأوفرلاي في آخر دقائق الإقامة</label>
+                    <span id="val-sticky">5 دقائق</span>
+                  </div>
+                  <input type="range" id="range-sticky" min="0" max="20" value="5">
+                </div>
+
+                <div class="range-field">
+                  <div class="range-head">
+                    <label for="range-toast">مدة بقاء التنبيه المؤقت</label>
+                    <span id="val-toast">12 ثانية</span>
+                  </div>
+                  <input type="range" id="range-toast" min="4" max="60" value="12">
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>أسلوب الرسائل والصوت</h3>
+              <div class="option-cards" id="tone-cards">
+                <button type="button" class="option-card" data-tone="gamer">
+                  <strong>أسلوب قيمنق حماسي 🎮</strong>
+                  <span>«لا تدخل قيم جديد! أذان العصر بعد 5 دقائق»</span>
+                </button>
+                <button type="button" class="option-card" data-tone="classic">
+                  <strong>أسلوب كلاسيكي هادئ 🕌</strong>
+                  <span>«تبقّى 5 دقائق على أذان العصر»</span>
+                </button>
+              </div>
+
+              <div class="divider"></div>
+
+              <label class="switch-row">
+                <div>
+                  <strong>تفعيل نغمات التنبيه الصوتية</strong>
+                  <span class="muted small">نغمة ناعمة غير مزعجة لا تسرق التركيز من اللعبة.</span>
+                </div>
+                <input type="checkbox" switch id="chk-sound-enabled" class="aqim-switch">
+              </label>
+
+              <div class="sound-test-row mt-16">
+                <button type="button" class="btn-secondary btn-sm" id="btn-test-gentle">🔊 تجربة النغمة الهادئة</button>
+                <button type="button" class="btn-warning btn-sm" id="btn-test-urgent">🔔 تجربة النغمة العاجلة</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: APP SETTINGS & REMOTE UPDATES -->
+        <section class="view" id="view-updates">
+          <div class="page-head">
+            <div>
+              <h1>إعدادات التطبيق والتحديث عن بعد</h1>
+              <p class="muted">تحكّم بمظهر الواجهة، التشغيل مع ويندوز، ونظام التحديث التلقائي عن بعد.</p>
+            </div>
+          </div>
+
+          <!-- Remote Updater Card -->
+          <div class="card update-card">
+            <div class="card-title-row">
+              <div>
+                <h3>نظام التحديث عن بعد</h3>
+                <p class="muted small">الإصدار المثبّت حالياً: <strong id="current-version-label">2.0.0</strong></p>
+              </div>
+              <button type="button" class="btn-primary" id="btn-check-updates">
+                <span>التحقق من التحديثات الآن</span>
+              </button>
+            </div>
+
+            <div class="update-status-box" id="update-status-box">
+              <div id="update-status-message">اضغط «التحقق من التحديثات الآن» لفحص وجود إصدار جديد.</div>
+              <div class="update-release-details hidden" id="update-release-details">
+                <div class="release-head">
+                  <strong id="update-latest-version">الإصدار الجديد</strong>
+                  <span class="muted small" id="update-published-at"></span>
+                </div>
+                <pre class="release-notes" id="update-changelog"></pre>
+                <div class="update-progress-wrap hidden" id="update-progress-wrap">
+                  <progress id="update-progress-bar" max="100" value="0"></progress>
+                  <span id="update-progress-pct">0%</span>
+                </div>
+                <div class="release-actions">
+                  <button type="button" class="btn-primary" id="btn-install-update">تنزيل وتثبيت التحديث تلقائياً</button>
+                  <button type="button" class="btn-secondary btn-sm hidden" id="btn-open-release">فتح صفحة الإصدار</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-stack mt-16">
+              <label class="field">
+                <span>رابط مصدر التحديثات (GitHub Releases API أو ملف version.json)</span>
+                <div class="inline-input-btn">
+                  <input type="url" id="input-update-url" dir="ltr" placeholder="https://api.github.com/repos/USERNAME/aqim-overlay/releases/latest">
+                  <button type="button" class="btn-secondary btn-sm" id="btn-save-update-url">حفظ الرابط</button>
+                </div>
+              </label>
+              <label class="switch-row">
+                <div>
+                  <strong>التحقق التلقائي من التحديثات عند تشغيل التطبيق</strong>
+                  <span class="muted small">يفحص بهدوء في الخلفية بدون إزعاج، ويحفظ إعداداتك عند التحديث.</span>
+                </div>
+                <input type="checkbox" switch id="chk-auto-update" class="aqim-switch">
+              </label>
+            </div>
+          </div>
+
+          <div class="two-col-grid mt-16">
+            <div class="card">
+              <h3>إعدادات التطبيق</h3>
+              <div class="form-stack">
+                <div class="field">
+                  <span>مظهر واجهة التطبيق</span>
+                  <div class="segmented" id="ui-theme-segmented">
+                    <button type="button" data-ui-theme="dark">داكن</button>
+                    <button type="button" data-ui-theme="light">فاتح</button>
+                    <button type="button" data-ui-theme="system">تلقائي</button>
+                  </div>
+                </div>
+                <label class="switch-row">
+                  <div>
+                    <strong>البدء مصغّراً في شريط المهام</strong>
+                    <span class="muted small">يشتغل التطبيق في الخلفية مباشرة بدون فتح النافذة.</span>
+                  </div>
+                  <input type="checkbox" switch id="chk-start-minimized" class="aqim-switch">
+                </label>
+                <label class="switch-row">
+                  <div>
+                    <strong>التشغيل التلقائي مع ويندوز</strong>
+                    <span class="muted small">يشتغل «أَقِمْ» تلقائياً كل مرة تفتح جهازك.</span>
+                  </div>
+                  <input type="checkbox" switch id="chk-startup-windows" class="aqim-switch">
+                </label>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>الاختصارات والتحكم</h3>
+              <div class="shortcut-list">
+                <div class="shortcut-item">
+                  <span>إظهار / إخفاء الأوفرلاي داخل اللعبة</span>
+                  <kbd>Ctrl + Alt + P</kbd>
+                </div>
+                <div class="shortcut-item">
+                  <span>صليت / إخفاء تنبيه الصلاة الحالية</span>
+                  <kbd>Ctrl + Alt + S</kbd>
+                </div>
+              </div>
+              <div class="divider"></div>
+              <div class="danger-actions">
+                <button type="button" class="btn-secondary btn-sm" id="btn-replay-onboarding">إعادة الجولة التعريفية</button>
+                <button type="button" class="btn-danger-ghost btn-sm" id="btn-open-reset-dialog">استعادة الإعدادات الافتراضية</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- ONBOARDING MODAL DIALOG (Native <dialog>) -->
+  <dialog id="onboarding-dialog" class="modal-dialog onboarding-dialog" aria-labelledby="onboarding-title" closedby="none">
+    <div class="onboarding-inner">
+      <div class="onboarding-steps-bar" aria-hidden="true">
+        <span class="step-dot active" data-step-dot="0"></span>
+        <span class="step-dot" data-step-dot="1"></span>
+        <span class="step-dot" data-step-dot="2"></span>
+        <span class="step-dot" data-step-dot="3"></span>
+      </div>
+
+      <!-- Step 0: Welcome -->
+      <div class="ob-step active" data-step="0">
+        <div class="ob-hero-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="42" height="42" fill="none">
+            <path d="M21.8 19.6A9.5 9.5 0 0 1 11.4 7.3a10.2 10.2 0 1 0 13.3 13.3c-.9.3-1.9.1-2.9-1Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <h1 id="onboarding-title">أهلاً بك في أَقِمْ</h1>
+        <p class="ob-lead">رفيقك الذكي لمواقيت الصلاة أثناء اللعب أو العمل على الكمبيوتر — أنيق، خفيف، ولا يخرجك من لعبتك أبداً.</p>
+        <div class="ob-features">
+          <div class="ob-feature">
+            <strong>🎮 لا يسرق التحكم</strong>
+            <span>شفاف لنقرات الماوس ولا يأخذ التركيز من اللعبة.</span>
+          </div>
+          <div class="ob-feature">
+            <strong>🕌 مخصّص لمسجدك</strong>
+            <span>عدّل وقت الأذان ومدة الإقامة لكل صلاة بالدقيقة.</span>
+          </div>
+          <div class="ob-feature">
+            <strong>⚡ ذكي ويعمل أوفلاين</strong>
+            <span>يظهر فقط عند الحاجة ويعمل حتى لو انقطع الإنترنت.</span>
+          </div>
+          <div class="ob-feature">
+            <strong>🔄 تحديث عن بعد</strong>
+            <span>يصلك كل جديد تلقائياً بضغطة زر مع حفظ إعداداتك.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1: Choose City -->
+      <div class="ob-step" data-step="1">
+        <h2>اختر مدينتك</h2>
+        <p class="ob-lead">حدد مدينتك الآن لنضبط لك مواقيت الصلاة بدقة. يمكنك تغييرها في أي وقت.</p>
+        <div class="ob-city-controls">
+          <input type="search" id="ob-city-search" placeholder="ابحث عن مدينتك... (مثل: الأحساء، الرياض، جدة، الدمام)" autocomplete="off">
+          <button type="button" class="btn-secondary btn-sm" id="ob-detect-btn">تحديد تلقائي</button>
+        </div>
+        <div class="ob-city-grid" id="ob-city-grid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Step 2: Mosque Timing Quick Setup -->
+      <div class="ob-step" data-step="2">
+        <h2>أوقات الإقامة في مسجدك</h2>
+        <p class="ob-lead">اختر النمط الأقرب لمسجدك الآن، ويمكنك تعديل كل صلاة والأذان بالتفصيل من تبويب «أوقات المسجد».</p>
+        <div class="option-cards" id="ob-mosque-presets">
+          <button type="button" class="option-card selected" data-ob-preset="saudi">
+            <strong>مساجد السعودية الافتراضي</strong>
+            <span>الفجر 25 د • الظهر 20 د • العصر 20 د • المغرب 10 د • العشاء 20 د</span>
+          </button>
+          <button type="button" class="option-card" data-ob-preset="fast">
+            <strong>مسجد إقامة سريعة</strong>
+            <span>الفجر 20 د • الظهر 15 د • العصر 15 د • المغرب 7 د • العشاء 15 د</span>
+          </button>
+          <button type="button" class="option-card" data-ob-preset="slow">
+            <strong>مسجد إقامة متأخرة</strong>
+            <span>الفجر 30 د • الظهر 25 د • العصر 25 د • المغرب 12 د • العشاء 25 د</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Ready & Shortcuts -->
+      <div class="ob-step" data-step="3">
+        <h2>جاهز للانطلاق!</h2>
+        <p class="ob-lead">اختر وضع الأوفرلاي المفضل وتذكّر الاختصارات السريعة داخل الألعاب:</p>
+        <div class="option-cards compact" id="ob-mode-cards">
+          <button type="button" class="option-card selected" data-ob-mode="smart">
+            <strong>الوضع الذكي (موصى به)</strong>
+            <span>يظهر قبل الأذان والإقامة ويختفي باقي الوقت.</span>
+          </button>
+          <button type="button" class="option-card" data-ob-mode="always_pill">
+            <strong>شريط مصغّر دائم</strong>
+            <span>عدّاد صغير في الزاوية طوال الوقت.</span>
+          </button>
+        </div>
+        <div class="shortcut-list mt-12">
+          <div class="shortcut-item">
+            <span>إظهار / إخفاء الأوفرلاي</span>
+            <kbd>Ctrl + Alt + P</kbd>
+          </div>
+          <div class="shortcut-item">
+            <span>صليت / إخفاء التنبيه الحالي</span>
+            <kbd>Ctrl + Alt + S</kbd>
+          </div>
+        </div>
+        <button type="button" class="btn-secondary btn-sm mt-12" id="ob-test-overlay">جرّب ظهور الأوفرلاي الآن</button>
+      </div>
+
+      <div class="ob-footer">
+        <button type="button" class="btn-ghost" id="ob-prev-btn">السابق</button>
+        <div class="ob-footer-left">
+          <button type="button" class="btn-ghost btn-sm" id="ob-skip-btn">تخطي</button>
+          <button type="button" class="btn-primary" id="ob-next-btn" autofocus>التالي</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- RESET CONFIRMATION MODAL DIALOG -->
+  <dialog id="reset-dialog" class="modal-dialog confirm-dialog" aria-labelledby="reset-dialog-title" closedby="any">
+    <h1 id="reset-dialog-title">استعادة الإعدادات الافتراضية؟</h1>
+    <p class="muted">سيتم إرجاع جميع إعدادات الأوفرلاي والتنبيهات وتعديلات المسجد إلى القيم الافتراضية.</p>
+    <form method="dialog" class="confirm-actions">
+      <button value="cancel" class="btn-secondary" autofocus>إلغاء</button>
+      <button value="confirm" class="btn-danger">نعم، استعادة الافتراضي</button>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

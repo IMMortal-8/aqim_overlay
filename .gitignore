@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+
+# User-specific runtime data (kept local, never committed)
+settings.json
+cache.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

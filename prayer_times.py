@@ -1,0 +1,565 @@
+"""Prayer times calculation (offline astronomical + optional Aladhan API) and alert state machine."""
+
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+import requests
+
+from aqim_overlay.config import (
+    CACHE_PATH,
+    CALC_METHODS,
+    PRAYER_KEYS,
+    PRAYER_NAMES_AR,
+    AppConfig,
+    find_nearest_city,
+    format_alert_message,
+)
+
+# Method angles: (fajr_angle, isha_angle_or_None, isha_minutes_after_maghrib)
+_METHOD_PARAMS: Dict[str, Tuple[float, Optional[float], int]] = {
+    "umm_al_qura": (18.5, None, 90),
+    "mwl": (18.0, 17.0, 0),
+    "isna": (15.0, 15.0, 0),
+    "egypt": (19.5, 17.5, 0),
+    "karachi": (18.0, 18.0, 0),
+}
+
+
+def _dtr(deg: float) -> float:
+    return math.radians(deg)
+
+
+def _rtd(rad: float) -> float:
+    return math.degrees(rad)
+
+
+def _fix_angle(a: float) -> float:
+    return a - 360.0 * math.floor(a / 360.0)
+
+
+def _fix_hour(h: float) -> float:
+    return h - 24.0 * math.floor(h / 24.0)
+
+
+def _julian_day(d: date) -> float:
+    year = d.year
+    month = d.month
+    day = d.day
+    if month <= 2:
+        year -= 1
+        month += 12
+    a = math.floor(year / 100.0)
+    b = 2 - a + math.floor(a / 4.0)
+    return (
+        math.floor(365.25 * (year + 4716))
+        + math.floor(30.6001 * (month + 1))
+        + day
+        + b
+        - 1524.5
+    )
+
+
+def _sun_position(jd: float) -> Tuple[float, float]:
+    """Return (declination_deg, equation_of_time_hours)."""
+    d = jd - 2451545.0
+    g = _fix_angle(357.529 + 0.98560028 * d)
+    q = _fix_angle(280.459 + 0.98564736 * d)
+    l = _fix_angle(q + 1.915 * math.sin(_dtr(g)) + 0.020 * math.sin(_dtr(2.0 * g)))
+    e = 23.439 - 0.00000036 * d
+    ra = _rtd(math.atan2(math.cos(_dtr(e)) * math.sin(_dtr(l)), math.cos(_dtr(l)))) / 15.0
+    ra = _fix_hour(ra)
+    decl = _rtd(math.asin(math.sin(_dtr(e)) * math.sin(_dtr(l))))
+    eqt = q / 15.0 - ra
+    return decl, eqt
+
+
+def _hours_to_datetime(target_date: date, hours: float) -> datetime:
+    total_seconds = round(hours * 3600)
+    base = datetime(target_date.year, target_date.month, target_date.day, 0, 0, 0)
+    return base + timedelta(seconds=total_seconds)
+
+
+def calculate_prayer_times(
+    target_date: date,
+    lat: float,
+    lon: float,
+    tz_offset: float,
+    method: str = "umm_al_qura",
+) -> Dict[str, datetime]:
+    """Calculate prayer times offline using standard astronomical formulas."""
+    fajr_angle, isha_angle, isha_offset_min = _METHOD_PARAMS.get(
+        method, _METHOD_PARAMS["umm_al_qura"]
+    )
+    jd = _julian_day(target_date) - lon / (15.0 * 24.0)
+
+    def _sun_angle_time(angle_deg: float, time_hours: float, ccw: bool) -> float:
+        decl, _ = _sun_position(jd + time_hours / 24.0)
+        noon = _mid_day(time_hours)
+        num = -math.sin(_dtr(angle_deg)) - math.sin(_dtr(decl)) * math.sin(_dtr(lat))
+        den = math.cos(_dtr(decl)) * math.cos(_dtr(lat))
+        cos_t = max(-1.0, min(1.0, num / den))
+        t = _rtd(math.acos(cos_t)) / 15.0
+        return noon + (-t if ccw else t)
+
+    def _mid_day(time_hours: float) -> float:
+        _, eqt = _sun_position(jd + time_hours / 24.0)
+        return _fix_hour(12.0 - eqt)
+
+    def _asr_time(factor: float, time_hours: float) -> float:
+        decl, _ = _sun_position(jd + time_hours / 24.0)
+        angle = -_rtd(math.atan(1.0 / (factor + math.tan(abs(_dtr(lat - decl))))))
+        return _sun_angle_time(angle, time_hours, ccw=False)
+
+    # Iterative refinement (2 passes for solar noon & sun position accuracy)
+    times = {
+        "Fajr": 5.0,
+        "Sunrise": 6.0,
+        "Dhuhr": 12.0,
+        "Asr": 15.0,
+        "Maghrib": 18.0,
+        "Isha": 19.5,
+    }
+    for _ in range(2):
+        fajr_h = _sun_angle_time(fajr_angle, times["Fajr"], ccw=True)
+        sunrise_h = _sun_angle_time(0.833, times["Sunrise"], ccw=True)
+        dhuhr_h = _mid_day(times["Dhuhr"])
+        asr_h = _asr_time(1.0, times["Asr"])  # Shafi/Jumhoor standard (shadow = 1x)
+        maghrib_h = _sun_angle_time(0.833, times["Maghrib"], ccw=False)
+        if isha_angle is not None:
+            isha_h = _sun_angle_time(isha_angle, times["Isha"], ccw=False)
+        else:
+            isha_h = maghrib_h + (isha_offset_min / 60.0)
+        times = {
+            "Fajr": fajr_h,
+            "Sunrise": sunrise_h,
+            "Dhuhr": dhuhr_h,
+            "Asr": asr_h,
+            "Maghrib": maghrib_h,
+            "Isha": isha_h,
+        }
+
+    # Shift from solar time to local timezone
+    tz_shift = tz_offset - lon / 15.0
+    result: Dict[str, datetime] = {}
+    for name, solar_h in times.items():
+        local_h = solar_h + tz_shift
+        result[name] = _hours_to_datetime(target_date, local_h)
+
+    # Umm al-Qura uses 120 minutes during Ramadan? No fixed detection; keep standard 90 min.
+    return result
+
+
+def _load_cache(cache_path: Path = CACHE_PATH) -> Dict[str, dict]:
+    if not cache_path.exists():
+        return {}
+    try:
+        return json.loads(cache_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _save_cache(cache: Dict[str, dict], cache_path: Path = CACHE_PATH) -> None:
+    try:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        cache_path.write_text(
+            json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    except OSError:
+        pass
+
+
+def fetch_aladhan_times(
+    target_date: date,
+    lat: float,
+    lon: float,
+    method: str = "umm_al_qura",
+    cache_path: Path = CACHE_PATH,
+    timeout: float = 5.0,
+) -> Optional[Dict[str, datetime]]:
+    """Fetch prayer times from Aladhan API with daily cache; return None on failure."""
+    cache_key = f"{target_date.isoformat()}|{lat:.4f}|{lon:.4f}|{method}"
+    cache = _load_cache(cache_path)
+    if cache_key in cache:
+        return _parse_timings_dict(target_date, cache[cache_key])
+
+    method_id = CALC_METHODS.get(method, CALC_METHODS["umm_al_qura"])["aladhan_id"]
+    url = f"https://api.aladhan.com/v1/timings/{target_date.strftime('%d-%m-%Y')}"
+    try:
+        resp = requests.get(
+            url,
+            params={
+                "latitude": lat,
+                "longitude": lon,
+                "method": method_id,
+            },
+            timeout=timeout,
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+        timings = payload["data"]["timings"]
+        needed = {
+            k: timings[k].split(" ")[0]
+            for k in ("Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha")
+        }
+        # Keep only recent entries in cache
+        if len(cache) > 14:
+            cache = {cache_key: needed}
+        else:
+            cache[cache_key] = needed
+        _save_cache(cache, cache_path)
+        return _parse_timings_dict(target_date, needed)
+    except Exception:
+        return None
+
+
+def _parse_timings_dict(target_date: date, timings: Dict[str, str]) -> Dict[str, datetime]:
+    out: Dict[str, datetime] = {}
+    for key, hhmm in timings.items():
+        parts = hhmm.strip().split(":")
+        h, m = int(parts[0]), int(parts[1])
+        out[key] = datetime(target_date.year, target_date.month, target_date.day, h, m, 0)
+    return out
+
+
+def detect_location_by_ip(timeout: float = 5.0) -> dict:
+    """Detect approximate city & coordinates via IP geolocation (graceful fallback)."""
+    try:
+        resp = requests.get("https://ipapi.co/json/", timeout=timeout)
+        resp.raise_for_status()
+        data = resp.json()
+        lat = float(data.get("latitude"))
+        lon = float(data.get("longitude"))
+        city_name = str(data.get("city") or "").strip()
+        utc_offset = str(data.get("utc_offset") or "+0300")
+        tz_hours = 3.0
+        if len(utc_offset) >= 5 and utc_offset[0] in ("+", "-"):
+            sign = 1 if utc_offset[0] == "+" else -1
+            tz_hours = sign * (int(utc_offset[1:3]) + int(utc_offset[3:5]) / 60.0)
+
+        nearest = find_nearest_city(lat, lon)
+        if nearest is not None:
+            return {
+                "ok": True,
+                "matched_city_key": nearest.key,
+                "city_name": nearest.name_ar,
+                "lat": nearest.lat,
+                "lon": nearest.lon,
+                "tz_offset": nearest.tz_offset,
+            }
+        return {
+            "ok": True,
+            "matched_city_key": "",
+            "city_name": city_name or "موقعي الحالي",
+            "lat": round(lat, 4),
+            "lon": round(lon, 4),
+            "tz_offset": tz_hours,
+        }
+    except Exception:
+        return {
+            "ok": False,
+            "message": "تعذر تحديد الموقع تلقائياً. يرجى اختيار مدينتك من القائمة.",
+        }
+
+
+def get_day_prayer_times(
+    target_date: date,
+    config: AppConfig,
+    allow_network: bool = True,
+) -> tuple[Dict[str, datetime], str]:
+    """Return (timings_dict, source_label) applying user minute adjustments."""
+    lat, lon, tz_offset, _ = config.active_location()
+    times: Optional[Dict[str, datetime]] = None
+    source = "حساب فلكي محلي"
+
+    if allow_network and config.use_online_api:
+        times = fetch_aladhan_times(target_date, lat, lon, config.calc_method)
+        if times is not None:
+            source = "Aladhan API (متصل)"
+
+    if times is None:
+        times = calculate_prayer_times(target_date, lat, lon, tz_offset, config.calc_method)
+
+    # Apply per-prayer manual minute adjustments
+    adjusted: Dict[str, datetime] = {}
+    for k, dt in times.items():
+        offset = int(config.time_adjustments.get(k, 0))
+        adjusted[k] = dt + timedelta(minutes=offset)
+    return adjusted, source
+
+
+_HIJRI_MONTHS_AR = [
+    "محرّم",
+    "صفر",
+    "ربيع الأول",
+    "ربيع الآخر",
+    "جمادى الأولى",
+    "جمادى الآخرة",
+    "رجب",
+    "شعبان",
+    "رمضان",
+    "شوّال",
+    "ذو القعدة",
+    "ذو الحجة",
+]
+
+
+def format_hijri_date_ar(d: date) -> str:
+    """Compute an approximate Islamic (Hijri) date string in Arabic offline."""
+    jd = int(math.floor(_julian_day(d) + 0.5))
+    l = jd - 1948440 + 10632
+    n = (l - 1) // 10631
+    l = l - 10631 * n + 354
+    j = ((10985 - l) // 5316) * ((50 * l) // 17719) + (l // 5670) * ((43 * l) // 15238)
+    l = l - ((30 - j) // 15) * ((17719 * j) // 50) - (j // 16) * ((15238 * j) // 43) + 29
+    month = (24 * l) // 709
+    day = l - (709 * month) // 24
+    year = 30 * n + j - 30
+    month_name = _HIJRI_MONTHS_AR[max(0, min(11, month - 1))]
+    return f"{day} {month_name} {year} هـ"
+
+
+@dataclass
+class PrayerEntry:
+    key: str
+    name_ar: str
+    adhan: datetime
+    iqamah: datetime
+
+
+@dataclass
+class PrayerSnapshot:
+    now: datetime
+    phase: str  # "idle" | "pre_adhan" | "adhan" | "iqamah_window" | "iqamah_urgent" | "iqamah_now"
+    focus_prayer: str
+    focus_prayer_ar: str
+    seconds_remaining: int
+    target_label: str
+    badge_text: str
+    message_text: str
+    progress_ratio: float  # 0.0 -> 1.0 during iqamah window
+    urgency: str  # "calm" | "warning" | "urgent"
+    cycle_date: date
+    is_dismissed: bool
+    today_entries: List[PrayerEntry]
+    next_adhan_prayer: str
+    next_adhan_ar: str
+    seconds_to_next_adhan: int
+    sunrise: Optional[datetime] = None
+
+
+class AlertTracker:
+    """Tracks triggered milestones and user dismissals so alerts never spam."""
+
+    def __init__(self) -> None:
+        self._fired_milestones: set[tuple[str, str, str]] = set()
+        self._dismissed_cycles: set[tuple[str, str]] = set()
+
+    def is_dismissed(self, cycle_date: date, prayer_key: str) -> bool:
+        return (cycle_date.isoformat(), prayer_key) in self._dismissed_cycles
+
+    def dismiss_prayer(self, cycle_date: date, prayer_key: str) -> None:
+        self._dismissed_cycles.add((cycle_date.isoformat(), prayer_key))
+
+    def clear_dismissal(self, cycle_date: date, prayer_key: str) -> None:
+        self._dismissed_cycles.discard((cycle_date.isoformat(), prayer_key))
+
+    def should_fire(self, cycle_date: date, prayer_key: str, milestone_id: str) -> bool:
+        if self.is_dismissed(cycle_date, prayer_key):
+            return False
+        token = (cycle_date.isoformat(), prayer_key, milestone_id)
+        if token in self._fired_milestones:
+            return False
+        self._fired_milestones.add(token)
+        return True
+
+    def prune_old(self, current_date: date) -> None:
+        today_str = current_date.isoformat()
+        yesterday_str = (current_date - timedelta(days=1)).isoformat()
+        keep = {today_str, yesterday_str}
+        self._fired_milestones = {t for t in self._fired_milestones if t[0] in keep}
+        self._dismissed_cycles = {c for c in self._dismissed_cycles if c[0] in keep}
+
+
+def build_prayer_entries(
+    day_times: Dict[str, datetime], config: AppConfig
+) -> List[PrayerEntry]:
+    entries: List[PrayerEntry] = []
+    for key in PRAYER_KEYS:
+        adhan_dt = day_times[key]
+        iqamah_min = int(config.iqamah_offsets.get(key, 20))
+        entries.append(
+            PrayerEntry(
+                key=key,
+                name_ar=PRAYER_NAMES_AR[key],
+                adhan=adhan_dt,
+                iqamah=adhan_dt + timedelta(minutes=iqamah_min),
+            )
+        )
+    return entries
+
+
+def evaluate_prayer_state(
+    now: datetime,
+    today_times: Dict[str, datetime],
+    tomorrow_times: Dict[str, datetime],
+    config: AppConfig,
+    tracker: Optional[AlertTracker] = None,
+) -> tuple[PrayerSnapshot, Optional[str]]:
+    """
+    Evaluate the current prayer phase and return (snapshot, triggered_milestone_or_None).
+    triggered_milestone is e.g. "pre_adhan:5", "adhan", "pre_iqamah:5", "iqamah_now".
+    """
+    today_entries = build_prayer_entries(today_times, config)
+    tomorrow_entries = build_prayer_entries(tomorrow_times, config)
+    all_entries = today_entries + tomorrow_entries
+    sunrise_dt = today_times.get("Sunrise")
+
+    # Find next Adhan overall (for Mini Pill and info display)
+    next_adhan_entry = next((e for e in all_entries if e.adhan > now), all_entries[-1])
+    secs_to_next_adhan = max(0, int((next_adhan_entry.adhan - now).total_seconds()))
+
+    # 1. Check if we are currently inside an Adhan -> Iqamah (+90s grace) window
+    active_entry: Optional[PrayerEntry] = None
+    for entry in all_entries:
+        if entry.adhan <= now <= entry.iqamah + timedelta(seconds=90):
+            active_entry = entry
+            break
+
+    max_pre_adhan = max(config.pre_adhan_minutes) if config.pre_adhan_minutes else 0
+
+    if active_entry is not None:
+        cycle_date = active_entry.adhan.date()
+        is_dismissed = tracker.is_dismissed(cycle_date, active_entry.key) if tracker else False
+        secs_since_adhan = (now - active_entry.adhan).total_seconds()
+        secs_to_iqamah = (active_entry.iqamah - now).total_seconds()
+        total_iqamah_secs = max(1.0, (active_entry.iqamah - active_entry.adhan).total_seconds())
+        progress = max(0.0, min(1.0, secs_since_adhan / total_iqamah_secs))
+
+        triggered: Optional[str] = None
+        if secs_to_iqamah <= 0:
+            phase = "iqamah_now"
+            urgency = "urgent"
+            rem = 0
+            badge, msg = format_alert_message("iqamah_now", active_entry.name_ar, 0, config.message_tone)
+            if tracker and tracker.should_fire(cycle_date, active_entry.key, "iqamah_now"):
+                triggered = "iqamah_now"
+        elif secs_since_adhan < 45:
+            phase = "adhan"
+            urgency = "warning"
+            rem = int(math.ceil(secs_to_iqamah))
+            badge, msg = format_alert_message("adhan", active_entry.name_ar, 0, config.message_tone)
+            if config.notify_at_adhan and tracker and tracker.should_fire(cycle_date, active_entry.key, "adhan"):
+                triggered = "adhan"
+        else:
+            mins_left = int(math.ceil(secs_to_iqamah / 60.0))
+            rem = int(math.ceil(secs_to_iqamah))
+            if secs_to_iqamah <= config.sticky_last_minutes * 60 or mins_left <= 5:
+                phase = "iqamah_urgent"
+                urgency = "urgent"
+                badge, msg = format_alert_message(
+                    "iqamah_urgent", active_entry.name_ar, mins_left, config.message_tone
+                )
+            else:
+                phase = "iqamah_window"
+                urgency = "warning"
+                badge, msg = format_alert_message(
+                    "iqamah_window", active_entry.name_ar, mins_left, config.message_tone
+                )
+
+            if tracker:
+                for m in config.pre_iqamah_minutes:
+                    # Trigger when remaining time enters (m-1)*60 .. m*60 seconds
+                    if (m - 1) * 60 < secs_to_iqamah <= m * 60:
+                        if tracker.should_fire(cycle_date, active_entry.key, f"pre_iqamah:{m}"):
+                            triggered = f"pre_iqamah:{m}"
+                        break
+
+        snapshot = PrayerSnapshot(
+            now=now,
+            phase=phase,
+            focus_prayer=active_entry.key,
+            focus_prayer_ar=active_entry.name_ar,
+            seconds_remaining=rem,
+            target_label="متبقي على الإقامة",
+            badge_text=badge,
+            message_text=msg,
+            progress_ratio=progress,
+            urgency=urgency,
+            cycle_date=cycle_date,
+            is_dismissed=is_dismissed,
+            today_entries=today_entries,
+            next_adhan_prayer=next_adhan_entry.key,
+            next_adhan_ar=next_adhan_entry.name_ar,
+            seconds_to_next_adhan=secs_to_next_adhan,
+            sunrise=sunrise_dt,
+        )
+        return snapshot, triggered
+
+    # 2. Check if we are in a pre-adhan window
+    cycle_date = next_adhan_entry.adhan.date()
+    is_dismissed = tracker.is_dismissed(cycle_date, next_adhan_entry.key) if tracker else False
+    triggered = None
+
+    if max_pre_adhan > 0 and secs_to_next_adhan <= max_pre_adhan * 60:
+        mins_left = max(1, int(math.ceil(secs_to_next_adhan / 60.0)))
+        phase = "pre_adhan"
+        urgency = "warning" if mins_left <= 5 else "calm"
+        badge, msg = format_alert_message(
+            "pre_adhan", next_adhan_entry.name_ar, mins_left, config.message_tone
+        )
+        if tracker:
+            for m in config.pre_adhan_minutes:
+                if (m - 1) * 60 < secs_to_next_adhan <= m * 60:
+                    if tracker.should_fire(cycle_date, next_adhan_entry.key, f"pre_adhan:{m}"):
+                        triggered = f"pre_adhan:{m}"
+                    break
+        snapshot = PrayerSnapshot(
+            now=now,
+            phase=phase,
+            focus_prayer=next_adhan_entry.key,
+            focus_prayer_ar=next_adhan_entry.name_ar,
+            seconds_remaining=secs_to_next_adhan,
+            target_label=f"متبقي على أذان {next_adhan_entry.name_ar}",
+            badge_text=badge,
+            message_text=msg,
+            progress_ratio=0.0,
+            urgency=urgency,
+            cycle_date=cycle_date,
+            is_dismissed=is_dismissed,
+            today_entries=today_entries,
+            next_adhan_prayer=next_adhan_entry.key,
+            next_adhan_ar=next_adhan_entry.name_ar,
+            seconds_to_next_adhan=secs_to_next_adhan,
+            sunrise=sunrise_dt,
+        )
+        return snapshot, triggered
+
+    # 3. Idle state (counting down to next Adhan)
+    mins_left = max(1, int(math.ceil(secs_to_next_adhan / 60.0)))
+    badge, msg = format_alert_message("idle", next_adhan_entry.name_ar, mins_left, config.message_tone)
+    snapshot = PrayerSnapshot(
+        now=now,
+        phase="idle",
+        focus_prayer=next_adhan_entry.key,
+        focus_prayer_ar=next_adhan_entry.name_ar,
+        seconds_remaining=secs_to_next_adhan,
+        target_label=f"الأذان القادم: {next_adhan_entry.name_ar}",
+        badge_text=badge,
+        message_text=msg,
+        progress_ratio=0.0,
+        urgency="calm",
+        cycle_date=cycle_date,
+        is_dismissed=is_dismissed,
+        today_entries=today_entries,
+        next_adhan_prayer=next_adhan_entry.key,
+        next_adhan_ar=next_adhan_entry.name_ar,
+        seconds_to_next_adhan=secs_to_next_adhan,
+        sunrise=sunrise_dt,
+    )
+    return snapshot, None

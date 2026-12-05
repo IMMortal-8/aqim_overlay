@@ -1,0 +1,486 @@
+"""Modern WebEngine-hosted main window and QWebChannel bridge for Aqim Overlay."""
+
+from __future__ import annotations
+
+from dataclasses import asdict
+from datetime import datetime
+import json
+from typing import Any, Dict, Optional
+
+from PySide6.QtCore import QObject, Qt, QThread, QUrl, Signal, Slot
+from PySide6.QtGui import QColor, QDesktopServices
+from PySide6.QtWebChannel import QWebChannel
+from PySide6.QtWebEngineCore import QWebEngineSettings
+from PySide6.QtWebEngineWidgets import QWebEngineView
+from PySide6.QtWidgets import QMainWindow
+
+from aqim_overlay.config import (
+    CALC_METHODS,
+    CITIES,
+    PRAYER_KEYS,
+    PRAYER_NAMES_AR,
+    WEB_DIR,
+    AppConfig,
+)
+from aqim_overlay.overlay_widget import format_countdown
+from aqim_overlay.prayer_times import (
+    PrayerSnapshot,
+    detect_location_by_ip,
+    format_hijri_date_ar,
+)
+from aqim_overlay.updater import (
+    check_for_updates,
+    download_update_package,
+    prepare_and_launch_updater,
+)
+from aqim_overlay.version import APP_VERSION
+
+_WEEKDAYS_AR = [
+    "الإثنين",
+    "الثلاثاء",
+    "الأربعاء",
+    "الخميس",
+    "الجمعة",
+    "السبت",
+    "الأحد",
+]
+
+_MONTHS_AR = [
+    "يناير",
+    "فبراير",
+    "مارس",
+    "أبريل",
+    "مايو",
+    "يونيو",
+    "يوليو",
+    "أغسطس",
+    "سبتمبر",
+    "أكتوبر",
+    "نوفمبر",
+    "ديسمبر",
+]
+
+
+def _format_time_12h(dt: Optional[datetime]) -> str:
+    if dt is None:
+        return "--:--"
+    h = dt.hour % 12 or 12
+    suffix = "ص" if dt.hour < 12 else "م"
+    return f"{h:02d}:{dt.minute:02d} {suffix}"
+
+
+def _format_gregorian_ar(dt: datetime) -> str:
+    wd = _WEEKDAYS_AR[dt.weekday()]
+    mo = _MONTHS_AR[dt.month - 1]
+    return f"{wd}، {dt.day} {mo} {dt.year}"
+
+
+def _serialize_snapshot(
+    snap: Optional[PrayerSnapshot],
+    source_label: str,
+    city_name: str,
+    config: AppConfig,
+) -> dict:
+    now = snap.now if snap else datetime.now()
+    if snap is None:
+        return {
+            "ready": False,
+            "city_name": city_name,
+            "source_label": source_label,
+            "hijri_date": format_hijri_date_ar(now.date()),
+            "gregorian_date": _format_gregorian_ar(now),
+        }
+
+    entries = []
+    for entry in snap.today_entries:
+        is_passed = now > entry.iqamah
+        is_active = entry.key == snap.focus_prayer
+        entries.append(
+            {
+                "key": entry.key,
+                "name_ar": entry.name_ar,
+                "adhan_24": entry.adhan.strftime("%H:%M"),
+                "adhan_12": _format_time_12h(entry.adhan),
+                "iqamah_24": entry.iqamah.strftime("%H:%M"),
+                "iqamah_12": _format_time_12h(entry.iqamah),
+                "adjustment": int(config.time_adjustments.get(entry.key, 0)),
+                "iqamah_offset": int(config.iqamah_offsets.get(entry.key, 20)),
+                "is_passed": is_passed,
+                "is_active": is_active,
+            }
+        )
+
+    return {
+        "ready": True,
+        "city_name": city_name,
+        "source_label": source_label,
+        "hijri_date": format_hijri_date_ar(now.date()),
+        "gregorian_date": _format_gregorian_ar(now),
+        "phase": snap.phase,
+        "urgency": snap.urgency,
+        "focus_prayer": snap.focus_prayer,
+        "focus_prayer_ar": snap.focus_prayer_ar,
+        "seconds_remaining": snap.seconds_remaining,
+        "countdown_text": format_countdown(snap.seconds_remaining),
+        "target_label": snap.target_label,
+        "badge_text": snap.badge_text,
+        "message_text": snap.message_text,
+        "progress_ratio": round(snap.progress_ratio, 4),
+        "is_dismissed": snap.is_dismissed,
+        "next_adhan_prayer": snap.next_adhan_prayer,
+        "next_adhan_ar": snap.next_adhan_ar,
+        "seconds_to_next_adhan": snap.seconds_to_next_adhan,
+        "sunrise_12": _format_time_12h(snap.sunrise),
+        "sunrise_24": snap.sunrise.strftime("%H:%M") if snap.sunrise else "--:--",
+        "entries": entries,
+    }
+
+
+class _LocationWorker(QObject):
+    finished = Signal(dict)
+
+    def run(self) -> None:
+        self.finished.emit(detect_location_by_ip())
+
+
+class _UpdateCheckWorker(QObject):
+    finished = Signal(dict)
+
+    def __init__(self, url: str) -> None:
+        super().__init__()
+        self._url = url
+
+    def run(self) -> None:
+        res = check_for_updates(self._url, current_version=APP_VERSION)
+        self.finished.emit(res.to_dict())
+
+
+class _UpdateDownloadWorker(QObject):
+    progress = Signal(int)
+    finished = Signal(bool, str, str)  # ok, package_path_or_empty, error_message
+
+    def __init__(self, url: str, sha256: str) -> None:
+        super().__init__()
+        self._url = url
+        self._sha256 = sha256
+
+    def run(self) -> None:
+        try:
+            path = download_update_package(
+                self._url,
+                expected_sha256=self._sha256,
+                progress_cb=lambda pct: self.progress.emit(pct),
+            )
+            self.finished.emit(True, str(path), "")
+        except Exception as exc:
+            self.finished.emit(False, "", str(exc))
+
+
+class WebBridge(QObject):
+    """Bridge exposed to JavaScript as `aqimBridge` via QWebChannel."""
+
+    # Signals pushed to JS
+    snapshotUpdated = Signal(str)
+    configUpdated = Signal(str)
+    locationDetected = Signal(str)
+    updateEvent = Signal(str)
+
+    # Signals consumed by AqimController
+    config_changed = Signal()
+    test_preview_requested = Signal(str)
+    dismiss_current_requested = Signal()
+    refresh_times_requested = Signal()
+    test_sound_requested = Signal(bool)
+    quit_requested = Signal()
+
+    def __init__(self, config: AppConfig, parent: Optional[QObject] = None) -> None:
+        super().__init__(parent)
+        self._config = config
+        self._last_snapshot_payload: Dict[str, Any] = {}
+        self._threads: list[QThread] = []
+
+    def _start_worker(self, worker: QObject, on_done=None) -> QThread:
+        thread = QThread(self)
+        worker.moveToThread(thread)
+        thread.started.connect(worker.run)
+        if on_done is not None:
+            on_done(worker, thread)
+        thread.finished.connect(worker.deleteLater)
+        thread.finished.connect(thread.deleteLater)
+        thread.finished.connect(lambda: self._threads.remove(thread) if thread in self._threads else None)
+        self._threads.append(thread)
+        thread.start()
+        return thread
+
+    def push_snapshot(self, snap: PrayerSnapshot, source_label: str, city_name: str) -> None:
+        payload = _serialize_snapshot(snap, source_label, city_name, self._config)
+        self._last_snapshot_payload = payload
+        self.snapshotUpdated.emit(json.dumps(payload, ensure_ascii=False))
+
+    def push_config(self) -> None:
+        self.configUpdated.emit(json.dumps(asdict(self._config), ensure_ascii=False))
+
+    @Slot(result=str)
+    def getInitialState(self) -> str:
+        cities_list = [
+            {
+                "key": c.key,
+                "name_ar": c.name_ar,
+                "city_en": c.city_en,
+                "country_ar": c.country_ar,
+                "lat": c.lat,
+                "lon": c.lon,
+                "tz_offset": c.tz_offset,
+                "aliases": c.aliases,
+            }
+            for c in CITIES
+        ]
+        methods_list = [
+            {"key": k, "name_ar": v["name_ar"]}
+            for k, v in CALC_METHODS.items()
+        ]
+        payload = {
+            "app_version": APP_VERSION,
+            "config": asdict(self._config),
+            "cities": cities_list,
+            "calc_methods": methods_list,
+            "prayer_keys": list(PRAYER_KEYS),
+            "prayer_names_ar": PRAYER_NAMES_AR,
+            "snapshot": self._last_snapshot_payload,
+        }
+        return json.dumps(payload, ensure_ascii=False)
+
+    @Slot(str, result=str)
+    def saveConfig(self, config_json: str) -> str:
+        try:
+            incoming = json.loads(config_json)
+        except json.JSONDecodeError:
+            return json.dumps({"ok": False, "error": "Invalid JSON"}, ensure_ascii=False)
+
+        if not isinstance(incoming, dict):
+            return json.dumps({"ok": False, "error": "Invalid config object"}, ensure_ascii=False)
+
+        defaults = asdict(AppConfig())
+        for key, value in incoming.items():
+            if key not in defaults:
+                continue
+            if key in ("time_adjustments", "iqamah_offsets") and isinstance(value, dict):
+                target = getattr(self._config, key)
+                for p_key in PRAYER_KEYS:
+                    if p_key in value:
+                        val = int(value[p_key])
+                        if key == "time_adjustments":
+                            val = max(-60, min(60, val))
+                        else:
+                            val = max(1, min(60, val))
+                        target[p_key] = val
+            elif key in ("pre_adhan_minutes", "pre_iqamah_minutes") and isinstance(value, list):
+                cleaned = sorted({int(m) for m in value if int(m) > 0}, reverse=True)
+                setattr(self._config, key, cleaned)
+            elif key == "opacity":
+                setattr(self._config, key, max(0.45, min(1.0, float(value))))
+            elif key == "toast_duration_sec":
+                setattr(self._config, key, max(4, min(60, int(value))))
+            elif key == "sticky_last_minutes":
+                setattr(self._config, key, max(0, min(20, int(value))))
+            elif key in ("margin_x", "margin_y"):
+                setattr(self._config, key, max(0, min(240, int(value))))
+            elif key in ("custom_lat", "custom_lon", "custom_tz_offset"):
+                setattr(self._config, key, float(value))
+            else:
+                setattr(self._config, key, value)
+
+        self._config.save()
+        self.config_changed.emit()
+        self.push_config()
+        return json.dumps({"ok": True, "config": asdict(self._config)}, ensure_ascii=False)
+
+    @Slot(result=str)
+    def resetConfig(self) -> str:
+        fresh = AppConfig(onboarding_completed=True)
+        for key, value in asdict(fresh).items():
+            setattr(self._config, key, value)
+        self._config.save()
+        self.config_changed.emit()
+        self.push_config()
+        return json.dumps({"ok": True, "config": asdict(self._config)}, ensure_ascii=False)
+
+    @Slot(str)
+    def testPreview(self, kind: str) -> None:
+        self.test_preview_requested.emit(kind)
+
+    @Slot(bool)
+    def testSound(self, urgent: bool) -> None:
+        self.test_sound_requested.emit(bool(urgent))
+
+    @Slot()
+    def dismissCurrent(self) -> None:
+        self.dismiss_current_requested.emit()
+
+    @Slot()
+    def refreshTimes(self) -> None:
+        self.refresh_times_requested.emit()
+
+    @Slot()
+    def detectLocation(self) -> None:
+        worker = _LocationWorker()
+
+        def _wire(w: _LocationWorker, t: QThread) -> None:
+            w.finished.connect(
+                lambda data: self.locationDetected.emit(json.dumps(data, ensure_ascii=False))
+            )
+            w.finished.connect(t.quit)
+
+        self._start_worker(worker, _wire)
+
+    @Slot(str)
+    def checkForUpdates(self, manifest_url: str) -> None:
+        url = (manifest_url or "").strip() or self._config.update_manifest_url
+        self.updateEvent.emit(
+            json.dumps({"stage": "checking", "message": "جاري التحقق من وجود تحديثات..."}, ensure_ascii=False)
+        )
+        worker = _UpdateCheckWorker(url)
+
+        def _wire(w: _UpdateCheckWorker, t: QThread) -> None:
+            w.finished.connect(
+                lambda res: self.updateEvent.emit(
+                    json.dumps({"stage": "result", **res}, ensure_ascii=False)
+                )
+            )
+            w.finished.connect(t.quit)
+
+        self._start_worker(worker, _wire)
+
+    @Slot(str, str)
+    def downloadAndInstallUpdate(self, download_url: str, sha256: str) -> None:
+        self.updateEvent.emit(
+            json.dumps(
+                {"stage": "downloading", "progress": 0, "message": "جاري تنزيل التحديث..."},
+                ensure_ascii=False,
+            )
+        )
+        worker = _UpdateDownloadWorker(download_url, sha256)
+
+        def _on_download_done(ok: bool, pkg_path: str, err: str) -> None:
+            if not ok:
+                self.updateEvent.emit(
+                    json.dumps(
+                        {"stage": "error", "message": f"فشل تنزيل التحديث: {err}"},
+                        ensure_ascii=False,
+                    )
+                )
+                return
+            self.updateEvent.emit(
+                json.dumps(
+                    {
+                        "stage": "installing",
+                        "progress": 100,
+                        "message": "تم التنزيل! جاري تطبيق التحديث وإعادة تشغيل التطبيق...",
+                    },
+                    ensure_ascii=False,
+                )
+            )
+            try:
+                from pathlib import Path
+
+                launched = prepare_and_launch_updater(Path(pkg_path))
+                if launched:
+                    self.quit_requested.emit()
+                else:
+                    self.updateEvent.emit(
+                        json.dumps(
+                            {"stage": "error", "message": "تعذر تشغيل مثبّت التحديث."},
+                            ensure_ascii=False,
+                        )
+                    )
+            except Exception as exc:
+                self.updateEvent.emit(
+                    json.dumps(
+                        {"stage": "error", "message": f"خطأ أثناء تثبيت التحديث: {exc}"},
+                        ensure_ascii=False,
+                    )
+                )
+
+        def _wire(w: _UpdateDownloadWorker, t: QThread) -> None:
+            w.progress.connect(
+                lambda pct: self.updateEvent.emit(
+                    json.dumps(
+                        {
+                            "stage": "downloading",
+                            "progress": pct,
+                            "message": f"جاري تنزيل التحديث... {pct}%",
+                        },
+                        ensure_ascii=False,
+                    )
+                )
+            )
+            w.finished.connect(_on_download_done)
+            w.finished.connect(t.quit)
+
+        self._start_worker(worker, _wire)
+
+    @Slot(str)
+    def openExternalUrl(self, url: str) -> None:
+        if url.startswith(("https://", "http://")):
+            QDesktopServices.openUrl(QUrl(url))
+
+    @Slot()
+    def quitApp(self) -> None:
+        self.quit_requested.emit()
+
+
+class WebMainWindow(QMainWindow):
+    """Main desktop window hosting the modern HTML/CSS/JS interface via QWebEngineView."""
+
+    config_changed = Signal()
+    test_preview_requested = Signal(str)
+    dismiss_current_requested = Signal()
+    refresh_times_requested = Signal()
+    test_sound_requested = Signal(bool)
+    quit_requested = Signal()
+
+    def __init__(self, config: AppConfig) -> None:
+        super().__init__()
+        self._config = config
+        self.setWindowTitle("أَقِمْ — تذكير الصلاة للاعبين")
+        self.setMinimumSize(880, 620)
+        self.resize(1120, 760)
+        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+
+        self.bridge = WebBridge(config, self)
+        self.bridge.config_changed.connect(self.config_changed.emit)
+        self.bridge.test_preview_requested.connect(self.test_preview_requested.emit)
+        self.bridge.dismiss_current_requested.connect(self.dismiss_current_requested.emit)
+        self.bridge.refresh_times_requested.connect(self.refresh_times_requested.emit)
+        self.bridge.test_sound_requested.connect(self.test_sound_requested.emit)
+        self.bridge.quit_requested.connect(self.quit_requested.emit)
+
+        self.web_view = QWebEngineView(self)
+        self.web_view.page().setBackgroundColor(QColor("#0a1016"))
+        settings = self.web_view.settings()
+        settings.setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True)
+        settings.setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True)
+        settings.setAttribute(QWebEngineSettings.WebAttribute.ScrollAnimatorEnabled, True)
+
+        self._channel = QWebChannel(self.web_view.page())
+        self._channel.registerObject("aqimBridge", self.bridge)
+        self.web_view.page().setWebChannel(self._channel)
+
+        index_path = WEB_DIR / "index.html"
+        self.web_view.load(QUrl.fromLocalFile(str(index_path)))
+        self.setCentralWidget(self.web_view)
+
+    def load_from_config(self) -> None:
+        self.bridge.push_config()
+
+    def update_snapshot(self, snap: PrayerSnapshot, source_label: str, city_name: str) -> None:
+        self.bridge.push_snapshot(snap, source_label, city_name)
+
+    def trigger_auto_update_check(self) -> None:
+        if self._config.auto_check_updates and self._config.update_manifest_url.strip():
+            self.bridge.checkForUpdates(self._config.update_manifest_url)
+
+    def closeEvent(self, event) -> None:
+        # Minimize to system tray so the gaming overlay keeps running quietly
+        event.ignore()
+        self.hide()

@@ -1,0 +1,178 @@
+"""Unit tests for prayer times calculation, alert milestones, and config persistence."""
+
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+from aqim_overlay.config import AppConfig, PRAYER_KEYS
+from aqim_overlay.prayer_times import (
+    AlertTracker,
+    calculate_prayer_times,
+    evaluate_prayer_state,
+)
+
+
+def test_riyadh_offline_prayer_times_order_and_bounds():
+    d = date(2026, 12, 5)
+    times = calculate_prayer_times(d, lat=24.7136, lon=46.6753, tz_offset=3.0, method="umm_al_qura")
+
+    ordered = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"]
+    for i in range(len(ordered) - 1):
+        assert times[ordered[i]] < times[ordered[i + 1]], f"{ordered[i]} should be before {ordered[i + 1]}"
+
+    # Reasonable winter bounds for Riyadh (UTC+3)
+    assert 4 <= times["Fajr"].hour <= 6
+    assert 11 <= times["Dhuhr"].hour <= 12
+    assert 14 <= times["Asr"].hour <= 15
+    assert 16 <= times["Maghrib"].hour <= 18
+    # Umm al-Qura sets Isha = Maghrib + 90 minutes
+    assert abs((times["Isha"] - times["Maghrib"]).total_seconds() - 90 * 60) <= 60
+
+
+def test_state_transitions_and_milestones():
+    cfg = AppConfig()
+    cfg.pre_adhan_minutes = [10, 5]
+    cfg.notify_at_adhan = True
+    cfg.pre_iqamah_minutes = [10, 5, 2]
+    cfg.sticky_last_minutes = 5
+
+    d = date(2026, 12, 5)
+    today_t = calculate_prayer_times(d, 24.7136, 46.6753, 3.0, "umm_al_qura")
+    tomorrow_t = calculate_prayer_times(d + timedelta(days=1), 24.7136, 46.6753, 3.0, "umm_al_qura")
+
+    asr = today_t["Asr"]
+    iqamah_offset = cfg.iqamah_offsets["Asr"]
+    tracker = AlertTracker()
+
+    # 1. Idle (30 min before Asr)
+    snap, trig = evaluate_prayer_state(asr - timedelta(minutes=30), today_t, tomorrow_t, cfg, tracker)
+    assert snap.phase == "idle"
+    assert snap.focus_prayer == "Asr"
+    assert trig is None
+
+    # 2. Pre-adhan 5 min milestone (fires once)
+    snap, trig = evaluate_prayer_state(asr - timedelta(minutes=4, seconds=30), today_t, tomorrow_t, cfg, tracker)
+    assert snap.phase == "pre_adhan"
+    assert trig == "pre_adhan:5"
+
+    snap2, trig2 = evaluate_prayer_state(asr - timedelta(minutes=4, seconds=20), today_t, tomorrow_t, cfg, tracker)
+    assert snap2.phase == "pre_adhan"
+    assert trig2 is None
+
+    # 3. Adhan moment
+    snap, trig = evaluate_prayer_state(asr + timedelta(seconds=5), today_t, tomorrow_t, cfg, tracker)
+    assert snap.phase == "adhan"
+    assert trig == "adhan"
+
+    # 4. Urgent 5-min before Iqamah
+    iqamah = asr + timedelta(minutes=iqamah_offset)
+    snap, trig = evaluate_prayer_state(iqamah - timedelta(minutes=4, seconds=30), today_t, tomorrow_t, cfg, tracker)
+    assert snap.phase == "iqamah_urgent"
+    assert snap.urgency == "urgent"
+    assert trig == "pre_iqamah:5"
+
+    # 5. Dismiss silences further milestones for that prayer
+    tracker.dismiss_prayer(snap.cycle_date, "Asr")
+    snap, trig = evaluate_prayer_state(iqamah - timedelta(minutes=1, seconds=30), today_t, tomorrow_t, cfg, tracker)
+    assert snap.is_dismissed is True
+    assert trig is None
+
+
+def test_config_round_trip(tmp_path: Path):
+    cfg_path = tmp_path / "settings.json"
+    cfg = AppConfig()
+    cfg.city_key = "jeddah"
+    cfg.opacity = 0.78
+    cfg.position = "bottom_left"
+    cfg.iqamah_offsets["Maghrib"] = 12
+    cfg.save(cfg_path)
+
+    loaded = AppConfig.load(cfg_path)
+    assert loaded.city_key == "jeddah"
+    assert abs(loaded.opacity - 0.78) < 1e-6
+    assert loaded.position == "bottom_left"
+    assert loaded.iqamah_offsets["Maghrib"] == 12
+    for k in PRAYER_KEYS:
+        assert k in loaded.iqamah_offsets
+
+
+def test_al_ahsa_city_preset_and_nearest_lookup():
+    from aqim_overlay.config import CITY_MAP, find_nearest_city
+
+    assert "al_ahsa" in CITY_MAP
+    ahsa = CITY_MAP["al_ahsa"]
+    assert ahsa.name_ar == "الأحساء"
+    assert ahsa.country_ar == "السعودية"
+
+    # Coordinates in Hofuf / Al-Ahsa should resolve to al_ahsa
+    nearest = find_nearest_city(25.38, 49.59)
+    assert nearest is not None
+    assert nearest.key == "al_ahsa"
+
+    # Prayer times in Al-Ahsa (east of Riyadh) should be earlier than Riyadh
+    d = date(2026, 12, 5)
+    t_ahsa = calculate_prayer_times(d, ahsa.lat, ahsa.lon, ahsa.tz_offset, "umm_al_qura")
+    t_riyadh = calculate_prayer_times(d, 24.7136, 46.6753, 3.0, "umm_al_qura")
+    assert t_ahsa["Dhuhr"] < t_riyadh["Dhuhr"]
+
+
+def test_mosque_adhan_and_iqamah_adjustments():
+    from aqim_overlay.prayer_times import build_prayer_entries, get_day_prayer_times
+
+    cfg = AppConfig()
+    cfg.city_key = "al_ahsa"
+    cfg.use_online_api = False
+    d = date(2026, 12, 5)
+
+    base_times, _ = get_day_prayer_times(d, cfg, allow_network=False)
+
+    cfg.time_adjustments["Fajr"] = 3
+    cfg.time_adjustments["Maghrib"] = -2
+    cfg.iqamah_offsets["Fajr"] = 30
+    cfg.iqamah_offsets["Maghrib"] = 12
+
+    adj_times, _ = get_day_prayer_times(d, cfg, allow_network=False)
+    assert adj_times["Fajr"] == base_times["Fajr"] + timedelta(minutes=3)
+    assert adj_times["Maghrib"] == base_times["Maghrib"] - timedelta(minutes=2)
+
+    entries = {e.key: e for e in build_prayer_entries(adj_times, cfg)}
+    assert entries["Fajr"].iqamah == adj_times["Fajr"] + timedelta(minutes=30)
+    assert entries["Maghrib"].iqamah == adj_times["Maghrib"] + timedelta(minutes=12)
+
+
+def test_remote_update_payload_parsing():
+    from aqim_overlay.updater import is_newer_version, parse_update_payload
+
+    assert is_newer_version("2.1.0", "2.0.0") is True
+    assert is_newer_version("v2.0.0", "2.0.0") is False
+    assert is_newer_version("1.9.9", "2.0.0") is False
+
+    # GitHub Releases API payload
+    gh_res = parse_update_payload(
+        {
+            "tag_name": "v2.2.0",
+            "body": "تحسينات جديدة",
+            "html_url": "https://github.com/example/aqim/releases/tag/v2.2.0",
+            "published_at": "2026-12-10T12:00:00Z",
+            "assets": [
+                {
+                    "name": "aqim_overlay_2.2.0.zip",
+                    "browser_download_url": "https://github.com/example/aqim/releases/download/v2.2.0/aqim.zip",
+                }
+            ],
+        },
+        current_version="2.0.0",
+    )
+    assert gh_res.status == "update_available"
+    assert gh_res.latest_version == "2.2.0"
+    assert gh_res.download_url.endswith("aqim.zip")
+
+    # Custom manifest up-to-date payload
+    custom_res = parse_update_payload(
+        {
+            "version": "2.0.0",
+            "download_url": "https://example.com/aqim.zip",
+            "changelog": "Current",
+        },
+        current_version="2.0.0",
+    )
+    assert custom_res.status == "up_to_date"
