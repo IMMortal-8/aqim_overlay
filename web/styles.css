@@ -280,6 +280,31 @@ body {
   border-top: 1px solid var(--border);
 }
 
+.dev-credit {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.dev-credit strong {
+  color: var(--text);
+}
+
+.dev-discord {
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
 /* Main Area */
 .main-area {
   display: flex;

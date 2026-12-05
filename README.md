@@ -33,13 +33,18 @@
 
 ---
 
-## 🚀 التثبيت والتشغيل
+## 🚀 التحميل والتثبيت
 
-### المتطلبات
-- نظام **Windows 10 / 11**
-- **Python 3.10** أو أحدث
+### للمستخدمين العاديين (موصى به — بدون بايثون!)
+لا تحتاج لتنزيل بايثون أو أي ملفات إضافية:
+1. افتح صفحة [**الإصدارات (Releases)**](https://github.com/IMMortal-8/aqim_overlay/releases/latest).
+2. حمّل ملف التثبيت الجاهز **`AqimOverlay_Setup_2.0.0.exe`**.
+3. اضغط عليه واتبع خطوات التثبيت السريعة (ثوانٍ معدودة، بدون الحاجة لصلاحيات مسؤول)، وسيشتغل التطبيق مباشرة مع اختصار على سطح المكتب وقائمة ابدأ!
 
-### الخطوات
+---
+
+### للمطورين (التشغيل من الكود المصدري)
+- نظام **Windows 10 / 11** و **Python 3.10** أو أحدث:
 1. استنسخ المشروع من GitHub:
    ```powershell
    git clone https://github.com/IMMortal-8/aqim_overlay.git
@@ -53,6 +58,7 @@
    ```powershell
    python main.py
    ```
+4. لبناء نسخة `EXE` ومثبّت ويندوز محلياً: شغّل `build_installer.bat`.
 
 > **💡 نصيحة للاعبين:** لظهور الأوفرلاي فوق الألعاب بسلاسة، يُنصح بضبط اللعبة على وضع **Borderless Windowed (ملء الشاشة بلا حدود)**.
 
@@ -110,5 +116,12 @@ python -m pytest -v tests/
 ### English Summary
 
 **Aqim Overlay (`أَقِمْ`)** is a 100% **Open Source (MIT)** Arabic prayer-time overlay and desktop companion built for Windows gamers and PC users. It features a modern RTL Web UI (`PySide6 WebEngine`), an interactive first-run onboarding wizard, 39+ Saudi/Gulf/Arab cities (including Al-Ahsa) with IP auto-detection, per-prayer Adhan & Iqamah mosque adjustments, a click-through non-activating gaming HUD overlay, offline astronomical fallback, and a built-in remote auto-updater powered by GitHub Releases.
+
+---
+
+### 👨‍💻 المطور (Developer)
+
+من تطوير **نواف — Nawwaf (immortal)**  
+🎮 **Discord:** `pci9`
 
 </div>

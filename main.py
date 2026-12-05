@@ -18,7 +18,7 @@ from PySide6.QtGui import QAction, QColor, QFont, QIcon, QPainter, QPainterPath,
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
-from aqim_overlay.config import AppConfig, format_alert_message
+from aqim_overlay.config import ASSETS_DIR, IS_FROZEN, AppConfig, format_alert_message
 from aqim_overlay.overlay_widget import OverlayRenderState, OverlayWidget, format_countdown
 from aqim_overlay.prayer_times import (
     AlertTracker,
@@ -222,10 +222,14 @@ class AqimController(QObject):
         self._refresh_times_async()
 
         # Apply Windows startup setting
-        pythonw = Path(sys.executable).with_name("pythonw.exe")
-        exe = str(pythonw if pythonw.exists() else Path(sys.executable))
-        script = str(Path(__file__).resolve())
-        set_windows_startup(self.config.startup_with_windows, f'"{exe}" "{script}"')
+        if IS_FROZEN:
+            startup_cmd = f'"{Path(sys.executable).resolve()}"'
+        else:
+            pythonw = Path(sys.executable).with_name("pythonw.exe")
+            exe = str(pythonw if pythonw.exists() else Path(sys.executable))
+            script = str(Path(__file__).resolve())
+            startup_cmd = f'"{exe}" "{script}"'
+        set_windows_startup(self.config.startup_with_windows, startup_cmd)
 
         self._tick()
 
@@ -435,6 +439,9 @@ def main() -> int:
     app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
     app.setFont(QFont("Segoe UI", 10))
     app.setQuitOnLastWindowClosed(False)
+    ico_path = ASSETS_DIR / "aqim.ico"
+    if ico_path.exists():
+        app.setWindowIcon(QIcon(str(ico_path)))
 
     server = _acquire_single_instance()
     if server is None:

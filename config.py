@@ -5,16 +5,30 @@ from __future__ import annotations
 import json
 from dataclasses import asdict, dataclass, field
 import math
+import os
 from pathlib import Path
+import sys
 from typing import Dict, List, Optional
 
 from aqim_overlay.version import DEFAULT_UPDATE_URL
 
-APP_DIR = Path(__file__).resolve().parent
-SETTINGS_PATH = APP_DIR / "settings.json"
-CACHE_PATH = APP_DIR / "cache.json"
-ASSETS_DIR = APP_DIR / "assets"
-WEB_DIR = APP_DIR / "web"
+IS_FROZEN = bool(getattr(sys, "frozen", False))
+
+if IS_FROZEN:
+    # PyInstaller bundles read-only data (web/, assets/) inside _MEIPASS
+    BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+    _appdata = Path(os.environ.get("APPDATA") or Path.home())
+    DATA_DIR = _appdata / "AqimOverlay"
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+else:
+    BUNDLE_DIR = Path(__file__).resolve().parent
+    DATA_DIR = BUNDLE_DIR
+
+APP_DIR = BUNDLE_DIR
+SETTINGS_PATH = DATA_DIR / "settings.json"
+CACHE_PATH = DATA_DIR / "cache.json"
+ASSETS_DIR = BUNDLE_DIR / "assets"
+WEB_DIR = BUNDLE_DIR / "web"
 
 PRAYER_KEYS = ("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")
 

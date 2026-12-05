@@ -16,7 +16,7 @@ import zipfile
 from packaging.version import InvalidVersion, Version
 import requests
 
-from aqim_overlay.config import APP_DIR
+from aqim_overlay.config import APP_DIR, IS_FROZEN
 from aqim_overlay.version import APP_VERSION
 
 
@@ -73,8 +73,10 @@ def parse_update_payload(payload: dict, current_version: str = APP_VERSION) -> U
         download_url = ""
         assets = payload.get("assets") or []
         if isinstance(assets, list):
-            # Prefer .zip asset, then .exe asset
-            for ext in (".zip", ".exe"):
+            # When running as a frozen EXE, prefer the Windows .exe installer;
+            # when running from Python source, prefer the .zip archive.
+            preferred_exts = (".exe", ".zip") if IS_FROZEN else (".zip", ".exe")
+            for ext in preferred_exts:
                 for asset in assets:
                     name = str(asset.get("name", "")).lower()
                     url = str(asset.get("browser_download_url", ""))
@@ -254,7 +256,11 @@ def prepare_and_launch_updater(
         return False
 
     if package_path.suffix.lower() == ".exe":
-        subprocess.Popen([str(package_path)], close_fds=True)
+        # Inno Setup installers support silent in-place upgrade & auto-relaunch
+        subprocess.Popen(
+            [str(package_path), "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS"],
+            close_fds=True,
+        )
         return True
 
     extract_dir = package_path.parent / "extracted"
