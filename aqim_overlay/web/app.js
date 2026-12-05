@@ -345,12 +345,15 @@
     mock.style.opacity = String(cfg.opacity || 0.92);
     const scaleMap = { small: "0.9", medium: "1", large: "1.08" };
     mock.style.transform = `scale(${scaleMap[cfg.scale] || "1"})`;
-    if (cfg.message_tone === "classic") {
+    if (cfg.message_tone === "faith") {
+      $("#mock-badge").textContent = "🕌 حان أذان العصر";
+      $("#mock-msg").textContent = "﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾";
+    } else if (cfg.message_tone === "classic") {
       $("#mock-badge").textContent = "إقامة العصر";
-      $("#mock-msg").textContent = "تبقّى 5 دقائق على إقامة صلاة العصر.";
+      $("#mock-msg").textContent = "تبقّى 5 دقائق • قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»";
     } else {
       $("#mock-badge").textContent = "⚡ الحق! إقامة العصر";
-      $("#mock-msg").textContent = "باقي 5 دقائق وتقام الصلاة — وقف اللعب والحق الجماعة!";
+      $("#mock-msg").textContent = "باقي 5 دقائق وتقام الصلاة! قال ﷺ: «صَلَاةُ الجَمَاعَةِ تَفْضُلُ صَلَاةَ الفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً»";
     }
 
     // Alerts tab

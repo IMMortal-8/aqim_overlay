@@ -177,7 +177,8 @@ class AppConfig:
     opacity: float = 0.92
     scale: str = "medium"  # "small" | "medium" | "large"
     theme: str = "glass_dark"  # "glass_dark" | "emerald_night" | "royal_gold" | "cyber_purple" | "minimal"
-    message_tone: str = "gamer"  # "gamer" | "classic"
+    message_tone: str = "faith"  # "faith" | "gamer" | "classic"
+    show_quran_hadith: bool = True
     monitor_index: int = -1  # -1 = primary/auto, 0..N = specific monitor
     fallback_to_secondary_monitor: bool = True
     windows_notification_on_fullscreen: bool = True
@@ -254,57 +255,114 @@ def _format_minutes_ar(minutes: int) -> str:
     return f"{minutes} دقيقة"
 
 
+# Verified Quranic verses and authentic Hadiths for prayer reminders
+PRAYER_REMINDERS_QUOTES: Dict[str, List[str]] = {
+    "pre_adhan": [
+        "﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾",
+        "﴿حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ﴾",
+        "قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»",
+    ],
+    "adhan": [
+        "﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾",
+        "قال ﷺ: «أَرِحْنَا بِهَا يَا بِلَالُ» — حيّ على الصلاة",
+        "﴿وَأَقِمِ الصَّلَاةَ إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ﴾",
+    ],
+    "iqamah_window": [
+        "قال ﷺ: «صَلَاةُ الجَمَاعَةِ تَفْضُلُ صَلَاةَ الفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً»",
+        "قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»",
+        "﴿وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ وَارْكَعُوا مَعَ الرَّاكِعِينَ﴾",
+    ],
+    "iqamah_urgent": [
+        "قال ﷺ: «صَلَاةُ الجَمَاعَةِ تَفْضُلُ صَلَاةَ الفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً»",
+        "قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»",
+        "﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾",
+    ],
+    "iqamah_now": [
+        "﴿قَدْ أَفْلَحَ الْمُؤْمِنُونَ ۝ الَّذِينَ هُمْ فِي صَلَاتِهِمْ خَاشِعُونَ﴾",
+        "قال ﷺ: «أَقْرَبُ مَا يَكُونُ العَبْدُ مِنْ رَبِّهِ وَهُوَ سَاجِدٌ»",
+    ],
+    "idle": [
+        "﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾",
+        "قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»",
+        "قال ﷺ: «مَنْ صَلَّى البَرْدَيْنِ دَخَلَ الجَنَّةَ»",
+    ],
+}
+
+
+def _pick_quote(stage: str, prayer_ar: str) -> str:
+    # Special authentic Hadith for Fajr & Asr (البردين)
+    if prayer_ar in ("الفجر", "العصر") and stage in ("pre_adhan", "idle"):
+        return "قال ﷺ: «مَنْ صَلَّى البَرْدَيْنِ دَخَلَ الجَنَّةَ»"
+    quotes = PRAYER_REMINDERS_QUOTES.get(stage) or PRAYER_REMINDERS_QUOTES["idle"]
+    idx = sum(ord(ch) for ch in prayer_ar) % len(quotes)
+    return quotes[idx]
+
+
 def format_alert_message(
     stage: str,
     prayer_ar: str,
     minutes_left: int = 0,
-    tone: str = "gamer",
+    tone: str = "faith",
 ) -> tuple[str, str]:
     """Return (badge_title, body_message) in Arabic for the given reminder stage."""
     m_txt = _format_minutes_ar(max(1, minutes_left))
+    quote = _pick_quote(stage, prayer_ar)
+
+    if tone == "faith":
+        if stage == "pre_adhan":
+            return (f"🕌 اقترب أذان {prayer_ar} ({m_txt})", quote)
+        if stage == "adhan":
+            return (f"🕌 حان أذان {prayer_ar}", "﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾")
+        if stage == "iqamah_window":
+            return (f"⏱️ إقامة {prayer_ar} بعد {m_txt}", quote)
+        if stage == "iqamah_urgent":
+            return (f"⚡ إقامة {prayer_ar} ({m_txt})", "قال ﷺ: «صَلَاةُ الجَمَاعَةِ تَفْضُلُ صَلَاةَ الفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً»")
+        if stage == "iqamah_now":
+            return (f"🤲 أُقيمت صلاة {prayer_ar}", "﴿قَدْ أَفْلَحَ الْمُؤْمِنُونَ ۝ الَّذِينَ هُمْ فِي صَلَاتِهِمْ خَاشِعُونَ﴾")
+        return (f"🕌 الصلاة القادمة: {prayer_ar}", quote)
 
     if tone == "classic":
         if stage == "pre_adhan":
-            return (f"اقترب أذان {prayer_ar}", f"تبقّى {m_txt} على أذان {prayer_ar}.")
+            return (f"اقترب أذان {prayer_ar}", f"تبقّى {m_txt} على أذان {prayer_ar} • {quote}")
         if stage == "adhan":
-            return (f"حان أذان {prayer_ar}", f"أُذِّن لصلاة {prayer_ar}، تهيّأ للصلاة.")
+            return (f"حان أذان {prayer_ar}", "﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾")
         if stage == "iqamah_urgent":
-            return (f"إقامة {prayer_ar}", f"تبقّى {m_txt} على إقامة صلاة {prayer_ar}.")
+            return (f"إقامة {prayer_ar}", f"تبقّى {m_txt} • قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»")
         if stage == "iqamah_window":
             return (f"انتظار إقامة {prayer_ar}", f"باقي {m_txt} على إقامة صلاة {prayer_ar}.")
         if stage == "iqamah_now":
-            return (f"أُقيمت صلاة {prayer_ar}", f"حان وقت إقامة صلاة {prayer_ar}، تقبّل الله.")
-        return (f"الصلاة القادمة: {prayer_ar}", f"متبقي {m_txt}")
+            return (f"أُقيمت صلاة {prayer_ar}", "﴿قَدْ أَفْلَحَ الْمُؤْمِنُونَ ۝ الَّذِينَ هُمْ فِي صَلَاتِهِمْ خَاشِعُونَ﴾")
+        return (f"الصلاة القادمة: {prayer_ar}", quote)
 
-    # Default: warm, motivating Saudi/gamer-friendly tone
+    # Gamer-friendly tone enriched with concise reminders & verses
     if stage == "pre_adhan":
         if minutes_left <= 5:
             return (
                 f"⏳ قرب أذان {prayer_ar}",
-                f"لا تدخل قيم جديد! أذان {prayer_ar} بعد {m_txt}.",
+                f"لا تدخل قيم جديد! أذان {prayer_ar} بعد {m_txt} • ﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾",
             )
         return (
             f"🕒 تنبيه قبل {prayer_ar}",
-            f"باقي {m_txt} على أذان {prayer_ar} — خلّص القيم على راحتك.",
+            f"باقي {m_txt} على أذان {prayer_ar} — {quote}",
         )
     if stage == "adhan":
         return (
             f"🕌 أذّن {prayer_ar}!",
-            "القيم يتعوّض، الصلاة ما تتعوّض — جهّز نفسك وتوضّأ.",
+            "﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾ — القيم يتعوّض، جهّز نفسك وتوضّأ.",
         )
     if stage == "iqamah_window":
         return (
             f"⏱️ إقامة {prayer_ar}",
-            f"باقي {m_txt} على الإقامة، يمديك تخلص وتتوضأ.",
+            f"باقي {m_txt} على الإقامة • قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»",
         )
     if stage == "iqamah_urgent":
         return (
             f"⚡ الحق! إقامة {prayer_ar}",
-            f"باقي {m_txt} وتقام الصلاة — وقف اللعب والحق الجماعة!",
+            f"باقي {m_txt} وتقام الصلاة! قال ﷺ: «صَلَاةُ الجَمَاعَةِ تَفْضُلُ صَلَاةَ الفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً»",
         )
     if stage == "iqamah_now":
         return (
             f"🤲 أُقيمت صلاة {prayer_ar}",
-            "تقام الصلاة الآن — قم صلّ وتقبّل الله منّا ومنك!",
+            "﴿قَدْ أَفْلَحَ الْمُؤْمِنُونَ ۝ الَّذِينَ هُمْ فِي صَلَاتِهِمْ خَاشِعُونَ﴾ — تقبّل الله منّا ومنك!",
         )
-    return (f"🕌 {prayer_ar}", f"باقي {m_txt}")
+    return (f"🕌 {prayer_ar}", quote)

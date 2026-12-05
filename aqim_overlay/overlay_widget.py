@@ -224,8 +224,8 @@ class OverlayWidget(QWidget):
             w = int(round(220 * s))
             h = int(round(44 * s))
         else:
-            w = int(round(344 * s))
-            h = int(round(120 * s))
+            w = int(round(376 * s))
+            h = int(round(134 * s))
 
         self.setFixedSize(w, h)
 
@@ -382,11 +382,11 @@ class OverlayWidget(QWidget):
             self._state.countdown_text,
         )
 
-        # Middle row: Friendly body message
-        msg_font = QFont("Segoe UI", int(round(9.5 * s)), QFont.Weight.Normal)
+        # Middle row: Friendly body message / Quranic verse / Hadith
+        msg_font = QFont("Segoe UI", int(round(9.3 * s)), QFont.Weight.Normal)
         painter.setFont(msg_font)
         painter.setPen(theme["text_secondary"])
-        msg_rect = QRectF(content_left, rect.top() + 40 * s, content_right - content_left, 36 * s)
+        msg_rect = QRectF(content_left, rect.top() + 40 * s, content_right - content_left, 48 * s)
         painter.drawText(
             msg_rect,
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop | Qt.TextFlag.TextWordWrap,
