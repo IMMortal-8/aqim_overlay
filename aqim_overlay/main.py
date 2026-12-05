@@ -19,6 +19,7 @@ from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from aqim_overlay.config import ASSETS_DIR, IS_FROZEN, AppConfig, format_alert_message
+from aqim_overlay.live_server import LiveStateServer
 from aqim_overlay.overlay_widget import OverlayRenderState, OverlayWidget, format_countdown
 from aqim_overlay.prayer_times import (
     AlertTracker,
@@ -96,6 +97,10 @@ class AqimController(QObject):
 
         self.overlay = OverlayWidget(self.config)
         self.settings = WebMainWindow(self.config)
+        self.live_server = LiveStateServer(
+            on_dismiss=lambda: QTimer.singleShot(0, self._dismiss_current)
+        )
+        self.live_server.start()
 
         # Wire settings signals
         self.settings.config_changed.connect(self._on_config_changed)
@@ -356,6 +361,50 @@ class AqimController(QObject):
 
         render_state = self._resolve_overlay_state(now, snapshot)
         self.overlay.set_render_state(render_state)
+        self._push_live_server_state(snapshot, render_state, city_name)
+
+    def _push_live_server_state(
+        self,
+        snap: PrayerSnapshot,
+        render_state: Optional[OverlayRenderState],
+        city_name: str,
+    ) -> None:
+        if render_state is not None:
+            self.live_server.update_state(
+                {
+                    "visible": True,
+                    "mode": render_state.mode,
+                    "urgency": render_state.urgency,
+                    "badge_text": render_state.badge_text or f"🕌 {render_state.prayer_ar}",
+                    "message_text": render_state.message_text,
+                    "prayer_ar": render_state.prayer_ar,
+                    "countdown_text": render_state.countdown_text,
+                    "sub_label": render_state.sub_label or snap.target_label,
+                    "progress_ratio": render_state.progress_ratio,
+                    "city_name": city_name,
+                    "phase": snap.phase,
+                    "theme": self.config.theme,
+                    "opacity": self.config.opacity,
+                }
+            )
+        else:
+            self.live_server.update_state(
+                {
+                    "visible": False,
+                    "mode": "pill",
+                    "urgency": snap.urgency,
+                    "badge_text": snap.badge_text,
+                    "message_text": snap.message_text,
+                    "prayer_ar": snap.focus_prayer_ar,
+                    "countdown_text": format_countdown(snap.seconds_remaining),
+                    "sub_label": snap.target_label,
+                    "progress_ratio": snap.progress_ratio,
+                    "city_name": city_name,
+                    "phase": snap.phase,
+                    "theme": self.config.theme,
+                    "opacity": self.config.opacity,
+                }
+            )
 
     def _resolve_overlay_state(
         self, now: datetime, snap: PrayerSnapshot
@@ -423,6 +472,7 @@ class AqimController(QObject):
         if self._fetch_thread is not None and self._fetch_thread.isRunning():
             self._fetch_thread.quit()
             self._fetch_thread.wait(6000)
+        self.live_server.stop()
         self.tray.hide()
         self.overlay.close()
         self.app.quit()

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  IgnorableNamespaces="uap uap3 mp">
+
+  <Identity
+    Name="IMMortal8.AqimGameBarWidget"
+    Publisher="CN=Nawwaf-immortal"
+    Version="2.0.0.0" />
+
+  <Properties>
+    <DisplayName>أَقِمْ — Aqim Game Bar Widget</DisplayName>
+    <PublisherDisplayName>Nawwaf (immortal) | Discord: pci9</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.18362.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="ar-SA" />
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="AqimGameBarWidget.App">
+      <uap:VisualElements
+        DisplayName="أَقِمْ — Aqim Overlay"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png"
+        Description="أوفرلاي مواقيت الصلاة داخل Xbox Game Bar — يعمل فوق ألعاب Fullscreen بأمان تام"
+        BackgroundColor="#0a1016">
+      </uap:VisualElements>
+
+      <Extensions>
+        <uap3:Extension Category="windows.appExtension">
+          <uap3:AppExtension
+            Name="microsoft.gameBarUIExtension"
+            Id="AqimPrayerWidget"
+            DisplayName="أَقِمْ — مواقيت الصلاة (Aqim)"
+            Description="تذكير الصلاة الذكي فوق ألعاب Fullscreen">
+            <uap3:Properties>
+              <GameBarWidget>
+                <WidgetId>AqimPrayerWidget</WidgetId>
+                <Window>
+                  <Size Height="148" Width="360" />
+                  <ResizeSupported Horizontal="false" Vertical="false" />
+                  <PinningSupported>true</PinningSupported>
+                  <ClickThroughSupported>true</ClickThroughSupported>
+                </Window>
+              </GameBarWidget>
+            </uap3:Properties>
+          </uap3:AppExtension>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <Capability Name="privateNetworkClientServer" />
+  </Capabilities>
+</Package>

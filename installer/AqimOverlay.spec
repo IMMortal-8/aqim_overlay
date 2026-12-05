@@ -17,6 +17,7 @@ a = Analysis(
     hiddenimports=[
         "aqim_overlay",
         "aqim_overlay.config",
+        "aqim_overlay.live_server",
         "aqim_overlay.main",
         "aqim_overlay.overlay_widget",
         "aqim_overlay.prayer_times",

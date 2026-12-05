@@ -49,6 +49,7 @@
 | **39+ مدينة (تشمل الأحساء) + تحديد تلقائي:** بحث فوري أو تحديد تلقائي أو إحداثيات مخصصة. | **39+ Cities (incl. Al-Ahsa) + Auto-Detect:** Instant search, IP detection, or custom coords. |
 | **تعديل أوقات المسجد (الأذان والإقامة):** تحكّم دقيق بدقائق الأذان والإقامة لكل صلاة. | **Mosque Adhan & Iqamah Adjustments:** Per-prayer minute offsets and quick presets. |
 | **لا يسرق التحكم (`Click-Through`):** شفاف للماوس ولا يخرجك من اللعبة (`Ctrl+Alt+P` / `Ctrl+Alt+S`). | **Click-Through Gaming HUD:** Never steals focus (`Ctrl+Alt+P` toggle, `Ctrl+Alt+S` dismiss). |
+| **دعم Xbox Game Bar + OBS Overlay:** جاهز للعمل فوق ألعاب Fullscreen (عبر Game Bar Widget) أو كـ Browser Source في البثوث. | **Xbox Game Bar & OBS Ready:** Includes UWP Game Bar Widget source for Exclusive Fullscreen + local HUD (`127.0.0.1:47821/overlay`). |
 | **تحديث تلقائي عن بعد + يعمل أوفلاين:** يتحدث تلقائياً من GitHub Releases ويعمل بدون إنترنت. | **Remote Auto-Updater & Offline Mode:** Updates from GitHub Releases and works offline. |
 
 ---

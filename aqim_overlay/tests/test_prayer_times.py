@@ -176,3 +176,39 @@ def test_remote_update_payload_parsing():
         current_version="2.0.0",
     )
     assert custom_res.status == "up_to_date"
+
+
+def test_live_state_server_endpoints():
+    import requests
+    from aqim_overlay.live_server import LiveStateServer
+
+    dismissed = []
+    srv = LiveStateServer(port=0, on_dismiss=lambda: dismissed.append(True))
+    assert srv.start() is True
+    try:
+        srv.update_state(
+            {
+                "visible": True,
+                "urgency": "urgent",
+                "badge_text": "⚡ الحق! إقامة العصر",
+                "countdown_text": "04:55",
+                "city_name": "الأحساء",
+                "progress_ratio": 0.75,
+            }
+        )
+        base = f"http://127.0.0.1:{srv.port}"
+        r_state = requests.get(f"{base}/state", timeout=3)
+        assert r_state.status_code == 200
+        data = r_state.json()
+        assert data["visible"] is True
+        assert data["city_name"] == "الأحساء"
+
+        r_hud = requests.get(f"{base}/overlay", timeout=3)
+        assert r_hud.status_code == 200
+        assert "Aqim Overlay HUD" in r_hud.text
+
+        r_dismiss = requests.post(f"{base}/dismiss", timeout=3)
+        assert r_dismiss.status_code == 200
+        assert dismissed == [True]
+    finally:
+        srv.stop()
