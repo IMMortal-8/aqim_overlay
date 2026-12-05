@@ -8,7 +8,7 @@
 <br />
 
 <a href="https://github.com/IMMortal-8/aqim_overlay/releases/latest/download/AqimOverlay_Setup.exe">
-  <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20%D8%AA%D8%AD%D9%85%D9%8A%D9%84%20%D9%84%D9%84%D9%88%D9%8A%D9%86%D8%AF%D9%88%D8%B2%20%7C%20Download%20EXE-v2.0.0%20(No%20Python)-10b981?style=for-the-badge&logo=windows&logoColor=white" alt="تحميل للويندوز — Download EXE" height="48" />
+  <img src="docs/download-btn.svg" alt="تنزيل التطبيق — Download for Windows (.EXE)" width="300" />
 </a>
 
 <br /><br />
