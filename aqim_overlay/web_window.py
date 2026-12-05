@@ -197,18 +197,24 @@ class WebBridge(QObject):
         super().__init__(parent)
         self._config = config
         self._last_snapshot_payload: Dict[str, Any] = {}
-        self._threads: list[QThread] = []
+        self._active_workers: list[tuple[QThread, QObject]] = []
 
     def _start_worker(self, worker: QObject, on_done=None) -> QThread:
         thread = QThread(self)
+        pair = (thread, worker)
+        self._active_workers.append(pair)
         worker.moveToThread(thread)
         thread.started.connect(worker.run)
         if on_done is not None:
             on_done(worker, thread)
-        thread.finished.connect(worker.deleteLater)
-        thread.finished.connect(thread.deleteLater)
-        thread.finished.connect(lambda: self._threads.remove(thread) if thread in self._threads else None)
-        self._threads.append(thread)
+
+        def _cleanup() -> None:
+            if pair in self._active_workers:
+                self._active_workers.remove(pair)
+            worker.deleteLater()
+            thread.deleteLater()
+
+        thread.finished.connect(_cleanup)
         thread.start()
         return thread
 
