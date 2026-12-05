@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 echo ========================================
 echo   Building Aqim Overlay (EXE + Setup)
@@ -23,7 +23,7 @@ if defined ISCC (
         echo [ERROR] Inno Setup compilation failed!
         exit /b 1
     )
-    echo [OK] Installer ready in dist\installer\
+    echo [OK] Installer ready in dist\installer\AqimOverlay_Setup.exe
 ) else (
     echo [INFO] Inno Setup not found. Standalone EXE ready in dist\AqimOverlay\AqimOverlay.exe
 )

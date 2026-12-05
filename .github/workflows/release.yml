@@ -23,21 +23,13 @@ jobs:
       - name: Install dependencies & PyInstaller
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt pyinstaller
+          pip install -r installer/requirements.txt pyinstaller pytest
 
       - name: Run unit tests
-        shell: pwsh
-        run: |
-          pip install pytest
-          $parent = Split-Path -Parent (Get-Location)
-          # Copy into aqim_overlay folder name if repo checkout differs
-          $env:PYTHONPATH = $parent
-          python -m pytest -v tests/
+        run: python -m pytest -v aqim_overlay/tests/
 
       - name: Build standalone EXE with PyInstaller
-        shell: pwsh
-        run: |
-          python -m PyInstaller --noconfirm --clean installer/AqimOverlay.spec
+        run: python -m PyInstaller --noconfirm --clean installer/AqimOverlay.spec
 
       - name: Build Windows Setup Installer with Inno Setup
         shell: pwsh
@@ -45,22 +37,9 @@ jobs:
           $ver = "${{ github.ref_name }}".TrimStart("v")
           iscc "/DAppVersion=$ver" installer/AqimOverlay.iss
 
-      - name: Create source zip package (for Python users)
-        shell: pwsh
-        run: |
-          $stage = Join-Path $env:RUNNER_TEMP "aqim_stage\aqim_overlay"
-          New-Item -ItemType Directory -Force -Path $stage | Out-Null
-          $exclude = @(".git", ".github", "__pycache__", ".pytest_cache", "build", "dist", "settings.json", "cache.json")
-          Get-ChildItem -Force | Where-Object { $exclude -notcontains $_.Name } | ForEach-Object {
-            Copy-Item -Path $_.FullName -Destination $stage -Recurse -Force
-          }
-          $zipName = "dist/installer/aqim_overlay_${{ github.ref_name }}_source.zip"
-          Compress-Archive -Path $stage -DestinationPath $zipName -Force
-
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           files: |
-            dist/installer/AqimOverlay_Setup_*.exe
-            dist/installer/aqim_overlay_*_source.zip
+            dist/installer/AqimOverlay_Setup.exe

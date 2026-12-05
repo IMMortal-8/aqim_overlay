@@ -4,15 +4,15 @@
 from pathlib import Path
 
 ROOT = Path(SPECPATH).resolve().parent
-PARENT = ROOT.parent
+PKG = ROOT / "aqim_overlay"
 
 a = Analysis(
-    [str(ROOT / "main.py")],
-    pathex=[str(PARENT), str(ROOT)],
+    [str(PKG / "main.py")],
+    pathex=[str(ROOT), str(PKG)],
     binaries=[],
     datas=[
-        (str(ROOT / "web"), "web"),
-        (str(ROOT / "assets"), "assets"),
+        (str(PKG / "web"), "web"),
+        (str(PKG / "assets"), "assets"),
     ],
     hiddenimports=[
         "aqim_overlay",
@@ -80,7 +80,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=str(ROOT / "assets" / "aqim.ico"),
+    icon=str(PKG / "assets" / "aqim.ico"),
 )
 
 coll = COLLECT(
