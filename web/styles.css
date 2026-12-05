@@ -653,6 +653,7 @@ body {
   border-radius: 999px;
   background: var(--surface-2);
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .prayer-card.active .prayer-tag {
@@ -664,14 +665,16 @@ body {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  font-size: 13px;
+  gap: 6px;
+  font-size: 12.5px;
 }
 
 .prayer-time-val {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   direction: ltr;
+  white-space: nowrap;
 }
 
 .prayer-adj-pill {

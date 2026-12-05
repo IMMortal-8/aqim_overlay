@@ -1,127 +1,119 @@
-<div align="center" dir="rtl">
+<div align="center">
 
 # 🕌 أَقِمْ — Aqim Overlay
 
-**تذكير الصلاة الذكي للاعبين ومستخدمي الكمبيوتر — مفتوح المصدر بالكامل (Open Source)**
+**تذكير الصلاة الذكي للاعبين ومستخدمي الكمبيوتر — مفتوح المصدر بالكامل (100% Open Source)**  
+**Smart Arabic Prayer-Time Gaming Overlay & Desktop Companion for Windows — 100% Open Source (MIT)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg?style=for-the-badge)](LICENSE)
 [![Open Source](https://img.shields.io/badge/Open%20Source-100%25-0ea5e9.svg?style=for-the-badge)](https://github.com/IMMortal-8/aqim_overlay)
 [![Version](https://img.shields.io/badge/Version-2.0.0-f59e0b.svg?style=for-the-badge)](https://github.com/IMMortal-8/aqim_overlay/releases)
-[![Platform](https://img.shields.io/badge/Platform-Windows-6366f1.svg?style=for-the-badge)](#التثبيت-والتشغيل)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg?style=for-the-badge)](#التثبيت-والتشغيل)
-
-أوفرلاي عربي خفيف وأنيق بواجهة ويب حديثة يذكّرك بمواقيت الصلاة قبل الأذان وقبل الإقامة أثناء اللعب أو العمل **بدون إزعاج أو إخراجك من اللعبة** — مجاني ومفتوح المصدر للجميع.
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-6366f1.svg?style=for-the-badge)](#التحميل-والتثبيت--download--installation)
+[![No Python Required](https://img.shields.io/badge/Installer-No%20Python%20Required-10b981.svg?style=for-the-badge)](https://github.com/IMMortal-8/aqim_overlay/releases/latest)
 
 </div>
 
 ---
 
-## ✨ أبرز المميزات
+## 📸 صور من التطبيق والأوفرلاي | Screenshots & Overlay Preview
 
-- **🌍 مشروع مفتوح المصدر بالكامل (Open Source — MIT):** الكود مفتوح للجميع للمراجعة، التطوير، والمساهمة بكل شفافية وأمان.
-- **🎨 واجهة ويب عصرية ومرتبة:** تصميم عربي حديث (`RTL`) يدعم الوضع الداكن والفاتح والتلقائي، مع عرض التاريخ الهجري والميلادي ووقت الشروق ومواقيت الصلوات الخمس.
-- **👋 جولة تعريفية تفاعلية عند أول تشغيل:** ترحّب بك وتساعدك على اختيار مدينتك وضبط أوقات مسجدك ووضع الأوفرلاي خلال ثوانٍ.
-- **📍 اختيار المدينة بسهولة (39+ مدينة + تحديد تلقائي):** يشمل **الأحساء**، الرياض، جدة، مكة المكرمة، المدينة المنورة، الدمام، الخبر، وبقية مدن السعودية والخليج والعالم العربي، مع بحث فوري وتحديد تلقائي للموقع وإحداثيات مخصصة.
-- **🕌 تخصيص كامل لأوقات مسجدك (الأذان والإقامة):** لأن بعض المساجد تتقدم أو تتأخر في الأذان أو الإقامة، يمكنك تعديل وقت الأذان (+/- دقائق) ومدة الإقامة لكل صلاة على حدة مع معاينة مباشرة للوقت الفعلي وقوالب سريعة.
-- **🎮 لا يسرق التحكم من اللعبة (`Click-Through & No-Activate`):** الأوفرلاي شفاف لنقرات الماوس ولا يأخذ التركيز من لعبتك أبداً.
-- **🎭 5 ثيمات للأوفرلاي + معاينة تفاعلية:** زجاجي داكن، ليلي زمردي، ذهبي ملكي، أرجواني قيمنق، وبسيط شفاف، مع مخطط شاشة تفاعلي لاختيار الزاوية.
-- **⌨️ اختصارات عالمية داخل الألعاب:**
-  - `Ctrl + Alt + P` : إظهار أو إخفاء الأوفرلاي.
-  - `Ctrl + Alt + S` : صليت / إخفاء تنبيه الصلاة الحالية.
-- **📡 يعمل أونلاين وأوفلاين:** يزامن المواقيت يومياً عبر Aladhan API ويحتفظ بنسخة محلية مع حساب فلكي دقيق كخيار احتياطي.
-- **🔄 نظام التحديث عن بعد (Remote Auto-Updater):** يتحقق من وجود إصدارات جديدة من GitHub Releases تلقائياً أو يدوياً، وينزّل التحديث ويثبّته مع الحفاظ الكامل على إعداداتك (`settings.json`).
+### 🎮 الأوفرلاي الحقيقي داخل الألعاب | Real In-Game Overlay HUD
+<div align="center">
+  <img src="docs/screenshots/overlay_hud.png" alt="Aqim Overlay HUD States" width="95%" />
+</div>
 
----
+### 🖥️ الواجهة الرئيسية ومواقيت اليوم | Main Dashboard & Prayer Schedule
+<div align="center">
+  <img src="docs/screenshots/dashboard.png" alt="Aqim Overlay Dashboard" width="95%" />
+</div>
 
-## 🚀 التحميل والتثبيت
+### 🕌 تخصيص أوقات المسجد (الأذان والإقامة) | Mosque Adhan & Iqamah Adjustments
+<div align="center">
+  <img src="docs/screenshots/mosque_settings.png" alt="Mosque Adhan and Iqamah Settings" width="95%" />
+</div>
 
-### للمستخدمين العاديين (موصى به — بدون بايثون!)
-لا تحتاج لتنزيل بايثون أو أي ملفات إضافية:
-1. افتح صفحة [**الإصدارات (Releases)**](https://github.com/IMMortal-8/aqim_overlay/releases/latest).
-2. حمّل ملف التثبيت الجاهز **`AqimOverlay_Setup_2.0.0.exe`**.
-3. اضغط عليه واتبع خطوات التثبيت السريعة (ثوانٍ معدودة، بدون الحاجة لصلاحيات مسؤول)، وسيشتغل التطبيق مباشرة مع اختصار على سطح المكتب وقائمة ابدأ!
+### 🎨 استوديو الأوفرلاي والمظهر | Overlay & Appearance Studio
+<div align="center">
+  <img src="docs/screenshots/overlay_studio.png" alt="Overlay Studio" width="95%" />
+</div>
 
----
-
-### للمطورين (التشغيل من الكود المصدري)
-- نظام **Windows 10 / 11** و **Python 3.10** أو أحدث:
-1. استنسخ المشروع من GitHub:
-   ```powershell
-   git clone https://github.com/IMMortal-8/aqim_overlay.git
-   cd aqim_overlay
-   ```
-2. ثبّت المكتبات المطلوبة:
-   ```powershell
-   pip install -r requirements.txt
-   ```
-3. شغّل التطبيق عبر النقر المزدوج على `run.bat` أو من الطرفية:
-   ```powershell
-   python main.py
-   ```
-4. لبناء نسخة `EXE` ومثبّت ويندوز محلياً: شغّل `build_installer.bat`.
-
-> **💡 نصيحة للاعبين:** لظهور الأوفرلاي فوق الألعاب بسلاسة، يُنصح بضبط اللعبة على وضع **Borderless Windowed (ملء الشاشة بلا حدود)**.
+### 👋 الجولة التعريفية عند أول تشغيل | First-Run Interactive Onboarding
+<div align="center">
+  <img src="docs/screenshots/onboarding.png" alt="Onboarding Wizard" width="95%" />
+</div>
 
 ---
 
-## 🔄 التحديث عن بعد (Remote Updates)
+## ✨ المميزات | Key Features
 
-التطبيق مضبوط افتراضياً ليتحقق من أحدث الإصدارات من GitHub Releases لهذا المستودع:
+| 🇸🇦 العربية | 🇬🇧 English |
+| :--- | :--- |
+| **مفتوح المصدر بالكامل (MIT):** مجاني 100% والكود مفتوح للجميع للمراجعة والتطوير والمساهمة. | **100% Open Source (MIT):** Free forever; inspect, customize, and contribute openly. |
+| **واجهة ويب عصرية (داكن / فاتح / تلقائي):** تعرض التاريخ الهجري والميلادي ووقت الشروق والعدّاد التنازلي. | **Modern Web UI (Dark / Light / System):** Live countdown, Hijri & Gregorian dates, Sunrise, and daily schedule. |
+| **جولة تعريفية عند أول تشغيل:** تساعدك على اختيار مدينتك وأوقات مسجدك في ثوانٍ. | **First-Run Onboarding Wizard:** Guides you through city selection, mosque timings, and overlay mode. |
+| **39+ مدينة (من ضمنها الأحساء) + تحديد تلقائي:** بحث فوري عن مدينتك أو تحديد الموقع تلقائياً أو إحداثيات مخصصة. | **39+ Cities (incl. Al-Ahsa) + Auto-Detect:** Instant city search, IP geolocation, or custom coordinates. |
+| **تعديل أوقات المسجد (الأذان والإقامة):** تقديم أو تأخير الأذان وضبط مدة الإقامة لكل صلاة مع قوالب جاهزة. | **Per-Prayer Mosque Adjustments:** Fine-tune Adhan (+/- minutes) and Iqamah offsets per prayer with quick presets. |
+| **لا يسرق التحكم (`Click-Through`):** شفاف لنقرات الماوس ولا يأخذ التركيز من لعبتك أبداً. | **Click-Through & Non-Activating HUD:** Never steals focus or clicks from your game. |
+| **5 ثيمات للأوفرلاي + معاينة تفاعلية:** زجاجي داكن، ليلي زمردي، ذهبي ملكي، أرجواني قيمنق، وبسيط شفاف. | **5 Overlay Themes + Live Preview:** Glass Dark, Emerald Night, Royal Gold, Cyber Purple, and Minimal. |
+| **يعمل أونلاين وأوفلاين:** يزامن عبر Aladhan API مع حساب فلكي محلي كاحتياطي. | **Online & Offline Support:** Daily Aladhan API sync with built-in astronomical calculation fallback. |
+| **نظام التحديث عن بعد:** يفحص الإصدارات الجديدة ويثبّتها تلقائياً مع حفظ إعداداتك. | **Built-in Remote Auto-Updater:** Checks GitHub Releases and updates automatically while keeping your settings. |
+
+---
+
+## 🚀 التحميل والتثبيت | Download & Installation
+
+### 1) للمستخدمين العاديين (موصى به — بدون بايثون!) | For Regular Users (Recommended — No Python Needed!)
+1. افتح صفحة [**أحدث إصدار (Latest Release)**](https://github.com/IMMortal-8/aqim_overlay/releases/latest) / Open the [**Latest Release**](https://github.com/IMMortal-8/aqim_overlay/releases/latest) page.
+2. حمّل ملف التثبيت الجاهز **`AqimOverlay_Setup_v2.0.0.exe`** / Download **`AqimOverlay_Setup_v2.0.0.exe`**.
+3. شغّل المثبّت واتبع الخطوات البسيطة — لا يحتاج بايثون ولا صلاحيات مسؤول، وسيجهّز لك الاختصارات ويشغّل التطبيق مباشرة! / Run the setup wizard — no Python or admin privileges required.
+
+### 2) للمطورين (التشغيل من الكود المصدري) | For Developers (Run from Source)
+- **Requirements / المتطلبات:** Windows 10/11 & Python 3.10+
+```powershell
+git clone https://github.com/IMMortal-8/aqim_overlay.git
+cd aqim_overlay
+pip install -r requirements.txt
+python main.py
+```
+- لبناء نسخة `EXE` ومثبّت ويندوز محلياً / To build the standalone EXE & Windows installer locally:
+  ```powershell
+  .\build_installer.bat
+  ```
+
+> **🎮 نصيحة للألعاب | Gaming Tip:** لظهور الأوفرلاي فوق الألعاب بسلاسة، يُنصح بضبط اللعبة على وضع **Borderless Windowed (ملء الشاشة بلا حدود)**.
+
+---
+
+## ⌨️ الاختصارات العالمية | Global Hotkeys
+
+- `Ctrl + Alt + P` — إظهار أو إخفاء الأوفرلاي / Toggle overlay visibility
+- `Ctrl + Alt + S` — صليت / إخفاء تنبيه الصلاة الحالية / Mark prayed & dismiss current alert
+
+---
+
+## 🔄 التحديث عن بعد | Remote Updates
+
+يتحقق التطبيق افتراضياً من أحدث الإصدارات عبر GitHub Releases:
 ```
 https://api.github.com/repos/IMMortal-8/aqim_overlay/releases/latest
 ```
-كما يمكنك تغيير رابط التحديث من تبويب **الإعدادات والتحديث** داخل التطبيق لاستخدام أي مستودع GitHub آخر أو ملف `version.json` مخصص:
-
-```json
-{
-  "version": "2.1.0",
-  "download_url": "https://example.com/aqim_overlay_2.1.0.zip",
-  "release_url": "https://example.com/releases/2.1.0",
-  "published_at": "2026-12-10",
-  "sha256": "",
-  "changelog": "- تحسينات جديدة\n- إصلاحات للأخطاء"
-}
-```
-
-عند دفع أي Tag جديد يبدأ بـ `v` (مثل `v2.0.0`)، يقوم GitHub Actions في `.github/workflows/release.yml` تلقائياً بتجهيز حزمة `.zip` ونشر إصدار جديد جاهز للتحديث عن بعد.
+وعند نشر أي Tag جديد مثل `v2.1.0`، يقوم GitHub Actions في [release.yml](.github/workflows/release.yml) ببناء ملف التثبيت `AqimOverlay_Setup_vX.Y.Z.exe` ونشره تلقائياً ليصل للمستخدمين بضغطة زر.
 
 ---
 
-## 🧪 تشغيل الاختبارات
+## 🤝 المساهمة والرخصة | Contributing & License
 
-```powershell
-$env:PYTHONPATH=".."
-python -m pytest -v tests/
-```
-
----
-
-## 🤝 المساهمة (Open Source & Contributing)
-
-هذا المشروع **مفتوح المصدر (Open Source)** ونرحب بأي مساهمة أو اقتراح لتحسينه!
-- وجدت خطأ أو عندك فكرة؟ افتح **Issue** جديدة.
-- تبي تضيف ميزة أو تصلّح مشكلة؟ سوي **Fork** للمستودع وأرسل **Pull Request**.
-- لا تنسَ دعم المشروع بـ ⭐ **Star** على GitHub إذا أعجبك!
-
----
-
-## 📜 الرخصة (License)
-
-مرخّص تحت رخصة **MIT** — يمكنك استخدامه وتعديله ومشاركته بحرية. راجع ملف [LICENSE](LICENSE) لمزيد من التفاصيل.
+هذا المشروع **مفتوح المصدر بالكامل (Open Source)** تحت رخصة **[MIT](LICENSE)** — يمكنك استخدامه وتعديله والمساهمة فيه عبر فتح **Issue** أو إرسال **Pull Request**، ولا تنسَ دعم المشروع بـ ⭐ **Star**!  
+This project is **100% Open Source** under the **[MIT License](LICENSE)**. Contributions, issues, and feature requests are welcome!
 
 ---
 
 <div align="center">
 
-### English Summary
-
-**Aqim Overlay (`أَقِمْ`)** is a 100% **Open Source (MIT)** Arabic prayer-time overlay and desktop companion built for Windows gamers and PC users. It features a modern RTL Web UI (`PySide6 WebEngine`), an interactive first-run onboarding wizard, 39+ Saudi/Gulf/Arab cities (including Al-Ahsa) with IP auto-detection, per-prayer Adhan & Iqamah mosque adjustments, a click-through non-activating gaming HUD overlay, offline astronomical fallback, and a built-in remote auto-updater powered by GitHub Releases.
-
----
-
-### 👨‍💻 المطور (Developer)
+### 👨‍💻 المطور | Developer
 
 من تطوير **نواف — Nawwaf (immortal)**  
+Developed by **Nawwaf (immortal)**  
 🎮 **Discord:** `pci9`
 
 </div>

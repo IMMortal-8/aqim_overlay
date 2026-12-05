@@ -155,7 +155,7 @@
       if (entry.is_active) card.classList.add("active");
       else if (entry.is_passed) card.classList.add("passed");
 
-      const statusText = entry.is_active ? "الحالية / القادمة" : entry.is_passed ? "مضت" : "قادمة";
+      const statusText = entry.is_active ? "القادمة" : entry.is_passed ? "مضت" : "لاحقاً";
       const adjBadge =
         entry.adjustment !== 0
           ? `<span class="prayer-adj-pill">(${entry.adjustment > 0 ? "+" : ""}${entry.adjustment} د)</span>`
