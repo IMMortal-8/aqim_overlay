@@ -8,7 +8,7 @@ import json
 from typing import Any, Dict, Optional
 
 from PySide6.QtCore import QObject, Qt, QThread, QUrl, Signal, Slot
-from PySide6.QtGui import QColor, QDesktopServices
+from PySide6.QtGui import QColor, QDesktopServices, QGuiApplication
 from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineCore import QWebEngineSettings
 from PySide6.QtWebEngineWidgets import QWebEngineView
@@ -239,11 +239,19 @@ class WebBridge(QObject):
             {"key": k, "name_ar": v["name_ar"]}
             for k, v in CALC_METHODS.items()
         ]
+        monitors_list = [
+            {
+                "index": idx,
+                "label": f"الشاشة {idx + 1} ({s.geometry().width()}×{s.geometry().height()})",
+            }
+            for idx, s in enumerate(QGuiApplication.screens())
+        ]
         payload = {
             "app_version": APP_VERSION,
             "config": asdict(self._config),
             "cities": cities_list,
             "calc_methods": methods_list,
+            "monitors": monitors_list,
             "prayer_keys": list(PRAYER_KEYS),
             "prayer_names_ar": PRAYER_NAMES_AR,
             "snapshot": self._last_snapshot_payload,

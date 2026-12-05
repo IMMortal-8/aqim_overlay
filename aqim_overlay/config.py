@@ -178,6 +178,9 @@ class AppConfig:
     scale: str = "medium"  # "small" | "medium" | "large"
     theme: str = "glass_dark"  # "glass_dark" | "emerald_night" | "royal_gold" | "cyber_purple" | "minimal"
     message_tone: str = "gamer"  # "gamer" | "classic"
+    monitor_index: int = -1  # -1 = primary/auto, 0..N = specific monitor
+    fallback_to_secondary_monitor: bool = True
+    windows_notification_on_fullscreen: bool = True
 
     # Audio, UI & startup
     sound_enabled: bool = True

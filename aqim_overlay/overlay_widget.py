@@ -18,7 +18,11 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import QWidget
 
 from aqim_overlay.config import AppConfig
-from aqim_overlay.win32_overlay import apply_click_through_no_activate, keep_topmost_no_activate
+from aqim_overlay.win32_overlay import (
+    apply_click_through_no_activate,
+    is_exclusive_fullscreen,
+    keep_topmost_no_activate,
+)
 
 
 @dataclass
@@ -128,9 +132,9 @@ class OverlayWidget(QWidget):
         self._fade_anim.setEasingCurve(QEasingCurve.Type.OutCubic)
         self._fade_anim.finished.connect(self._on_fade_finished)
 
-        # Gentle topmost refresh only while visible
+        # Responsive topmost refresh while visible (helps stay above FSO / borderless games)
         self._topmost_timer = QTimer(self)
-        self._topmost_timer.setInterval(2000)
+        self._topmost_timer.setInterval(500)
         self._topmost_timer.timeout.connect(self._refresh_topmost)
 
         self.setWindowOpacity(0.0)
@@ -193,6 +197,26 @@ class OverlayWidget(QWidget):
     def _scale(self) -> float:
         return _SCALE_FACTORS.get(self._config.scale, 1.0)
 
+    def _select_target_screen(self):
+        screens = QGuiApplication.screens()
+        if not screens:
+            return QGuiApplication.primaryScreen()
+        idx = int(getattr(self._config, "monitor_index", -1))
+        if 0 <= idx < len(screens):
+            return screens[idx]
+        # Auto mode: if primary screen is in exclusive fullscreen and a 2nd monitor exists,
+        # automatically place the overlay on the secondary monitor so it remains visible!
+        if (
+            getattr(self._config, "fallback_to_secondary_monitor", True)
+            and len(screens) > 1
+            and is_exclusive_fullscreen()
+        ):
+            primary = QGuiApplication.primaryScreen()
+            for scr in screens:
+                if scr != primary:
+                    return scr
+        return QGuiApplication.primaryScreen()
+
     def _update_geometry_from_config(self) -> None:
         s = self._scale()
         mode = self._state.mode if self._state else "pill"
@@ -205,7 +229,7 @@ class OverlayWidget(QWidget):
 
         self.setFixedSize(w, h)
 
-        screen = QGuiApplication.primaryScreen()
+        screen = self._select_target_screen()
         if screen is None:
             return
         # Use full screen geometry so overlay sits cleanly in borderless games too

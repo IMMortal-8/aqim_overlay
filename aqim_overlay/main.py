@@ -28,7 +28,7 @@ from aqim_overlay.prayer_times import (
 )
 from aqim_overlay.sound import ensure_chimes, play_chime
 from aqim_overlay.web_window import WebMainWindow
-from aqim_overlay.win32_overlay import NativeHotkeyFilter, set_windows_startup
+from aqim_overlay.win32_overlay import NativeHotkeyFilter, is_exclusive_fullscreen, set_windows_startup
 
 _SINGLE_INSTANCE_KEY = "AqimPrayerOverlaySingleInstance"
 
@@ -328,6 +328,17 @@ class AqimController(QObject):
             if self.config.sound_enabled and self.config.overlay_enabled:
                 is_urgent = triggered in ("iqamah_now", "pre_iqamah:5", "pre_iqamah:2")
                 play_chime(urgent=is_urgent)
+            if (
+                self.config.overlay_enabled
+                and self.config.windows_notification_on_fullscreen
+                and is_exclusive_fullscreen()
+            ):
+                self.tray.showMessage(
+                    snapshot.badge_text,
+                    snapshot.message_text,
+                    QSystemTrayIcon.MessageIcon.Information,
+                    8000,
+                )
 
         # Preview override takes precedence for testing
         if self._preview_state is not None:

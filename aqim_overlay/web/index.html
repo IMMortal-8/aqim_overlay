@@ -358,8 +358,39 @@
                     <input type="number" id="input-margin-y" min="0" max="240" step="4">
                   </label>
                 </div>
+
+                <label class="field">
+                  <span>شاشة العرض (Monitor)</span>
+                  <select id="select-monitor">
+                    <option value="-1">تلقائي (الشاشة الرئيسية)</option>
+                  </select>
+                </label>
+
+                <label class="switch-row">
+                  <div>
+                    <strong>نقل تلقائي للشاشة الثانية عند Fullscreen</strong>
+                    <span class="muted small">إذا لعبت بوضع ملء الشاشة الحصري وعندك شاشتين، يظهر الأوفرلاي على الشاشة الثانية.</span>
+                  </div>
+                  <input type="checkbox" switch id="chk-fallback-monitor" class="aqim-switch">
+                </label>
+
+                <label class="switch-row">
+                  <div>
+                    <strong>إشعار ويندوز احتياطي في وضع Fullscreen</strong>
+                    <span class="muted small">يرسل إشعار نظام + صوت التنبيه إذا كانت اللعبة تحجب النوافذ العلوية.</span>
+                  </div>
+                  <input type="checkbox" switch id="chk-win-notify-fs" class="aqim-switch">
+                </label>
               </div>
             </div>
+          </div>
+
+          <div class="card mt-16">
+            <h3>💡 ملاحظة مهمة لألعاب Fullscreen (مثل Overwatch 2 و Valorant)</h3>
+            <p class="muted small" style="margin:0;">
+              للحفاظ على أمان حسابك 100% من الحظر (Anti-Cheat)، لا يقوم «أَقِمْ» بحقن أي ملفات داخل ملفات اللعبة.
+              لظهور الأوفرلاي مباشرة فوق اللعبة في Windows 11/10، اختر <strong>Borderless Windowed (ملء الشاشة بلا حدود)</strong> من إعدادات اللعبة (في ألعاب DirectX 12/11 الحديثة على ويندوز 11 يعمل بنفس الأداء والـ FPS وبدون تأخير إدخال بفضل DXGI Flip Model).
+            </p>
           </div>
         </section>
 

@@ -19,8 +19,12 @@ WS_EX_NOACTIVATE = 0x08000000
 HWND_TOPMOST = -1
 SWP_NOSIZE = 0x0001
 SWP_NOMOVE = 0x0002
+SWP_NOZORDER = 0x0004
 SWP_NOACTIVATE = 0x0010
 SWP_SHOWWINDOW = 0x0040
+SWP_NOOWNERZORDER = 0x0200
+
+QUNS_RUNNING_D3D_FULL_SCREEN = 3
 
 WM_HOTKEY = 0x0312
 MOD_ALT = 0x0001
@@ -98,6 +102,18 @@ def apply_click_through_no_activate(hwnd: int) -> None:
         pass
 
 
+def is_exclusive_fullscreen() -> bool:
+    """Return True when Windows reports a Direct3D exclusive fullscreen app is active."""
+    if sys.platform != "win32":
+        return False
+    try:
+        state = ctypes.c_int(0)
+        hr = ctypes.windll.shell32.SHQueryUserNotificationState(ctypes.byref(state))
+        return hr == 0 and state.value == QUNS_RUNNING_D3D_FULL_SCREEN
+    except Exception:
+        return False
+
+
 def keep_topmost_no_activate(hwnd: int) -> None:
     """Reassert HWND_TOPMOST gently without stealing focus."""
     user32 = _get_user32()
@@ -111,7 +127,7 @@ def keep_topmost_no_activate(hwnd: int) -> None:
             0,
             0,
             0,
-            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER,
         )
     except Exception:
         pass

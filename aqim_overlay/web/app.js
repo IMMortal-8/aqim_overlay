@@ -335,6 +335,9 @@
     $("#val-opacity").textContent = `${opacityPct}%`;
     $("#input-margin-x").value = cfg.margin_x;
     $("#input-margin-y").value = cfg.margin_y;
+    $("#select-monitor").value = String(cfg.monitor_index ?? -1);
+    $("#chk-fallback-monitor").checked = cfg.fallback_to_secondary_monitor !== false;
+    $("#chk-win-notify-fs").checked = cfg.windows_notification_on_fullscreen !== false;
 
     // Live mock overlay
     const mock = $("#mock-overlay");
@@ -633,6 +636,15 @@
     $("#input-margin-y").addEventListener("change", (e) => {
       persistConfig({ margin_y: parseInt(e.target.value, 10) || 24 });
     });
+    $("#select-monitor").addEventListener("change", (e) => {
+      persistConfig({ monitor_index: parseInt(e.target.value, 10) });
+    });
+    $("#chk-fallback-monitor").addEventListener("change", (e) => {
+      persistConfig({ fallback_to_secondary_monitor: e.target.checked });
+    });
+    $("#chk-win-notify-fs").addEventListener("change", (e) => {
+      persistConfig({ windows_notification_on_fullscreen: e.target.checked });
+    });
 
     // Alerts & Sound
     $$("#pre-adhan-chips .chip").forEach((chip) =>
@@ -851,6 +863,15 @@
             opt.value = m.key;
             opt.textContent = m.name_ar;
             methodSel.appendChild(opt);
+          }
+
+          const monSel = $("#select-monitor");
+          monSel.innerHTML = `<option value="-1">تلقائي (الشاشة الرئيسية)</option>`;
+          for (const mon of init.monitors || []) {
+            const opt = document.createElement("option");
+            opt.value = String(mon.index);
+            opt.textContent = mon.label;
+            monSel.appendChild(opt);
           }
 
           renderConfigBoundControls();
