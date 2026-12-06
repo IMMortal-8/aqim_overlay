@@ -207,6 +207,31 @@ def test_ui_skin_persistence_and_validation(tmp_path: Path):
     assert AppConfig.load(cfg_path).ui_layout == "classic"
 
 
+def test_us_timezones_and_dst_resolution():
+    from aqim_overlay.config import CITY_MAP
+    from aqim_overlay.prayer_times import get_day_prayer_times, resolve_tz_offset
+
+    # New York observes DST: UTC-5 in winter, UTC-4 in summer
+    assert resolve_tz_offset(date(2026, 1, 15), "America/New_York", -5.0) == -5.0
+    assert resolve_tz_offset(date(2026, 7, 15), "America/New_York", -5.0) == -4.0
+
+    # Los Angeles observes DST: UTC-8 in winter, UTC-7 in summer
+    assert resolve_tz_offset(date(2026, 1, 15), "America/Los_Angeles", -8.0) == -8.0
+    assert resolve_tz_offset(date(2026, 7, 15), "America/Los_Angeles", -8.0) == -7.0
+
+    # Phoenix (Arizona) and Honolulu (Hawaii) do NOT observe DST
+    assert resolve_tz_offset(date(2026, 7, 15), "America/Phoenix", -7.0) == -7.0
+    assert resolve_tz_offset(date(2026, 7, 15), "Pacific/Honolulu", -10.0) == -10.0
+
+    # Offline prayer times for New York in summer (ISNA) should be reasonable local times
+    assert "us_nyc" in CITY_MAP and "us_la" in CITY_MAP and "us_houston" in CITY_MAP
+    cfg = AppConfig(city_key="us_nyc", calc_method="isna", use_online_api=False)
+    summer_times, _ = get_day_prayer_times(date(2026, 7, 15), cfg, allow_network=False)
+    assert 3 <= summer_times["Fajr"].hour <= 5
+    assert 12 <= summer_times["Dhuhr"].hour <= 13
+    assert 19 <= summer_times["Maghrib"].hour <= 21
+
+
 def test_live_state_server_endpoints():
     import requests
     from aqim_overlay.live_server import LiveStateServer

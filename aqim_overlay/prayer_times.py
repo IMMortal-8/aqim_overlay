@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -174,6 +175,75 @@ def _save_cache(cache: Dict[str, dict], cache_path: Path = CACHE_PATH) -> None:
         pass
 
 
+_US_CA_DST_ZONES = {
+    "America/New_York": -5.0,
+    "America/Detroit": -5.0,
+    "America/Toronto": -5.0,
+    "America/Chicago": -6.0,
+    "America/Denver": -7.0,
+    "America/Los_Angeles": -8.0,
+    "America/Vancouver": -8.0,
+    "America/Anchorage": -9.0,
+}
+
+_US_NO_DST_ZONES = {
+    "America/Phoenix": -7.0,
+    "Pacific/Honolulu": -10.0,
+}
+
+_EU_DST_ZONES = {
+    "Europe/London": 0.0,
+    "Europe/Paris": 1.0,
+    "Europe/Berlin": 1.0,
+}
+
+
+def _nth_sunday(year: int, month: int, n: int) -> date:
+    first = date(year, month, 1)
+    days_until_sun = (6 - first.weekday()) % 7
+    return first + timedelta(days=days_until_sun + 7 * (n - 1))
+
+
+def _last_sunday(year: int, month: int) -> date:
+    if month == 12:
+        nxt = date(year + 1, 1, 1)
+    else:
+        nxt = date(year, month + 1, 1)
+    last_day = nxt - timedelta(days=1)
+    days_since_sun = (last_day.weekday() + 1) % 7
+    return last_day - timedelta(days=days_since_sun)
+
+
+def resolve_tz_offset(target_date: date, tz_name: str, fallback_offset: float) -> float:
+    """Resolve exact UTC offset (in hours) for target_date including Daylight Saving Time."""
+    tz = (tz_name or "").strip()
+    if tz:
+        try:
+            zi = ZoneInfo(tz)
+            dt_noon = datetime(target_date.year, target_date.month, target_date.day, 12, 0, tzinfo=zi)
+            off = dt_noon.utcoffset()
+            if off is not None:
+                return off.total_seconds() / 3600.0
+        except Exception:
+            pass
+
+        # Pure-Python DST fallback when tzdata is not installed on Windows
+        if tz in _US_NO_DST_ZONES:
+            return _US_NO_DST_ZONES[tz]
+        if tz in _US_CA_DST_ZONES:
+            dst_start = _nth_sunday(target_date.year, 3, 2)
+            dst_end = _nth_sunday(target_date.year, 11, 1)
+            base = _US_CA_DST_ZONES[tz]
+            return base + 1.0 if (dst_start <= target_date < dst_end) else base
+        if tz in _EU_DST_ZONES:
+            dst_start = _last_sunday(target_date.year, 3)
+            dst_end = _last_sunday(target_date.year, 10)
+            base = _EU_DST_ZONES[tz]
+            return base + 1.0 if (dst_start <= target_date < dst_end) else base
+
+    return float(fallback_offset)
+
+
 def fetch_aladhan_times(
     target_date: date,
     lat: float,
@@ -181,23 +251,27 @@ def fetch_aladhan_times(
     method: str = "umm_al_qura",
     cache_path: Path = CACHE_PATH,
     timeout: float = 5.0,
+    tz_name: str = "",
 ) -> Optional[Dict[str, datetime]]:
     """Fetch prayer times from Aladhan API with daily cache; return None on failure."""
-    cache_key = f"{target_date.isoformat()}|{lat:.4f}|{lon:.4f}|{method}"
+    cache_key = f"{target_date.isoformat()}|{lat:.4f}|{lon:.4f}|{method}|{tz_name}"
     cache = _load_cache(cache_path)
     if cache_key in cache:
         return _parse_timings_dict(target_date, cache[cache_key])
 
     method_id = CALC_METHODS.get(method, CALC_METHODS["umm_al_qura"])["aladhan_id"]
     url = f"https://api.aladhan.com/v1/timings/{target_date.strftime('%d-%m-%Y')}"
+    params: Dict[str, object] = {
+        "latitude": lat,
+        "longitude": lon,
+        "method": method_id,
+    }
+    if tz_name:
+        params["timezonestring"] = tz_name
     try:
         resp = requests.get(
             url,
-            params={
-                "latitude": lat,
-                "longitude": lon,
-                "method": method_id,
-            },
+            params=params,
             timeout=timeout,
         )
         resp.raise_for_status()
@@ -242,6 +316,7 @@ def detect_location_by_ip(timeout: float = 5.0) -> dict:
             sign = 1 if utc_offset[0] == "+" else -1
             tz_hours = sign * (int(utc_offset[1:3]) + int(utc_offset[3:5]) / 60.0)
 
+        tz_name = str(data.get("timezone") or "").strip()
         nearest = find_nearest_city(lat, lon)
         if nearest is not None:
             return {
@@ -251,6 +326,7 @@ def detect_location_by_ip(timeout: float = 5.0) -> dict:
                 "lat": nearest.lat,
                 "lon": nearest.lon,
                 "tz_offset": nearest.tz_offset,
+                "tz_name": nearest.tz_name or tz_name,
             }
         return {
             "ok": True,
@@ -259,6 +335,7 @@ def detect_location_by_ip(timeout: float = 5.0) -> dict:
             "lat": round(lat, 4),
             "lon": round(lon, 4),
             "tz_offset": tz_hours,
+            "tz_name": tz_name,
         }
     except Exception:
         return {
@@ -267,18 +344,65 @@ def detect_location_by_ip(timeout: float = 5.0) -> dict:
         }
 
 
+def search_global_cities(query: str, timeout: float = 6.0) -> dict:
+    """Search any city/town/state worldwide (incl. all US states) via Open-Meteo Geocoding API."""
+    q = (query or "").strip()
+    if len(q) < 2:
+        return {"ok": True, "results": []}
+    try:
+        resp = requests.get(
+            "https://geocoding-api.open-meteo.com/v1/search",
+            params={"name": q, "count": 8, "language": "ar", "format": "json"},
+            timeout=timeout,
+        )
+        resp.raise_for_status()
+        raw = resp.json().get("results") or []
+        today = date.today()
+        out = []
+        for item in raw:
+            name = str(item.get("name") or "").strip()
+            admin1 = str(item.get("admin1") or "").strip()
+            country = str(item.get("country") or "").strip()
+            country_code = str(item.get("country_code") or "").upper()
+            lat = round(float(item.get("latitude")), 4)
+            lon = round(float(item.get("longitude")), 4)
+            tz_name = str(item.get("timezone") or "").strip()
+            # Estimate base UTC offset from longitude if ZoneInfo/fallback isn't matched
+            approx_offset = round(lon / 15.0)
+            tz_offset = resolve_tz_offset(today, tz_name, float(approx_offset))
+            label = f"{name}، {admin1}" if admin1 and admin1 != name else name
+            out.append(
+                {
+                    "name": name,
+                    "label": label,
+                    "admin1": admin1,
+                    "country": country,
+                    "country_code": country_code,
+                    "lat": lat,
+                    "lon": lon,
+                    "tz_name": tz_name,
+                    "tz_offset": tz_offset,
+                }
+            )
+        return {"ok": True, "results": out}
+    except Exception:
+        return {"ok": False, "results": [], "message": "تعذر البحث العالمي حالياً. تأكد من اتصال الإنترنت."}
+
+
 def get_day_prayer_times(
     target_date: date,
     config: AppConfig,
     allow_network: bool = True,
 ) -> tuple[Dict[str, datetime], str]:
     """Return (timings_dict, source_label) applying user minute adjustments."""
-    lat, lon, tz_offset, _ = config.active_location()
+    lat, lon, base_tz_offset, _ = config.active_location()
+    tz_name = config.active_tz_name()
+    tz_offset = resolve_tz_offset(target_date, tz_name, base_tz_offset)
     times: Optional[Dict[str, datetime]] = None
     source = "حساب فلكي محلي"
 
     if allow_network and config.use_online_api:
-        times = fetch_aladhan_times(target_date, lat, lon, config.calc_method)
+        times = fetch_aladhan_times(target_date, lat, lon, config.calc_method, tz_name=tz_name)
         if times is not None:
             source = "Aladhan API (متصل)"
 

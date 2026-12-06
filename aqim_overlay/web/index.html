@@ -178,14 +178,26 @@
             <div class="city-toolbar">
               <div class="search-box">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                <input type="search" id="city-search-input" placeholder="ابحث عن مدينتك... مثال: الأحساء، الهفوف، الدمام، الرياض" autocomplete="off">
+                <input type="search" id="city-search-input" placeholder="ابحث عن أي مدينة (الأحساء، نيويورك، هيوستن، Orlando، London...)" autocomplete="off">
               </div>
+              <button type="button" class="btn-secondary btn-sm" id="btn-global-city-search">🌍 بحث عالمي</button>
               <div class="filter-chips" id="region-filters">
                 <button type="button" class="chip active" data-region="all">الكل</button>
                 <button type="button" class="chip" data-region="السعودية">السعودية</button>
                 <button type="button" class="chip" data-region="gulf">الخليج</button>
+                <button type="button" class="chip" data-region="na">أمريكا وكندا</button>
                 <button type="button" class="chip" data-region="arab">العالم العربي</button>
+                <button type="button" class="chip" data-region="world">أوروبا والعالم</button>
               </div>
+            </div>
+
+            <div class="hidden mt-12" id="global-search-box">
+              <div class="card-title-row">
+                <strong class="small" id="global-search-title">نتائج البحث العالمي (توقيت تلقائي حسب الولاية والـ DST):</strong>
+                <button type="button" class="btn-ghost btn-xs" id="btn-close-global-search">إغلاق</button>
+              </div>
+              <div class="city-grid" id="global-city-grid"></div>
+              <div class="divider"></div>
             </div>
 
             <div class="city-grid" id="city-grid">

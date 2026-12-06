@@ -60,50 +60,83 @@ class CityPreset:
     lon: float
     tz_offset: float
     aliases: str = ""
+    tz_name: str = ""
 
 
 CITIES: List[CityPreset] = [
     # السعودية — المدن الرئيسية والمناطق
-    CityPreset("al_ahsa", "الأحساء", "Al-Ahsa", "السعودية", 25.3833, 49.5867, 3.0, "الهفوف المبرز الحسا Hofuf Mubarraz"),
-    CityPreset("riyadh", "الرياض", "Riyadh", "السعودية", 24.7136, 46.6753, 3.0, "العاصمة"),
-    CityPreset("makkah", "مكة المكرمة", "Makkah", "السعودية", 21.3891, 39.8579, 3.0, "مكه Mecca"),
-    CityPreset("madinah", "المدينة المنورة", "Madinah", "السعودية", 24.5247, 39.5692, 3.0, "المدينه Medina"),
-    CityPreset("jeddah", "جدة", "Jeddah", "السعودية", 21.4858, 39.1925, 3.0, "جده"),
-    CityPreset("dammam", "الدمام", "Dammam", "السعودية", 26.4207, 50.0888, 3.0, "الشرقية"),
-    CityPreset("khobar", "الخبر", "Khobar", "السعودية", 26.2172, 50.1971, 3.0, "الظهران الشرقية Dhahran"),
-    CityPreset("dhahran", "الظهران", "Dhahran", "السعودية", 26.2361, 50.0393, 3.0, "الشرقية"),
-    CityPreset("jubail", "الجبيل", "Jubail", "السعودية", 27.0174, 49.6225, 3.0, "الشرقية"),
-    CityPreset("qatif", "القطيف", "Qatif", "السعودية", 26.5196, 50.0115, 3.0, "الشرقية"),
-    CityPreset("hafr_albatin", "حفر الباطن", "Hafr Al-Batin", "السعودية", 28.4328, 45.9708, 3.0, "الشرقية"),
-    CityPreset("taif", "الطائف", "Taif", "السعودية", 21.2703, 40.4158, 3.0, "الطايف"),
-    CityPreset("buraidah", "بريدة", "Buraidah", "السعودية", 26.3260, 43.9750, 3.0, "القصيم Qassim"),
-    CityPreset("unaizah", "عنيزة", "Unaizah", "السعودية", 26.0840, 43.9935, 3.0, "القصيم Qassim"),
-    CityPreset("hail", "حائل", "Hail", "السعودية", 27.5114, 41.7208, 3.0, "حايل"),
-    CityPreset("abha", "أبها", "Abha", "السعودية", 18.2164, 42.5053, 3.0, "عسير Asir"),
-    CityPreset("khamis_mushait", "خميس مشيط", "Khamis Mushait", "السعودية", 18.3061, 42.7297, 3.0, "عسير"),
-    CityPreset("tabuk", "تبوك", "Tabuk", "السعودية", 28.3835, 36.5662, 3.0, "الشمال"),
-    CityPreset("jazan", "جازان", "Jazan", "السعودية", 16.8892, 42.5511, 3.0, "جيزان Jizan"),
-    CityPreset("najran", "نجران", "Najran", "السعودية", 17.4933, 44.1277, 3.0, ""),
-    CityPreset("albaha", "الباحة", "Al-Baha", "السعودية", 20.0129, 41.4677, 3.0, "الباحه"),
-    CityPreset("sakaka", "سكاكا", "Sakaka", "السعودية", 29.9697, 40.2064, 3.0, "الجوف Al-Jouf"),
-    CityPreset("arar", "عرعر", "Arar", "السعودية", 30.9753, 41.0381, 3.0, "الحدود الشمالية"),
-    CityPreset("yanbu", "ينبع", "Yanbu", "السعودية", 24.0895, 38.0618, 3.0, ""),
-    CityPreset("alkharj", "الخرج", "Al-Kharj", "السعودية", 24.1556, 47.3120, 3.0, ""),
+    CityPreset("al_ahsa", "الأحساء", "Al-Ahsa", "السعودية", 25.3833, 49.5867, 3.0, "الهفوف المبرز الحسا Hofuf Mubarraz", "Asia/Riyadh"),
+    CityPreset("riyadh", "الرياض", "Riyadh", "السعودية", 24.7136, 46.6753, 3.0, "العاصمة", "Asia/Riyadh"),
+    CityPreset("makkah", "مكة المكرمة", "Makkah", "السعودية", 21.3891, 39.8579, 3.0, "مكه Mecca", "Asia/Riyadh"),
+    CityPreset("madinah", "المدينة المنورة", "Madinah", "السعودية", 24.5247, 39.5692, 3.0, "المدينه Medina", "Asia/Riyadh"),
+    CityPreset("jeddah", "جدة", "Jeddah", "السعودية", 21.4858, 39.1925, 3.0, "جده", "Asia/Riyadh"),
+    CityPreset("dammam", "الدمام", "Dammam", "السعودية", 26.4207, 50.0888, 3.0, "الشرقية", "Asia/Riyadh"),
+    CityPreset("khobar", "الخبر", "Khobar", "السعودية", 26.2172, 50.1971, 3.0, "الظهران الشرقية Dhahran", "Asia/Riyadh"),
+    CityPreset("dhahran", "الظهران", "Dhahran", "السعودية", 26.2361, 50.0393, 3.0, "الشرقية", "Asia/Riyadh"),
+    CityPreset("jubail", "الجبيل", "Jubail", "السعودية", 27.0174, 49.6225, 3.0, "الشرقية", "Asia/Riyadh"),
+    CityPreset("qatif", "القطيف", "Qatif", "السعودية", 26.5196, 50.0115, 3.0, "الشرقية", "Asia/Riyadh"),
+    CityPreset("hafr_albatin", "حفر الباطن", "Hafr Al-Batin", "السعودية", 28.4328, 45.9708, 3.0, "الشرقية", "Asia/Riyadh"),
+    CityPreset("taif", "الطائف", "Taif", "السعودية", 21.2703, 40.4158, 3.0, "الطايف", "Asia/Riyadh"),
+    CityPreset("buraidah", "بريدة", "Buraidah", "السعودية", 26.3260, 43.9750, 3.0, "القصيم Qassim", "Asia/Riyadh"),
+    CityPreset("unaizah", "عنيزة", "Unaizah", "السعودية", 26.0840, 43.9935, 3.0, "القصيم Qassim", "Asia/Riyadh"),
+    CityPreset("hail", "حائل", "Hail", "السعودية", 27.5114, 41.7208, 3.0, "حايل", "Asia/Riyadh"),
+    CityPreset("abha", "أبها", "Abha", "السعودية", 18.2164, 42.5053, 3.0, "عسير Asir", "Asia/Riyadh"),
+    CityPreset("khamis_mushait", "خميس مشيط", "Khamis Mushait", "السعودية", 18.3061, 42.7297, 3.0, "عسير", "Asia/Riyadh"),
+    CityPreset("tabuk", "تبوك", "Tabuk", "السعودية", 28.3835, 36.5662, 3.0, "الشمال", "Asia/Riyadh"),
+    CityPreset("jazan", "جازان", "Jazan", "السعودية", 16.8892, 42.5511, 3.0, "جيزان Jizan", "Asia/Riyadh"),
+    CityPreset("najran", "نجران", "Najran", "السعودية", 17.4933, 44.1277, 3.0, "", "Asia/Riyadh"),
+    CityPreset("albaha", "الباحة", "Al-Baha", "السعودية", 20.0129, 41.4677, 3.0, "الباحه", "Asia/Riyadh"),
+    CityPreset("sakaka", "سكاكا", "Sakaka", "السعودية", 29.9697, 40.2064, 3.0, "الجوف Al-Jouf", "Asia/Riyadh"),
+    CityPreset("arar", "عرعر", "Arar", "السعودية", 30.9753, 41.0381, 3.0, "الحدود الشمالية", "Asia/Riyadh"),
+    CityPreset("yanbu", "ينبع", "Yanbu", "السعودية", 24.0895, 38.0618, 3.0, "", "Asia/Riyadh"),
+    CityPreset("alkharj", "الخرج", "Al-Kharj", "السعودية", 24.1556, 47.3120, 3.0, "", "Asia/Riyadh"),
     # الخليج والعالم العربي
-    CityPreset("dubai", "دبي", "Dubai", "الإمارات", 25.2048, 55.2708, 4.0, "الامارات UAE"),
-    CityPreset("abudhabi", "أبوظبي", "Abu Dhabi", "الإمارات", 24.4539, 54.3773, 4.0, "الامارات UAE"),
-    CityPreset("sharjah", "الشارقة", "Sharjah", "الإمارات", 25.3463, 55.4209, 4.0, "الامارات"),
-    CityPreset("kuwait", "الكويت", "Kuwait City", "الكويت", 29.3759, 47.9774, 3.0, ""),
-    CityPreset("doha", "الدوحة", "Doha", "قطر", 25.2854, 51.5310, 3.0, "الدوحه Qatar"),
-    CityPreset("manama", "المنامة", "Manama", "البحرين", 26.2285, 50.5860, 3.0, "المنامه Bahrain"),
-    CityPreset("muscat", "مسقط", "Muscat", "عُمان", 23.5880, 58.3829, 4.0, "عمان Oman"),
-    CityPreset("cairo", "القاهرة", "Cairo", "مصر", 30.0444, 31.2357, 2.0, "القاهره Egypt"),
-    CityPreset("alexandria", "الإسكندرية", "Alexandria", "مصر", 31.2001, 29.9187, 2.0, "الاسكندرية"),
-    CityPreset("amman", "عمّان", "Amman", "الأردن", 31.9454, 35.9284, 3.0, "عمان الاردن Jordan"),
-    CityPreset("baghdad", "بغداد", "Baghdad", "العراق", 33.3152, 44.3661, 3.0, "Iraq"),
-    CityPreset("beirut", "بيروت", "Beirut", "لبنان", 33.8938, 35.5018, 2.0, "Lebanon"),
-    CityPreset("rabat", "الرباط", "Rabat", "المغرب", 34.0209, -6.8416, 1.0, "Morocco"),
-    CityPreset("tunis", "تونس", "Tunis", "تونس", 36.8065, 10.1815, 1.0, "Tunisia"),
+    CityPreset("dubai", "دبي", "Dubai", "الإمارات", 25.2048, 55.2708, 4.0, "الامارات UAE", "Asia/Dubai"),
+    CityPreset("abudhabi", "أبوظبي", "Abu Dhabi", "الإمارات", 24.4539, 54.3773, 4.0, "الامارات UAE", "Asia/Dubai"),
+    CityPreset("sharjah", "الشارقة", "Sharjah", "الإمارات", 25.3463, 55.4209, 4.0, "الامارات", "Asia/Dubai"),
+    CityPreset("kuwait", "الكويت", "Kuwait City", "الكويت", 29.3759, 47.9774, 3.0, "", "Asia/Kuwait"),
+    CityPreset("doha", "الدوحة", "Doha", "قطر", 25.2854, 51.5310, 3.0, "الدوحه Qatar", "Asia/Qatar"),
+    CityPreset("manama", "المنامة", "Manama", "البحرين", 26.2285, 50.5860, 3.0, "المنامه Bahrain", "Asia/Bahrain"),
+    CityPreset("muscat", "مسقط", "Muscat", "عُمان", 23.5880, 58.3829, 4.0, "عمان Oman", "Asia/Muscat"),
+    CityPreset("cairo", "القاهرة", "Cairo", "مصر", 30.0444, 31.2357, 2.0, "القاهره Egypt", "Africa/Cairo"),
+    CityPreset("alexandria", "الإسكندرية", "Alexandria", "مصر", 31.2001, 29.9187, 2.0, "الاسكندرية", "Africa/Cairo"),
+    CityPreset("amman", "عمّان", "Amman", "الأردن", 31.9454, 35.9284, 3.0, "عمان الاردن Jordan", "Asia/Amman"),
+    CityPreset("baghdad", "بغداد", "Baghdad", "العراق", 33.3152, 44.3661, 3.0, "Iraq", "Asia/Baghdad"),
+    CityPreset("beirut", "بيروت", "Beirut", "لبنان", 33.8938, 35.5018, 2.0, "Lebanon", "Asia/Beirut"),
+    CityPreset("rabat", "الرباط", "Rabat", "المغرب", 34.0209, -6.8416, 1.0, "Morocco", "Africa/Casablanca"),
+    CityPreset("tunis", "تونس", "Tunis", "تونس", 36.8065, 10.1815, 1.0, "Tunisia", "Africa/Tunis"),
+    # أمريكا وكندا — جميع المناطق الزمنية الست مع دعم التوقيت الصيفي التلقائي (DST)
+    CityPreset("us_nyc", "نيويورك", "New York, NY", "أمريكا", 40.7128, -74.0060, -5.0, "USA America NY Eastern أمريكا", "America/New_York"),
+    CityPreset("us_dc", "واشنطن", "Washington, DC", "أمريكا", 38.9072, -77.0369, -5.0, "USA DC Virginia Maryland أمريكا", "America/New_York"),
+    CityPreset("us_boston", "بوسطن", "Boston, MA", "أمريكا", 42.3601, -71.0589, -5.0, "USA Massachusetts أمريكا", "America/New_York"),
+    CityPreset("us_miami", "ميامي", "Miami, FL", "أمريكا", 25.7617, -80.1918, -5.0, "USA Florida Orlando Tampa فلوريدا أمريكا", "America/New_York"),
+    CityPreset("us_atlanta", "أتلانتا", "Atlanta, GA", "أمريكا", 33.7490, -84.3880, -5.0, "USA Georgia أمريكا", "America/New_York"),
+    CityPreset("us_detroit", "ديترويت / ديربورن", "Detroit / Dearborn, MI", "أمريكا", 42.3314, -83.0458, -5.0, "USA Michigan Dearborn Ann Arbor ميشيغان أمريكا", "America/Detroit"),
+    CityPreset("us_columbus", "كولومبوس", "Columbus, OH", "أمريكا", 39.9612, -82.9988, -5.0, "USA Ohio أوهايو أمريكا", "America/New_York"),
+    CityPreset("us_chicago", "شيكاغو", "Chicago, IL", "أمريكا", 41.8781, -87.6298, -6.0, "USA Illinois Central أمريكا", "America/Chicago"),
+    CityPreset("us_houston", "هيوستن", "Houston, TX", "أمريكا", 29.7604, -95.3698, -6.0, "USA Texas تكساس أمريكا", "America/Chicago"),
+    CityPreset("us_dallas", "دالاس", "Dallas, TX", "أمريكا", 32.7767, -96.7970, -6.0, "USA Texas Plano تكساس أمريكا", "America/Chicago"),
+    CityPreset("us_austin", "أوستن", "Austin, TX", "أمريكا", 30.2672, -97.7431, -6.0, "USA Texas تكساس أمريكا", "America/Chicago"),
+    CityPreset("us_minneapolis", "مينيابوليس", "Minneapolis, MN", "أمريكا", 44.9778, -93.2650, -6.0, "USA Minnesota مينيسوتا أمريكا", "America/Chicago"),
+    CityPreset("us_denver", "دنفر", "Denver, CO", "أمريكا", 39.7392, -104.9903, -7.0, "USA Colorado Mountain كولورادو أمريكا", "America/Denver"),
+    CityPreset("us_phoenix", "فينيكس", "Phoenix, AZ", "أمريكا", 33.4484, -112.0740, -7.0, "USA Arizona Tempe أريزونا أمريكا", "America/Phoenix"),
+    CityPreset("us_lasvegas", "لاس فيغاس", "Las Vegas, NV", "أمريكا", 36.1699, -115.1398, -8.0, "USA Nevada نيفادا أمريكا", "America/Los_Angeles"),
+    CityPreset("us_la", "لوس أنجلوس", "Los Angeles, CA", "أمريكا", 34.0522, -118.2437, -8.0, "USA California Pacific كاليفورنيا أمريكا", "America/Los_Angeles"),
+    CityPreset("us_sandiego", "سان دييغو", "San Diego, CA", "أمريكا", 32.7157, -117.1611, -8.0, "USA California كاليفورنيا أمريكا", "America/Los_Angeles"),
+    CityPreset("us_sf", "سان فرانسيسكو", "San Francisco, CA", "أمريكا", 37.7749, -122.4194, -8.0, "USA California Bay Area كاليفورنيا أمريكا", "America/Los_Angeles"),
+    CityPreset("us_seattle", "سياتل", "Seattle, WA", "أمريكا", 47.6062, -122.3321, -8.0, "USA Washington State سياتل أمريكا", "America/Los_Angeles"),
+    CityPreset("us_anchorage", "أنكوريج (ألاسكا)", "Anchorage, AK", "أمريكا", 61.2181, -149.9003, -9.0, "USA Alaska ألاسكا أمريكا", "America/Anchorage"),
+    CityPreset("us_honolulu", "هونولولو (هاواي)", "Honolulu, HI", "أمريكا", 21.3069, -157.8583, -10.0, "USA Hawaii هاواي أمريكا", "Pacific/Honolulu"),
+    CityPreset("ca_toronto", "تورونتو", "Toronto, ON", "كندا", 43.6532, -79.3832, -5.0, "Canada كندا", "America/Toronto"),
+    CityPreset("ca_vancouver", "فانكوفر", "Vancouver, BC", "كندا", 49.2827, -123.1207, -8.0, "Canada كندا", "America/Vancouver"),
+    # أوروبا والعالم
+    CityPreset("uk_london", "لندن", "London", "بريطانيا", 51.5072, -0.1276, 0.0, "UK Britain England أوروبا", "Europe/London"),
+    CityPreset("uk_manchester", "مانشستر", "Manchester", "بريطانيا", 53.4808, -2.2426, 0.0, "UK Britain أوروبا", "Europe/London"),
+    CityPreset("fr_paris", "باريس", "Paris", "فرنسا", 48.8566, 2.3522, 1.0, "France أوروبا", "Europe/Paris"),
+    CityPreset("de_berlin", "برلين", "Berlin", "ألمانيا", 52.5200, 13.4050, 1.0, "Germany أوروبا", "Europe/Berlin"),
+    CityPreset("tr_istanbul", "إسطنبول", "Istanbul", "تركيا", 41.0082, 28.9784, 3.0, "Turkey تركيا", "Europe/Istanbul"),
+    CityPreset("my_kl", "كوالالمبور", "Kuala Lumpur", "ماليزيا", 3.1390, 101.6869, 8.0, "Malaysia ماليزيا", "Asia/Kuala_Lumpur"),
+    CityPreset("au_sydney", "سيدني", "Sydney", "أستراليا", -33.8688, 151.2093, 10.0, "Australia أستراليا", "Australia/Sydney"),
 ]
 
 CITY_MAP: Dict[str, CityPreset] = {c.key: c for c in CITIES}
@@ -154,6 +187,7 @@ class AppConfig:
     custom_lat: float = 24.7136
     custom_lon: float = 46.6753
     custom_tz_offset: float = 3.0
+    custom_tz_name: str = ""
     calc_method: str = "umm_al_qura"
     use_online_api: bool = True
     time_adjustments: Dict[str, int] = field(default_factory=_default_adjustments)
@@ -207,6 +241,12 @@ class AppConfig:
             )
         city = CITY_MAP.get(self.city_key, CITY_MAP["riyadh"])
         return city.lat, city.lon, city.tz_offset, city.name_ar
+
+    def active_tz_name(self) -> str:
+        if self.use_custom_coords:
+            return (self.custom_tz_name or "").strip()
+        city = CITY_MAP.get(self.city_key, CITY_MAP["riyadh"])
+        return city.tz_name
 
     @classmethod
     def load(cls, path: Path = SETTINGS_PATH) -> "AppConfig":

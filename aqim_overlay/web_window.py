@@ -31,6 +31,7 @@ from aqim_overlay.prayer_times import (
     PrayerSnapshot,
     detect_location_by_ip,
     format_hijri_date_ar,
+    search_global_cities,
 )
 from aqim_overlay.updater import (
     check_for_updates,
@@ -147,6 +148,17 @@ class _LocationWorker(QObject):
         self.finished.emit(detect_location_by_ip())
 
 
+class _GlobalCitySearchWorker(QObject):
+    finished = Signal(dict)
+
+    def __init__(self, query: str) -> None:
+        super().__init__()
+        self._query = query
+
+    def run(self) -> None:
+        self.finished.emit(search_global_cities(self._query))
+
+
 class _UpdateCheckWorker(QObject):
     finished = Signal(dict)
 
@@ -187,6 +199,7 @@ class WebBridge(QObject):
     snapshotUpdated = Signal(str)
     configUpdated = Signal(str)
     locationDetected = Signal(str)
+    globalCitiesFound = Signal(str)
     updateEvent = Signal(str)
 
     # Signals consumed by AqimController
@@ -241,6 +254,7 @@ class WebBridge(QObject):
                 "lat": c.lat,
                 "lon": c.lon,
                 "tz_offset": c.tz_offset,
+                "tz_name": c.tz_name,
                 "aliases": c.aliases,
             }
             for c in CITIES
@@ -346,6 +360,18 @@ class WebBridge(QObject):
         def _wire(w: _LocationWorker, t: QThread) -> None:
             w.finished.connect(
                 lambda data: self.locationDetected.emit(json.dumps(data, ensure_ascii=False))
+            )
+            w.finished.connect(t.quit)
+
+        self._start_worker(worker, _wire)
+
+    @Slot(str)
+    def searchGlobalCities(self, query: str) -> None:
+        worker = _GlobalCitySearchWorker(query)
+
+        def _wire(w: _GlobalCitySearchWorker, t: QThread) -> None:
+            w.finished.connect(
+                lambda data: self.globalCitiesFound.emit(json.dumps(data, ensure_ascii=False))
             )
             w.finished.connect(t.quit)
 

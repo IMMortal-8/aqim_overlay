@@ -4,6 +4,8 @@
   "use strict";
 
   const GULF_COUNTRIES = new Set(["الإمارات", "الكويت", "قطر", "البحرين", "عُمان"]);
+  const NA_COUNTRIES = new Set(["أمريكا", "كندا"]);
+  const ARAB_COUNTRIES = new Set(["مصر", "الأردن", "العراق", "لبنان", "المغرب", "تونس"]);
   const IQAMAH_PRESETS = {
     saudi: { Fajr: 25, Dhuhr: 20, Asr: 20, Maghrib: 10, Isha: 20 },
     fast: { Fajr: 20, Dhuhr: 15, Asr: 15, Maghrib: 7, Isha: 15 },
@@ -231,9 +233,11 @@
     return state.cities.filter((c) => {
       if (region === "السعودية" && c.country_ar !== "السعودية") return false;
       if (region === "gulf" && !GULF_COUNTRIES.has(c.country_ar)) return false;
-      if (region === "arab" && (c.country_ar === "السعودية" || GULF_COUNTRIES.has(c.country_ar))) return false;
+      if (region === "na" && !NA_COUNTRIES.has(c.country_ar)) return false;
+      if (region === "arab" && !ARAB_COUNTRIES.has(c.country_ar)) return false;
+      if (region === "world" && (c.country_ar === "السعودية" || GULF_COUNTRIES.has(c.country_ar) || NA_COUNTRIES.has(c.country_ar) || ARAB_COUNTRIES.has(c.country_ar))) return false;
       if (!q) return true;
-      const hay = `${c.name_ar} ${c.city_en} ${c.country_ar} ${c.aliases || ""}`.toLowerCase();
+      const hay = `${c.name_ar} ${c.city_en} ${c.country_ar} ${c.aliases || ""} ${c.tz_name || ""}`.toLowerCase();
       return hay.includes(q);
     });
   }
@@ -244,7 +248,7 @@
     const list = filterCities(state.cityQuery, state.regionFilter);
     grid.innerHTML = "";
     if (!list.length) {
-      grid.innerHTML = `<div class="muted small">لا توجد نتائج مطابقة. يمكنك استخدام الإحداثيات المخصصة أدناه.</div>`;
+      grid.innerHTML = `<div class="muted small">لا توجد نتائج في القائمة المحلية — اضغط «🌍 بحث عالمي» للبحث عن أي مدينة أو ولاية في أمريكا والعالم.</div>`;
       return;
     }
     for (const c of list) {
@@ -256,10 +260,61 @@
         <span class="city-card-sub">${c.country_ar} • ${c.city_en}</span>
       `;
       btn.addEventListener("click", () => {
-        persistConfig(
-          { city_key: c.key, use_custom_coords: false },
-          `تم اختيار مدينة ${c.name_ar} وتحديث المواقيت`
-        );
+        const patch = { city_key: c.key, use_custom_coords: false };
+        let msg = `تم اختيار مدينة ${c.name_ar} وتحديث المواقيت`;
+        if (NA_COUNTRIES.has(c.country_ar) && state.config.calc_method === "umm_al_qura") {
+          patch.calc_method = "isna";
+          msg = `تم اختيار ${c.name_ar} وضبط طريقة الحساب على ISNA (أمريكا الشمالية)`;
+        } else if (c.country_ar === "السعودية" && state.config.calc_method === "isna") {
+          patch.calc_method = "umm_al_qura";
+        }
+        persistConfig(patch, msg);
+      });
+      grid.appendChild(btn);
+    }
+  }
+
+  function renderGlobalCityResults(payload) {
+    const box = $("#global-search-box");
+    const grid = $("#global-city-grid");
+    const title = $("#global-search-title");
+    box.classList.remove("hidden");
+    grid.innerHTML = "";
+
+    if (!payload.ok) {
+      title.textContent = payload.message || "تعذر البحث العالمي";
+      return;
+    }
+    const results = payload.results || [];
+    if (!results.length) {
+      title.textContent = "لم يتم العثور على مدن مطابقة — جرّب كتابة الاسم بالإنجليزية (مثل: Orlando أو Dallas).";
+      return;
+    }
+    title.textContent = `نتائج البحث العالمي (${results.length}) — يتم ضبط المنطقة الزمنية والتوقيت الصيفي تلقائياً:`;
+    for (const item of results) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "city-card";
+      btn.innerHTML = `
+        <span class="city-card-name">${item.label}</span>
+        <span class="city-card-sub">${item.country} • ${item.tz_name || "UTC" + item.tz_offset}</span>
+      `;
+      btn.addEventListener("click", () => {
+        const patch = {
+          use_custom_coords: true,
+          custom_city_name: item.label,
+          custom_lat: item.lat,
+          custom_lon: item.lon,
+          custom_tz_offset: item.tz_offset,
+          custom_tz_name: item.tz_name || "",
+        };
+        let msg = `تم اختيار ${item.label} (${item.tz_name || "UTC" + item.tz_offset})`;
+        if ((item.country_code === "US" || item.country_code === "CA") && state.config.calc_method === "umm_al_qura") {
+          patch.calc_method = "isna";
+          msg = `تم اختيار ${item.label} وضبط طريقة الحساب على ISNA`;
+        }
+        persistConfig(patch, msg);
+        box.classList.add("hidden");
       });
       grid.appendChild(btn);
     }
@@ -596,6 +651,28 @@
       state.cityQuery = e.target.value;
       renderCityGrid();
     });
+    const runGlobalSearch = () => {
+      const q = ($("#city-search-input").value || "").trim();
+      if (!q || q.length < 2) {
+        showToast("اكتب اسم المدينة أو الولاية أولاً (مثل: Orlando أو نيويورك)");
+        return;
+      }
+      if (!bridge) return;
+      $("#global-search-box").classList.remove("hidden");
+      $("#global-search-title").textContent = "جاري البحث في المدن العالمية...";
+      $("#global-city-grid").innerHTML = "";
+      bridge.searchGlobalCities(q);
+    };
+    $("#btn-global-city-search").addEventListener("click", runGlobalSearch);
+    $("#city-search-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) {
+        const localMatches = filterCities(state.cityQuery, state.regionFilter);
+        if (!localMatches.length) runGlobalSearch();
+      }
+    });
+    $("#btn-close-global-search").addEventListener("click", () => {
+      $("#global-search-box").classList.add("hidden");
+    });
     $$("#region-filters .chip").forEach((chip) =>
       chip.addEventListener("click", () => {
         state.regionFilter = chip.dataset.region;
@@ -911,10 +988,17 @@
                 custom_lat: data.lat,
                 custom_lon: data.lon,
                 custom_tz_offset: data.tz_offset,
+                custom_tz_name: data.tz_name || "",
               },
               `تم تحديد موقعك: ${data.city_name}`
             );
           }
+        } catch (_) {}
+      });
+
+      bridge.globalCitiesFound.connect((jsonStr) => {
+        try {
+          renderGlobalCityResults(JSON.parse(jsonStr));
         } catch (_) {}
       });
 
