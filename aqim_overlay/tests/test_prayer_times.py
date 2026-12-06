@@ -232,6 +232,30 @@ def test_us_timezones_and_dst_resolution():
     assert 19 <= summer_times["Maghrib"].hour <= 21
 
 
+def test_installer_and_updater_safety_guards():
+    """Regression guard: ensure auto-updater & uninstaller can never break in future releases."""
+    iss_path = Path(__file__).resolve().parents[2] / "installer" / "AqimOverlay.iss"
+    iss_text = iss_path.read_text(encoding="utf-8")
+
+    # 1. Never use /T with taskkill on AqimOverlay.exe (would kill the installer itself during in-app update)
+    assert "/T /IM AqimOverlay.exe" not in iss_text
+    assert "/IM AqimOverlay.exe" in iss_text
+    assert "/IM QtWebEngineProcess.exe" in iss_text
+
+    # 2. Must auto-relaunch after /SILENT in-place upgrade
+    assert "skipifnotsilent" in iss_text
+
+    # 3. Must clean {app} on uninstall
+    assert "[UninstallDelete]" in iss_text
+    assert 'Name: "{app}"' in iss_text
+
+    # 4. updater.py must launch EXE installers detached
+    updater_path = Path(__file__).resolve().parents[1] / "updater.py"
+    updater_text = updater_path.read_text(encoding="utf-8")
+    assert "DETACHED_PROCESS" in updater_text
+    assert "CREATE_NEW_PROCESS_GROUP" in updater_text
+
+
 def test_live_state_server_endpoints():
     import requests
     from aqim_overlay.live_server import LiveStateServer
