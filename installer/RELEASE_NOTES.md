@@ -1,25 +1,22 @@
-## 🕌 أَقِمْ — الإصدار v2.3.0 | Release Notes
+## 🕌 أَقِمْ — الإصدار v2.4.0 | Release Notes
 
-### ✨ الإضافات والتحسينات الجديدة (What's New):
-- **🎨 4 ستايلات كاملة لتصميم الواجهة (Full UI Layouts):**
-  - **الكلاسيكي (Classic):** التصميم الأصلي بالقائمة الجانبية والعدّاد الرقمي.
-  - **المحراب الدائري (Mihrab):** شريط تنقّل علوي عائم + ساعة دائرية مضيئة (`SVG Ring Clock`) + بطاقات صلاة بأقواس إسلامية.
-  - **لوحة القيمنق التكتيكية (HUD Command):** شريط أيقونات مضغوط + إطارات تكتيكية + عدّاد راداري مقطّع.
-  - **زجاج أبل (Apple Liquid Glass):** خلفية Aurora ناعمة + ألواح زجاجية شفافة عائمة بانعكاس ضوئي + ساعة زجاجية دائرية (يعمل بالوضعين الداكن والفاتح).
-- **🎛️ دعم أجهزة Mirabox N4 / Stream Dock و Elgato Stream Deck:**
-  - إضافة تبويب جديد داخل التطبيق **«إضافة Stream Deck»** لتفعيل وتثبيت الإضافة بضغطة زر واحدة مع شرح مصوّر خطوة بخطوة.
-  - زر **«عدّاد الصلاة والإقامة»** يعرض الصلاة والعدّاد التنازلي وشريط التقدم على شاشة الزر (واضغطه لتسجيل «صليت»).
-  - زر **«إظهار / إخفاء الأوفرلاي»** للتحكم بظهور الأوفرلاي مباشرة من الجهاز.
-- **🎨 ثيمات الألوان الكاملة للواجهة:** زمردي كلاسيكي، ذهبي ملكي، وأرجواني قيمنق (متوافقة مع جميع الستايلات ومع الوضع الداكن والفاتح).
-- **📖 آيات وأحاديث صحيحة في تنبيهات الأوفرلاي:** إضافة أسلوب «آيات وأحاديث صحيحة» ودمج الآيات والأحاديث في التنبيهات.
-- **🛠️ إصلاحات وتحسينات استقرار:**
-  - إصلاح التحديث عن بعد وتحديد الموقع التلقائي في الخلفية.
-  - إغلاق تلقائي نظيف لجميع عمليات التطبيق وإزالة كل الملفات عند إلغاء التثبيت من ويندوز.
+### ✨ الإضافات والتحسينات الجديدة في هذا التحديث (What's New):
+- **🌎 دعم كامل للولايات المتحدة وكندا والعالم + التوقيت الصيفي التلقائي (DST):**
+  - إضافة **30 مدينة عالمية جديدة** تغطي جميع المناطق الزمنية الست في أمريكا (نيويورك، واشنطن، بوسطن، ميامي، أتلانتا، ديترويت/ديربورن، كولومبوس، شيكاغو، هيوستن، دالاس، أوستن، مينيابوليس، دنفر، فينيكس، لاس فيغاس، لوس أنجلوس، سان دييغو، سان فرانسيسكو، سياتل، ألاسكا، هاواي) بالإضافة لكندا وأوروبا وماليزيا وأستراليا (المجموع الآن **69 مدينة** جاهزة).
+  - محرك مناطق زمنية ذكي (`IANA Timezone + DST`) يضبط التوقيت الصيفي والشتوي تلقائياً بدقة، ويستثني الولايات التي لا تعتمد التوقيت الصيفي (مثل أريزونا وهاواي)، ويحوّل طريقة الحساب تلقائياً إلى **ISNA** لمدن أمريكا الشمالية.
+- **🌍 ميزة «بحث عالمي» عن أي مدينة أو ولاية في العالم:**
+  - يمكنك الآن البحث عن أي مدينة صغيرة أو مدينة جامعية في أمريكا أو أي دولة أخرى (مثل `Orlando` أو `Ann Arbor` أو `Tempe`) وضبط إحداثياتها ومنطقتها الزمنية تلقائياً بضغطة زر.
+- **📡 إصلاح وتطوير زر «تحديد موقعي تلقائياً» عبر الشبكة (IP):**
+  - ترقية تحديد الموقع التلقائي ليعمل عبر **3 مصادر احتياطية متتالية** (`ipwho.is` ← `ip-api.com` ← `ipinfo.io`) لتجاوز حظر Cloudflare وضمان العمل السريع على أجهزة الكمبيوتر المكتبية بدون GPS.
+- **🎨 8 أشكال مخصصة للأوفرلاي داخل الألعاب (4 بطاقات + 4 أشرطة مصغّرة):**
+  - **أشكال بطاقة التنبيه:** كلاسيكي، ساعة دائرية (`Ring Dial`)، تكتيكي قيمنق (`Cyber HUD`)، وشريط مدمج (`Dynamic Island`).
+  - **أشكال الشريط المصغّر الدائم (Mini Pill):** كبسولة، دائرة مصغّرة (`Compact Orb`)، تكتيكي (`HUD Bar`)، ونص عائم شفاف (`Floating Text`).
+  - إضافة **معاينة تفاعلية مزدوجة** وزر «معاينة الشريط المصغّر» مباشرة على الشاشة داخل تبويب «الأوفرلاي والمظهر».
 
 ---
 
 ### English Summary
-- **4 Full UI Layout Styles:** Classic, Mihrab Circular (floating top bar + circular SVG clock + arched cards), Tactical Cyber HUD (icon rail + segmented radar gauge), and Apple Liquid Glass (aurora backdrop + frosted floating glass panels in Dark & Light).
-- **Mirabox N4 / Stream Dock & Elgato Stream Deck Integration:** Built-in 1-click plugin installer tab with visual guide, live countdown/Iqamah LCD key, and overlay toggle key.
-- **3 Full App Color Skins:** Emerald Classic, Royal Gold, and Cyber Purple.
-- **Authentic Quranic Verses & Hadiths** in overlay reminders + clean uninstaller & remote updater fixes.
+- **Full US, Canada & World Support with Automatic DST:** Added 30 new cities (69 total) spanning all 6 US time zones with automatic Daylight Saving Time handling (and Arizona/Hawaii no-DST support) plus auto-ISNA selection.
+- **Global City Search:** Search any town, state, or university city worldwide with automatic coordinates and IANA timezone detection.
+- **Reliable Network IP Auto-Location:** Upgraded to a 3-provider fallback chain (`ipwho.is` → `ip-api.com` → `ipinfo.io`).
+- **8 In-Game Overlay Shapes:** 4 notification card styles (Classic, Ring Dial, Cyber HUD, Dynamic Island) + 4 Mini Pill styles (Capsule, Compact Orb, HUD Bar, Floating Text) with live dual preview.
