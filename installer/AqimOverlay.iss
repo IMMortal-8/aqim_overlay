@@ -2,7 +2,7 @@
 ; Bilingual (Arabic + English) single-click Windows installer — no Python required
 
 #ifndef AppVersion
-  #define AppVersion "2.0.0"
+  #define AppVersion "2.1.2"
 #endif
 
 #define AppName "Aqim Overlay"
@@ -33,7 +33,7 @@ UninstallDisplayIcon={app}\{#AppExeName}
 Compression=lzma2/normal
 SolidCompression=yes
 WizardStyle=modern
-CloseApplications=yes
+CloseApplications=force
 RestartApplications=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -66,5 +66,39 @@ Name: "{autodesktop}\أَقِمْ - Aqim Overlay"; Filename: "{app}\{#AppExeName
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "AqimOverlay"; ValueData: """{app}\{#AppExeName}"""; Flags: uninsdeletevalue; Tasks: startup
 
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}"
+
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "تشغيل {#AppDisplayName} الآن — Launch {#AppName} now"; Flags: nowait postinstall skipifsilent
+
+[Code]
+procedure StopRunningAqim();
+var
+  ResultCode: Integer;
+begin
+  { Force-close AqimOverlay and its QtWebEngineProcess child tree so files are never locked }
+  Exec('taskkill.exe', '/F /T /IM AqimOverlay.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Sleep(500);
+end;
+
+function InitializeSetup(): Boolean;
+begin
+  StopRunningAqim();
+  Result := True;
+end;
+
+function InitializeUninstall(): Boolean;
+begin
+  StopRunningAqim();
+  Result := True;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usPostUninstall then
+  begin
+    { Also remove startup registry entry if it was enabled from inside the app }
+    RegDeleteValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'AqimOverlay');
+  end;
+end;
