@@ -302,46 +302,106 @@ def _parse_timings_dict(target_date: date, timings: Dict[str, str]) -> Dict[str,
 
 
 def detect_location_by_ip(timeout: float = 5.0) -> dict:
-    """Detect approximate city & coordinates via IP geolocation (graceful fallback)."""
+    """Detect approximate city, coordinates & timezone via network IP (multi-provider fallback)."""
+    headers = {"User-Agent": "AqimOverlay/2.4"}
+    lat: Optional[float] = None
+    lon: Optional[float] = None
+    city_name = ""
+    region_name = ""
+    country_code = ""
+    tz_name = ""
+    tz_hours = 3.0
+
+    # Provider 1: ipwho.is (HTTPS, reliable, no Cloudflare block)
     try:
-        resp = requests.get("https://ipapi.co/json/", timeout=timeout)
+        resp = requests.get("https://ipwho.is/", headers=headers, timeout=timeout)
         resp.raise_for_status()
         data = resp.json()
-        lat = float(data.get("latitude"))
-        lon = float(data.get("longitude"))
-        city_name = str(data.get("city") or "").strip()
-        utc_offset = str(data.get("utc_offset") or "+0300")
-        tz_hours = 3.0
-        if len(utc_offset) >= 5 and utc_offset[0] in ("+", "-"):
-            sign = 1 if utc_offset[0] == "+" else -1
-            tz_hours = sign * (int(utc_offset[1:3]) + int(utc_offset[3:5]) / 60.0)
-
-        tz_name = str(data.get("timezone") or "").strip()
-        nearest = find_nearest_city(lat, lon)
-        if nearest is not None:
-            return {
-                "ok": True,
-                "matched_city_key": nearest.key,
-                "city_name": nearest.name_ar,
-                "lat": nearest.lat,
-                "lon": nearest.lon,
-                "tz_offset": nearest.tz_offset,
-                "tz_name": nearest.tz_name or tz_name,
-            }
-        return {
-            "ok": True,
-            "matched_city_key": "",
-            "city_name": city_name or "موقعي الحالي",
-            "lat": round(lat, 4),
-            "lon": round(lon, 4),
-            "tz_offset": tz_hours,
-            "tz_name": tz_name,
-        }
+        if data.get("success"):
+            lat = float(data["latitude"])
+            lon = float(data["longitude"])
+            city_name = str(data.get("city") or "").strip()
+            region_name = str(data.get("region") or "").strip()
+            country_code = str(data.get("country_code") or "").upper()
+            tz_obj = data.get("timezone") or {}
+            tz_name = str(tz_obj.get("id") or "").strip()
+            if tz_obj.get("offset") is not None:
+                tz_hours = float(tz_obj["offset"]) / 3600.0
     except Exception:
+        lat = None
+
+    # Provider 2: ip-api.com fallback
+    if lat is None or lon is None:
+        try:
+            resp = requests.get(
+                "http://ip-api.com/json/",
+                params={"fields": "status,city,regionName,countryCode,lat,lon,timezone,offset"},
+                headers=headers,
+                timeout=timeout,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            if data.get("status") == "success":
+                lat = float(data["lat"])
+                lon = float(data["lon"])
+                city_name = str(data.get("city") or "").strip()
+                region_name = str(data.get("regionName") or "").strip()
+                country_code = str(data.get("countryCode") or "").upper()
+                tz_name = str(data.get("timezone") or "").strip()
+                if data.get("offset") is not None:
+                    tz_hours = float(data["offset"]) / 3600.0
+        except Exception:
+            lat = None
+
+    # Provider 3: ipinfo.io fallback
+    if lat is None or lon is None:
+        try:
+            resp = requests.get("https://ipinfo.io/json", headers=headers, timeout=timeout)
+            resp.raise_for_status()
+            data = resp.json()
+            loc = str(data.get("loc") or "")
+            if "," in loc:
+                lat_s, lon_s = loc.split(",", 1)
+                lat = float(lat_s)
+                lon = float(lon_s)
+                city_name = str(data.get("city") or "").strip()
+                region_name = str(data.get("region") or "").strip()
+                country_code = str(data.get("country") or "").upper()
+                tz_name = str(data.get("timezone") or "").strip()
+                tz_hours = resolve_tz_offset(date.today(), tz_name, round(lon / 15.0))
+        except Exception:
+            lat = None
+
+    if lat is None or lon is None:
         return {
             "ok": False,
-            "message": "تعذر تحديد الموقع تلقائياً. يرجى اختيار مدينتك من القائمة.",
+            "message": "تعذر تحديد الموقع عبر الشبكة حالياً. يرجى اختيار مدينتك من القائمة أو استخدام البحث العالمي.",
         }
+
+    nearest = find_nearest_city(lat, lon)
+    if nearest is not None:
+        return {
+            "ok": True,
+            "matched_city_key": nearest.key,
+            "city_name": nearest.name_ar,
+            "country_code": country_code,
+            "lat": nearest.lat,
+            "lon": nearest.lon,
+            "tz_offset": nearest.tz_offset,
+            "tz_name": nearest.tz_name or tz_name,
+        }
+
+    display = f"{city_name}، {region_name}" if (city_name and region_name and region_name != city_name) else (city_name or "موقعي الحالي")
+    return {
+        "ok": True,
+        "matched_city_key": "",
+        "city_name": display,
+        "country_code": country_code,
+        "lat": round(lat, 4),
+        "lon": round(lon, 4),
+        "tz_offset": round(tz_hours, 2),
+        "tz_name": tz_name,
+    }
 
 
 def search_global_cities(query: str, timeout: float = 6.0) -> dict:

@@ -973,24 +973,29 @@
             showToast(data.message || "تعذر تحديد الموقع", true);
             return;
           }
+          const isNA = data.country_code === "US" || data.country_code === "CA";
           if (data.matched_city_key) {
             state.obCityKey = data.matched_city_key;
+            const patch = { city_key: data.matched_city_key, use_custom_coords: false };
+            if (isNA && state.config.calc_method === "umm_al_qura") patch.calc_method = "isna";
             persistConfig(
-              { city_key: data.matched_city_key, use_custom_coords: false },
-              `تم تحديد مدينتك تلقائياً: ${data.city_name}`
+              patch,
+              `تم تحديد مدينتك تلقائياً عبر الشبكة: ${data.city_name}`
             );
             renderOnboardingCities($("#ob-city-search").value);
           } else {
+            const patch = {
+              use_custom_coords: true,
+              custom_city_name: data.city_name,
+              custom_lat: data.lat,
+              custom_lon: data.lon,
+              custom_tz_offset: data.tz_offset,
+              custom_tz_name: data.tz_name || "",
+            };
+            if (isNA && state.config.calc_method === "umm_al_qura") patch.calc_method = "isna";
             persistConfig(
-              {
-                use_custom_coords: true,
-                custom_city_name: data.city_name,
-                custom_lat: data.lat,
-                custom_lon: data.lon,
-                custom_tz_offset: data.tz_offset,
-                custom_tz_name: data.tz_name || "",
-              },
-              `تم تحديد موقعك: ${data.city_name}`
+              patch,
+              `تم تحديد موقعك عبر الشبكة: ${data.city_name}`
             );
           }
         } catch (_) {}
