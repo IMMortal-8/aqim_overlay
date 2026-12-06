@@ -190,6 +190,18 @@ def test_ui_skin_persistence_and_validation(tmp_path: Path):
     cfg.save(cfg_path)
     assert AppConfig.load(cfg_path).ui_skin == "emerald"
 
+    cfg.ui_layout = "mihrab"
+    cfg.save(cfg_path)
+    assert AppConfig.load(cfg_path).ui_layout == "mihrab"
+
+    cfg.ui_layout = "hud_command"
+    cfg.save(cfg_path)
+    assert AppConfig.load(cfg_path).ui_layout == "hud_command"
+
+    cfg.ui_layout = "invalid_layout"
+    cfg.save(cfg_path)
+    assert AppConfig.load(cfg_path).ui_layout == "classic"
+
 
 def test_live_state_server_endpoints():
     import requests

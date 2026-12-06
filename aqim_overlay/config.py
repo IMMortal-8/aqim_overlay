@@ -189,6 +189,7 @@ class AppConfig:
     startup_with_windows: bool = False
     ui_theme: str = "dark"  # "dark" | "light" | "system"
     ui_skin: str = "emerald"  # "emerald" | "royal_gold" | "cyber_purple"
+    ui_layout: str = "classic"  # "classic" | "mihrab" | "hud_command"
     onboarding_completed: bool = False
 
     # Remote updates
@@ -235,6 +236,8 @@ class AppConfig:
         )
         if data.get("ui_skin") not in ("emerald", "royal_gold", "cyber_purple"):
             data["ui_skin"] = "emerald"
+        if data.get("ui_layout") not in ("classic", "mihrab", "hud_command"):
+            data["ui_layout"] = "classic"
         data["opacity"] = max(0.45, min(1.0, float(data["opacity"])))
         data["toast_duration_sec"] = max(4, min(60, int(data["toast_duration_sec"])))
         data["sticky_last_minutes"] = max(0, min(20, int(data["sticky_last_minutes"])))

@@ -124,7 +124,7 @@
   function persistConfig(partial, toastMsg = "") {
     if (!state.config || !bridge) return;
     state.config = { ...state.config, ...partial };
-    applyUiTheme(state.config.ui_theme, state.config.ui_skin);
+    applyUiTheme(state.config.ui_theme, state.config.ui_skin, state.config.ui_layout);
     bridge.saveConfig(JSON.stringify(state.config), (respStr) => {
       try {
         const resp = JSON.parse(respStr);
@@ -137,11 +137,13 @@
     });
   }
 
-  function applyUiTheme(theme, skin) {
+  function applyUiTheme(theme, skin, layout) {
     const val = ["dark", "light", "system"].includes(theme) ? theme : "dark";
     document.documentElement.setAttribute("data-ui-theme", val);
     const sk = ["emerald", "royal_gold", "cyber_purple"].includes(skin) ? skin : "emerald";
     document.documentElement.setAttribute("data-skin", sk);
+    const ly = ["classic", "mihrab", "hud_command"].includes(layout) ? layout : "classic";
+    document.documentElement.setAttribute("data-layout", ly);
   }
 
   // ---------- Rendering: Snapshot & Dashboard ----------
@@ -168,12 +170,24 @@
     $("#sunrise-time").textContent = snap.sunrise_12 || "--:--";
 
     const progWrap = $("#hero-progress-wrap");
+    const ringEl = $("#hero-ring-progress");
+    const RING_C = 2 * Math.PI * 72; // 452.39
     if (snap.progress_ratio && snap.progress_ratio > 0) {
       progWrap.classList.remove("hidden");
       const remaining = Math.max(4, Math.round((1 - snap.progress_ratio) * 100));
       $("#hero-progress-fill").style.width = `${remaining}%`;
+      if (ringEl) {
+        const remFrac = Math.max(0.03, 1 - snap.progress_ratio);
+        ringEl.style.strokeDashoffset = String((RING_C * (1 - remFrac)).toFixed(2));
+      }
     } else {
       progWrap.classList.add("hidden");
+      if (ringEl) {
+        // Show smooth clock-dial arc based on remaining seconds within a 3-hour window
+        const secs = Math.max(0, Number(snap.seconds_remaining || 0));
+        const frac = Math.max(0.08, Math.min(1.0, 1 - Math.min(secs, 10800) / 10800));
+        ringEl.style.strokeDashoffset = String((RING_C * (1 - frac)).toFixed(2));
+      }
     }
 
     // Prayer grid cards
@@ -325,7 +339,7 @@
     const cfg = state.config;
     if (!cfg) return;
 
-    applyUiTheme(cfg.ui_theme, cfg.ui_skin);
+    applyUiTheme(cfg.ui_theme, cfg.ui_skin, cfg.ui_layout);
 
     // Sidebar overlay status
     $("#quick-overlay-toggle").checked = !!cfg.overlay_enabled;
@@ -413,6 +427,9 @@
     );
     $$("#skin-picker .skin-card").forEach((el) =>
       el.classList.toggle("selected", el.dataset.skin === (cfg.ui_skin || "emerald"))
+    );
+    $$("#layout-picker .layout-card").forEach((el) =>
+      el.classList.toggle("selected", el.dataset.layout === (cfg.ui_layout || "classic"))
     );
     $("#chk-start-minimized").checked = !!cfg.start_minimized;
     $("#chk-startup-windows").checked = !!cfg.startup_with_windows;
@@ -731,6 +748,9 @@
     );
     $$("#skin-picker .skin-card").forEach((btn) =>
       btn.addEventListener("click", () => persistConfig({ ui_skin: btn.dataset.skin }, "تم تغيير ثيم التطبيق"))
+    );
+    $$("#layout-picker .layout-card").forEach((btn) =>
+      btn.addEventListener("click", () => persistConfig({ ui_layout: btn.dataset.layout }, "تم تغيير ستايل وشكل الواجهة"))
     );
     $("#chk-start-minimized").addEventListener("change", (e) => {
       persistConfig({ start_minimized: e.target.checked });

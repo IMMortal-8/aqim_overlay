@@ -1791,3 +1791,544 @@ dialog::backdrop {
   }
 }
 
+
+
+/* ===== Circular Clock Ring (hidden in Classic, active in Mihrab & HUD) ===== */
+.hero-clock-ring {
+  display: none;
+}
+
+.hero-timer-inner {
+  position: relative;
+  z-index: 2;
+}
+
+/* ===== Layout Style Picker Cards ===== */
+.layout-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.layout-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 10px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.16s ease, transform 0.14s ease, background 0.16s ease;
+}
+
+.layout-card:hover {
+  transform: translateY(-2px);
+  border-color: rgb(var(--accent-rgb) / 0.5);
+}
+
+.layout-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.layout-card strong {
+  font-size: 13px;
+}
+
+.layout-card small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.layout-wire {
+  width: 100%;
+  height: 58px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 6px;
+  display: flex;
+  gap: 5px;
+  overflow: hidden;
+}
+
+.wire-classic .w-side {
+  width: 26%;
+  border-radius: 4px;
+  background: rgb(var(--accent-rgb) / 0.35);
+}
+.wire-classic .w-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wire-classic .w-main i {
+  display: block;
+  flex: 1;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.wire-mihrab {
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+.wire-mihrab .w-top {
+  width: 84%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgb(var(--accent-rgb) / 0.4);
+}
+.wire-mihrab .w-dial {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  background: rgb(var(--accent-rgb) / 0.12);
+}
+
+.wire-hud .w-rail {
+  width: 14%;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.wire-hud .w-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.wire-hud .w-grid i {
+  display: block;
+  border-radius: 2px;
+  background: var(--surface-2);
+  border: 1px solid rgb(var(--accent-rgb) / 0.45);
+}
+
+/* =====================================================================
+   LAYOUT 2: MIHRAB CIRCULAR ZEN (data-layout="mihrab")
+   Top floating pill navigation + Circular SVG Clock + Arched Mihrab Cards
+   ===================================================================== */
+:root[data-layout="mihrab"] {
+  --radius-sm: 14px;
+  --radius-md: 22px;
+  --radius-lg: 28px;
+}
+
+:root[data-layout="mihrab"] .app-shell {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+}
+
+:root[data-layout="mihrab"] .sidebar {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  gap: 14px;
+  border-inline-end: none;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--surface), var(--bg));
+}
+
+:root[data-layout="mihrab"] .brand {
+  padding: 0;
+  flex-shrink: 0;
+}
+
+:root[data-layout="mihrab"] .brand-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+
+:root[data-layout="mihrab"] .brand-sub {
+  display: none;
+}
+
+:root[data-layout="mihrab"] .overlay-quick-status {
+  padding: 6px 12px;
+  border-radius: 999px;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+:root[data-layout="mihrab"] .overlay-quick-status #overlay-status-text {
+  display: none;
+}
+
+:root[data-layout="mihrab"] .nav-list {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+}
+
+:root[data-layout="mihrab"] .nav-item {
+  width: auto;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  gap: 7px;
+}
+
+:root[data-layout="mihrab"] .nav-item svg {
+  width: 15px;
+  height: 15px;
+  padding: 0;
+}
+
+:root[data-layout="mihrab"] .nav-item.active {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 4px 14px rgb(var(--accent-rgb) / 0.32);
+}
+
+:root[data-layout="mihrab"] .sidebar-footer {
+  flex-direction: row;
+  align-items: center;
+  padding-top: 0;
+  border-top: none;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+:root[data-layout="mihrab"] .sidebar-footer .btn-ghost span,
+:root[data-layout="mihrab"] .sidebar-footer .btn-danger-ghost span,
+:root[data-layout="mihrab"] .sidebar-footer .dev-credit {
+  display: none;
+}
+
+:root[data-layout="mihrab"] .main-area {
+  height: calc(100vh - 62px);
+}
+
+:root[data-layout="mihrab"] .topbar {
+  background: transparent;
+  border-bottom: none;
+  height: 48px;
+  padding: 8px 26px 0;
+}
+
+/* Circular Clock Hero in Mihrab */
+:root[data-layout="mihrab"] .hero-card {
+  background: radial-gradient(circle at 22% 50%, rgb(var(--accent-rgb) / 0.2), var(--surface) 64%);
+  padding: 26px 32px;
+}
+
+:root[data-layout="mihrab"] .hero-main {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  gap: 28px;
+}
+
+:root[data-layout="mihrab"] .hero-timer-box {
+  position: relative;
+  width: 186px;
+  height: 186px;
+  min-width: 186px;
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, var(--surface-2) 55%, var(--surface) 100%);
+  border: 1px solid rgb(var(--accent-rgb) / 0.3);
+  box-shadow: 0 0 36px rgb(var(--accent-rgb) / 0.16), inset 0 0 22px rgb(var(--accent-rgb) / 0.08);
+}
+
+:root[data-layout="mihrab"] .hero-clock-ring {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+:root[data-layout="mihrab"] .ring-ticks {
+  fill: none;
+  stroke: rgb(var(--accent-rgb) / 0.25);
+  stroke-width: 2;
+  stroke-dasharray: 2 10.88;
+}
+
+:root[data-layout="mihrab"] .ring-track {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 7;
+}
+
+:root[data-layout="mihrab"] .ring-progress {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 452.39;
+  stroke-dashoffset: 110;
+  transition: stroke-dashoffset 0.6s ease, stroke 0.25s ease;
+}
+
+:root[data-layout="mihrab"] .hero-card[data-urgency="warning"] .ring-progress {
+  stroke: var(--warning);
+}
+
+:root[data-layout="mihrab"] .hero-card[data-urgency="urgent"] .ring-progress {
+  stroke: var(--danger);
+}
+
+:root[data-layout="mihrab"] .hero-countdown {
+  font-size: 30px;
+}
+
+:root[data-layout="mihrab"] .hero-prayer {
+  font-size: 36px;
+}
+
+/* Arched Mihrab Prayer Pillars */
+:root[data-layout="mihrab"] .prayer-card {
+  border-radius: 76px 76px 20px 20px;
+  padding: 22px 14px 16px;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+:root[data-layout="mihrab"] .prayer-card-head {
+  flex-direction: column;
+  gap: 6px;
+}
+
+:root[data-layout="mihrab"] .prayer-time-row {
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+:root[data-layout="mihrab"] .btn-primary,
+:root[data-layout="mihrab"] .btn-secondary,
+:root[data-layout="mihrab"] .btn-warning {
+  border-radius: 999px;
+}
+
+/* =====================================================================
+   LAYOUT 3: TACTICAL CYBER HUD (data-layout="hud_command")
+   Compact Icon Rail + Sharp Tech Geometry + Segmented Radar Gauge
+   ===================================================================== */
+:root[data-layout="hud_command"] {
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+:root[data-layout="hud_command"] .app-shell {
+  grid-template-columns: 92px 1fr;
+}
+
+:root[data-layout="hud_command"] .sidebar {
+  padding: 14px 8px;
+  align-items: center;
+  gap: 10px;
+  border-inline-end: 2px solid rgb(var(--accent-rgb) / 0.3);
+}
+
+:root[data-layout="hud_command"] .brand {
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  text-align: center;
+}
+
+:root[data-layout="hud_command"] .brand-logo {
+  border-radius: 6px;
+  transform: rotate(45deg);
+  width: 36px;
+  height: 36px;
+  margin: 4px 0;
+}
+
+:root[data-layout="hud_command"] .brand-logo svg {
+  transform: rotate(-45deg);
+}
+
+:root[data-layout="hud_command"] .brand-title {
+  font-size: 14px;
+}
+
+:root[data-layout="hud_command"] .brand-sub {
+  font-size: 10px;
+}
+
+:root[data-layout="hud_command"] .overlay-quick-status {
+  flex-direction: column;
+  padding: 6px;
+  gap: 5px;
+  width: 100%;
+}
+
+:root[data-layout="hud_command"] .overlay-quick-status #overlay-status-text {
+  display: none;
+}
+
+:root[data-layout="hud_command"] .nav-list {
+  width: 100%;
+  gap: 4px;
+}
+
+:root[data-layout="hud_command"] .nav-item {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px 4px;
+  gap: 4px;
+  font-size: 10.5px;
+  border-radius: 4px;
+  position: relative;
+}
+
+:root[data-layout="hud_command"] .nav-item.active {
+  border-color: var(--accent);
+  box-shadow: inset -3px 0 0 var(--accent), 0 0 14px rgb(var(--accent-rgb) / 0.22);
+}
+
+:root[data-layout="hud_command"] .nav-badge {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  font-size: 9px;
+  padding: 1px 4px;
+}
+
+:root[data-layout="hud_command"] .sidebar-footer {
+  width: 100%;
+  align-items: center;
+}
+
+:root[data-layout="hud_command"] .sidebar-footer button span,
+:root[data-layout="hud_command"] .sidebar-footer .dev-credit {
+  display: none;
+}
+
+:root[data-layout="hud_command"] .content-scroll {
+  background-image: radial-gradient(rgb(var(--accent-rgb) / 0.11) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+:root[data-layout="hud_command"] .card {
+  border-top: 2px solid rgb(var(--accent-rgb) / 0.35);
+}
+
+/* Tactical Hero Deck with Segmented Gauge */
+:root[data-layout="hud_command"] .hero-card {
+  position: relative;
+  border: 1px solid rgb(var(--accent-rgb) / 0.55);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.14), 0 0 28px rgb(var(--accent-rgb) / 0.14);
+}
+
+:root[data-layout="hud_command"] .hero-card::before,
+:root[data-layout="hud_command"] .hero-card::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: var(--accent);
+  border-style: solid;
+  pointer-events: none;
+}
+
+:root[data-layout="hud_command"] .hero-card::before {
+  top: -1px;
+  right: -1px;
+  border-width: 3px 3px 0 0;
+}
+
+:root[data-layout="hud_command"] .hero-card::after {
+  bottom: -1px;
+  left: -1px;
+  border-width: 0 0 3px 3px;
+}
+
+:root[data-layout="hud_command"] .hero-timer-box {
+  position: relative;
+  width: 174px;
+  height: 174px;
+  min-width: 174px;
+  border-radius: 10px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(var(--accent-rgb) / 0.4);
+  background: var(--bg);
+}
+
+:root[data-layout="hud_command"] .hero-clock-ring {
+  display: block;
+  position: absolute;
+  inset: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  transform: rotate(-90deg);
+}
+
+:root[data-layout="hud_command"] .ring-ticks {
+  fill: none;
+  stroke: rgb(var(--accent-rgb) / 0.32);
+  stroke-width: 4;
+  stroke-dasharray: 6 6;
+}
+
+:root[data-layout="hud_command"] .ring-track {
+  fill: none;
+  stroke: var(--surface-2);
+  stroke-width: 8;
+}
+
+:root[data-layout="hud_command"] .ring-progress {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 8;
+  stroke-dasharray: 452.39;
+  stroke-dashoffset: 110;
+  transition: stroke-dashoffset 0.5s linear, stroke 0.25s ease;
+}
+
+:root[data-layout="hud_command"] .hero-card[data-urgency="warning"] .ring-progress {
+  stroke: var(--warning);
+}
+
+:root[data-layout="hud_command"] .hero-card[data-urgency="urgent"] .ring-progress {
+  stroke: var(--danger);
+}
+
+:root[data-layout="hud_command"] .hero-countdown {
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 28px;
+  color: var(--accent);
+}
+
+:root[data-layout="hud_command"] .prayer-card {
+  border-radius: 4px;
+  border-top: 3px solid var(--border);
+}
+
+:root[data-layout="hud_command"] .prayer-card.active {
+  border-top-color: var(--accent);
+  box-shadow: 0 0 18px rgb(var(--accent-rgb) / 0.2);
+}
+
+:root[data-layout="hud_command"] .prayer-time-val {
+  font-family: Consolas, "Cascadia Mono", monospace;
+}

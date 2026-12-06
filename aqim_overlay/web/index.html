@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-ui-theme="dark">
+<html lang="ar" dir="rtl" data-ui-theme="dark" data-skin="emerald" data-layout="classic">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -117,8 +117,15 @@
                 <span class="hero-sublabel" id="hero-sublabel">--</span>
               </div>
               <div class="hero-timer-box">
-                <div class="hero-countdown" id="hero-countdown">--:--</div>
-                <div class="hero-timer-caption" id="hero-timer-caption">متبقي</div>
+                <svg class="hero-clock-ring" viewBox="0 0 180 180" aria-hidden="true">
+                  <circle class="ring-ticks" cx="90" cy="90" r="82" />
+                  <circle class="ring-track" cx="90" cy="90" r="72" />
+                  <circle class="ring-progress" id="hero-ring-progress" cx="90" cy="90" r="72" />
+                </svg>
+                <div class="hero-timer-inner">
+                  <div class="hero-countdown" id="hero-countdown">--:--</div>
+                  <div class="hero-timer-caption" id="hero-timer-caption">متبقي</div>
+                </div>
               </div>
             </div>
             <div class="hero-progress-wrap hidden" id="hero-progress-wrap">
@@ -558,6 +565,35 @@
             <div class="card">
               <h3>إعدادات التطبيق</h3>
               <div class="form-stack">
+                <div class="field">
+                  <span>ستايل وشكل الواجهة الكامل (Layout Style)</span>
+                  <div class="layout-picker" id="layout-picker">
+                    <button type="button" class="layout-card" data-layout="classic">
+                      <div class="layout-wire wire-classic">
+                        <span class="w-side"></span>
+                        <span class="w-main"><i></i><i></i></span>
+                      </div>
+                      <strong>الكلاسيكي (الحالي)</strong>
+                      <small>قائمة جانبية + عدّاد رقمي</small>
+                    </button>
+                    <button type="button" class="layout-card" data-layout="mihrab">
+                      <div class="layout-wire wire-mihrab">
+                        <span class="w-top"></span>
+                        <span class="w-dial"></span>
+                      </div>
+                      <strong>المحراب الدائري</strong>
+                      <small>شريط علوي + ساعة دائرية</small>
+                    </button>
+                    <button type="button" class="layout-card" data-layout="hud_command">
+                      <div class="layout-wire wire-hud">
+                        <span class="w-rail"></span>
+                        <span class="w-grid"><i></i><i></i></span>
+                      </div>
+                      <strong>لوحة قيمنق (HUD)</strong>
+                      <small>أيقونات جانبية + عدّاد تكتيكي</small>
+                    </button>
+                  </div>
+                </div>
                 <div class="field">
                   <span>ثيم التطبيق (الألوان والشكل)</span>
                   <div class="skin-picker" id="skin-picker">
