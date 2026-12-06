@@ -2552,3 +2552,104 @@ dialog::backdrop {
   background: var(--glass-bg-strong);
   border-color: var(--glass-edge);
 }
+
+
+/* ===== Dual Overlay Preview (Card + Pill Styles) ===== */
+.preview-dual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.mock-ring-dial {
+  display: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 4px solid #ef4444;
+  align-items: center;
+  justify-content: center;
+  font-family: Consolas, monospace;
+  font-weight: 800;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.mock-overlay[data-card-style="ring_badge"] {
+  border-radius: 22px;
+  flex-direction: row-reverse;
+  align-items: center;
+}
+.mock-overlay[data-card-style="ring_badge"] .mock-stripe,
+.mock-overlay[data-card-style="ring_badge"] .mock-timer,
+.mock-overlay[data-card-style="ring_badge"] .mock-progress {
+  display: none;
+}
+.mock-overlay[data-card-style="ring_badge"] .mock-ring-dial {
+  display: flex;
+}
+
+.mock-overlay[data-card-style="cyber_hud"] {
+  border-radius: 4px;
+  border-top: 3px solid #ef4444;
+}
+.mock-overlay[data-card-style="cyber_hud"] .mock-stripe {
+  display: none;
+}
+.mock-overlay[data-card-style="cyber_hud"] .mock-timer {
+  font-family: Consolas, monospace;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 2px 8px;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #f87171;
+}
+
+.mock-overlay[data-card-style="banner_slim"] {
+  border-radius: 999px;
+  padding: 10px 20px;
+  width: 390px;
+}
+.mock-overlay[data-card-style="banner_slim"] .mock-stripe,
+.mock-overlay[data-card-style="banner_slim"] .mock-progress,
+.mock-overlay[data-card-style="banner_slim"] .mock-foot {
+  display: none;
+}
+
+.mock-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  color: #f8fafc;
+  background: linear-gradient(135deg, rgba(15, 20, 28, 0.94), rgba(10, 14, 20, 0.96));
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.mock-pill .mp-dot { color: #10b981; font-size: 16px; }
+.mock-pill .mp-timer { color: #10b981; font-family: Consolas, monospace; direction: ltr; }
+
+.mock-pill[data-pill-style="compact_orb"] {
+  width: 90px;
+  height: 90px;
+  padding: 0;
+  flex-direction: column;
+  gap: 2px;
+  border-width: 3px;
+}
+.mock-pill[data-pill-style="compact_orb"] .mp-dot { display: none; }
+
+.mock-pill[data-pill-style="hud_bar"] {
+  border-radius: 5px;
+  border-right: 4px solid #10b981;
+}
+
+.mock-pill[data-pill-style="floating_text"] {
+  background: rgba(8, 12, 18, 0.52);
+  border-color: transparent;
+}

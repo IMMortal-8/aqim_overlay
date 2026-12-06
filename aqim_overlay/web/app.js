@@ -422,6 +422,12 @@
     $$("#overlay-theme-swatches .swatch").forEach((el) =>
       el.classList.toggle("selected", el.dataset.theme === cfg.theme)
     );
+    $$("#card-style-picker .chip").forEach((el) =>
+      el.classList.toggle("active", el.dataset.cardStyle === (cfg.card_style || "classic"))
+    );
+    $$("#pill-style-picker .chip").forEach((el) =>
+      el.classList.toggle("active", el.dataset.pillStyle === (cfg.pill_style || "capsule"))
+    );
     $$("#monitor-picker .pos-dot").forEach((el) =>
       el.classList.toggle("selected", el.dataset.pos === cfg.position)
     );
@@ -441,7 +447,14 @@
     // Live mock overlay
     const mock = $("#mock-overlay");
     mock.setAttribute("data-theme", cfg.theme || "glass_dark");
+    mock.setAttribute("data-card-style", cfg.card_style || "classic");
     mock.style.opacity = String(cfg.opacity || 0.92);
+    const mockPill = $("#mock-pill");
+    if (mockPill) {
+      mockPill.setAttribute("data-theme", cfg.theme || "glass_dark");
+      mockPill.setAttribute("data-pill-style", cfg.pill_style || "capsule");
+      mockPill.style.opacity = String(cfg.opacity || 0.92);
+    }
     const scaleMap = { small: "0.9", medium: "1", large: "1.08" };
     mock.style.transform = `scale(${scaleMap[cfg.scale] || "1"})`;
     if (cfg.message_tone === "faith") {
@@ -746,6 +759,12 @@
     );
     $$("#overlay-theme-swatches .swatch").forEach((btn) =>
       btn.addEventListener("click", () => persistConfig({ theme: btn.dataset.theme }))
+    );
+    $$("#card-style-picker .chip").forEach((btn) =>
+      btn.addEventListener("click", () => persistConfig({ card_style: btn.dataset.cardStyle }))
+    );
+    $$("#pill-style-picker .chip").forEach((btn) =>
+      btn.addEventListener("click", () => persistConfig({ pill_style: btn.dataset.pillStyle }))
     );
     $$("#monitor-picker .pos-dot").forEach((btn) =>
       btn.addEventListener("click", () => persistConfig({ position: btn.dataset.pos }))

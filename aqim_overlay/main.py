@@ -290,6 +290,18 @@ class AqimController(QObject):
                 progress_ratio=0.05,
             )
             urgent_sound = False
+        elif kind == "pill":
+            self._preview_state = OverlayRenderState(
+                mode="pill",
+                urgency="calm",
+                badge_text="",
+                message_text="",
+                prayer_ar=prayer_ar,
+                countdown_text="18:25",
+                sub_label="معاينة الشريط المصغّر",
+                progress_ratio=0.35,
+            )
+            urgent_sound = False
         else:  # "iqamah_urgent"
             badge, msg = format_alert_message("iqamah_urgent", prayer_ar, 5, self.config.message_tone)
             self._preview_state = OverlayRenderState(

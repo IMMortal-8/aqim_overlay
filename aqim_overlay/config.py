@@ -211,6 +211,8 @@ class AppConfig:
     opacity: float = 0.92
     scale: str = "medium"  # "small" | "medium" | "large"
     theme: str = "glass_dark"  # "glass_dark" | "emerald_night" | "royal_gold" | "cyber_purple" | "minimal"
+    card_style: str = "classic"  # "classic" | "ring_badge" | "cyber_hud" | "banner_slim"
+    pill_style: str = "capsule"  # "capsule" | "compact_orb" | "hud_bar" | "floating_text"
     message_tone: str = "faith"  # "faith" | "gamer" | "classic"
     show_quran_hadith: bool = True
     monitor_index: int = -1  # -1 = primary/auto, 0..N = specific monitor
@@ -278,6 +280,10 @@ class AppConfig:
             data["ui_skin"] = "emerald"
         if data.get("ui_layout") not in ("classic", "mihrab", "hud_command", "liquid_glass"):
             data["ui_layout"] = "classic"
+        if data.get("card_style") not in ("classic", "ring_badge", "cyber_hud", "banner_slim"):
+            data["card_style"] = "classic"
+        if data.get("pill_style") not in ("capsule", "compact_orb", "hud_bar", "floating_text"):
+            data["pill_style"] = "capsule"
         data["opacity"] = max(0.45, min(1.0, float(data["opacity"])))
         data["toast_duration_sec"] = max(4, min(60, int(data["toast_duration_sec"])))
         data["sticky_last_minutes"] = max(0, min(20, int(data["sticky_last_minutes"])))

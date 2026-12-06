@@ -291,26 +291,35 @@
               <p class="muted">خصّص شكل الأوفرلاي وموقعه على الشاشة بدون التأثير على لعبك (Click-Through).</p>
             </div>
             <div class="head-actions">
-              <button type="button" class="btn-primary btn-sm" data-preview="iqamah_urgent">تجربة على الشاشة الآن</button>
+              <button type="button" class="btn-secondary btn-sm" data-preview="pill">معاينة الشريط المصغّر</button>
+              <button type="button" class="btn-primary btn-sm" data-preview="iqamah_urgent">معاينة بطاقة التنبيه</button>
             </div>
           </div>
 
           <!-- Live Simulated Preview -->
           <div class="card preview-stage">
-            <div class="preview-stage-label">معاينة تفاعلية لشكل الأوفرلاي</div>
-            <div class="mock-overlay" id="mock-overlay" data-theme="glass_dark">
-              <div class="mock-stripe"></div>
-              <div class="mock-body">
-                <div class="mock-top">
-                  <span class="mock-badge" id="mock-badge">⚡ الحق! إقامة العصر</span>
-                  <span class="mock-timer">04:58</span>
+            <div class="preview-stage-label">معاينة تفاعلية لشكل بطاقة التنبيه والشريط المصغّر</div>
+            <div class="preview-dual">
+              <div class="mock-overlay" id="mock-overlay" data-theme="glass_dark" data-card-style="classic">
+                <div class="mock-stripe"></div>
+                <div class="mock-ring-dial"><span>04:58</span></div>
+                <div class="mock-body">
+                  <div class="mock-top">
+                    <span class="mock-badge" id="mock-badge">⚡ الحق! إقامة العصر</span>
+                    <span class="mock-timer">04:58</span>
+                  </div>
+                  <p class="mock-msg" id="mock-msg">باقي 5 دقائق وتقام الصلاة — وقف اللعب والحق الجماعة!</p>
+                  <div class="mock-progress"><div class="mock-progress-fill"></div></div>
+                  <div class="mock-foot">
+                    <span>متبقي على الإقامة</span>
+                    <span>Ctrl+Alt+S للإخفاء</span>
+                  </div>
                 </div>
-                <p class="mock-msg" id="mock-msg">باقي 5 دقائق وتقام الصلاة — وقف اللعب والحق الجماعة!</p>
-                <div class="mock-progress"><div class="mock-progress-fill"></div></div>
-                <div class="mock-foot">
-                  <span>متبقي على الإقامة</span>
-                  <span>Ctrl+Alt+S للإخفاء</span>
-                </div>
+              </div>
+              <div class="mock-pill" id="mock-pill" data-theme="glass_dark" data-pill-style="capsule">
+                <span class="mp-dot">☾</span>
+                <span class="mp-name">العصر</span>
+                <span class="mp-timer">18:25</span>
               </div>
             </div>
           </div>
@@ -331,6 +340,22 @@
                   <strong>تنبيهات مؤقتة فقط</strong>
                   <span>يظهر لثوانٍ معدودة عند كل تنبيه ثم يختفي.</span>
                 </button>
+              </div>
+
+              <h3 class="mt-20">شكل بطاقة التنبيه (الوضع الذكي / المؤقت)</h3>
+              <div class="chip-selector" id="card-style-picker">
+                <button type="button" class="chip" data-card-style="classic">كلاسيكي</button>
+                <button type="button" class="chip" data-card-style="ring_badge">ساعة دائرية</button>
+                <button type="button" class="chip" data-card-style="cyber_hud">تكتيكي قيمنق</button>
+                <button type="button" class="chip" data-card-style="banner_slim">شريط مدمج (Dynamic Island)</button>
+              </div>
+
+              <h3 class="mt-20">شكل الشريط المصغّر الدائم (Mini Pill)</h3>
+              <div class="chip-selector" id="pill-style-picker">
+                <button type="button" class="chip" data-pill-style="capsule">كبسولة</button>
+                <button type="button" class="chip" data-pill-style="compact_orb">دائرة مصغّرة</button>
+                <button type="button" class="chip" data-pill-style="hud_bar">تكتيكي HUD</button>
+                <button type="button" class="chip" data-pill-style="floating_text">نص عائم شفاف</button>
               </div>
 
               <h3 class="mt-20">ثيم الأوفرلاي</h3>

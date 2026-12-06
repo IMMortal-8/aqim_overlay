@@ -221,11 +221,33 @@ class OverlayWidget(QWidget):
         s = self._scale()
         mode = self._state.mode if self._state else "pill"
         if mode == "pill":
-            w = int(round(220 * s))
-            h = int(round(44 * s))
+            p_style = getattr(self._config, "pill_style", "capsule")
+            if p_style == "compact_orb":
+                w = int(round(98 * s))
+                h = int(round(98 * s))
+            elif p_style == "hud_bar":
+                w = int(round(234 * s))
+                h = int(round(42 * s))
+            elif p_style == "floating_text":
+                w = int(round(210 * s))
+                h = int(round(38 * s))
+            else:
+                w = int(round(220 * s))
+                h = int(round(44 * s))
         else:
-            w = int(round(376 * s))
-            h = int(round(134 * s))
+            c_style = getattr(self._config, "card_style", "classic")
+            if c_style == "banner_slim":
+                w = int(round(430 * s))
+                h = int(round(88 * s))
+            elif c_style == "ring_badge":
+                w = int(round(384 * s))
+                h = int(round(126 * s))
+            elif c_style == "cyber_hud":
+                w = int(round(384 * s))
+                h = int(round(134 * s))
+            else:
+                w = int(round(376 * s))
+                h = int(round(134 * s))
 
         self.setFixedSize(w, h)
 
@@ -269,12 +291,36 @@ class OverlayWidget(QWidget):
         s = self._scale()
 
         rect = QRectF(1.5, 1.5, self.width() - 3.0, self.height() - 3.0)
-        radius = (self.height() / 2.0) if self._state.mode == "pill" else (14.0 * s)
+        c_style = getattr(self._config, "card_style", "classic")
+        p_style = getattr(self._config, "pill_style", "capsule")
 
-        # Card background gradient
+        if self._state.mode == "pill":
+            if p_style == "compact_orb":
+                radius = self.height() / 2.0
+            elif p_style == "hud_bar":
+                radius = 5.0 * s
+            elif p_style == "floating_text":
+                radius = 12.0 * s
+            else:
+                radius = self.height() / 2.0
+        else:
+            if c_style == "cyber_hud":
+                radius = 5.0 * s
+            elif c_style == "banner_slim":
+                radius = self.height() / 2.0
+            elif c_style == "ring_badge":
+                radius = 22.0 * s
+            else:
+                radius = 14.0 * s
+
+        # Card background gradient (floating_text uses ultra-minimal translucent shadow)
         grad = QLinearGradient(rect.topLeft(), rect.bottomRight())
-        grad.setColorAt(0.0, theme["bg_top"])
-        grad.setColorAt(1.0, theme["bg_bottom"])
+        if self._state.mode == "pill" and p_style == "floating_text":
+            grad.setColorAt(0.0, QColor(8, 12, 18, 130))
+            grad.setColorAt(1.0, QColor(8, 12, 18, 130))
+        else:
+            grad.setColorAt(0.0, theme["bg_top"])
+            grad.setColorAt(1.0, theme["bg_bottom"])
 
         bg_path = QPainterPath()
         bg_path.addRoundedRect(rect, radius, radius)
@@ -283,17 +329,32 @@ class OverlayWidget(QWidget):
         # Subtle colored border glow on urgent/warning states
         border_color = QColor(theme["border"])
         if self._state.urgency == "urgent":
-            border_color = QColor(accent.red(), accent.green(), accent.blue(), 145)
+            border_color = QColor(accent.red(), accent.green(), accent.blue(), 160)
         elif self._state.urgency == "warning":
-            border_color = QColor(accent.red(), accent.green(), accent.blue(), 95)
+            border_color = QColor(accent.red(), accent.green(), accent.blue(), 110)
 
-        painter.setPen(QPen(border_color, 1.25))
-        painter.drawPath(bg_path)
+        if not (self._state.mode == "pill" and p_style == "floating_text"):
+            painter.setPen(QPen(border_color, 1.35))
+            painter.drawPath(bg_path)
 
         if self._state.mode == "pill":
-            self._paint_pill(painter, rect, theme, accent, s)
+            if p_style == "compact_orb":
+                self._paint_pill_orb(painter, rect, theme, accent, s)
+            elif p_style == "hud_bar":
+                self._paint_pill_hud(painter, rect, theme, accent, s)
+            elif p_style == "floating_text":
+                self._paint_pill_floating(painter, rect, theme, accent, s)
+            else:
+                self._paint_pill(painter, rect, theme, accent, s)
         else:
-            self._paint_card(painter, rect, theme, accent, s)
+            if c_style == "ring_badge":
+                self._paint_card_ring(painter, rect, theme, accent, s)
+            elif c_style == "cyber_hud":
+                self._paint_card_cyber(painter, rect, theme, accent, s)
+            elif c_style == "banner_slim":
+                self._paint_card_banner(painter, rect, theme, accent, s)
+            else:
+                self._paint_card(painter, rect, theme, accent, s)
 
     def _draw_crescent_dot(self, painter: QPainter, cx: float, cy: float, r: float, color: QColor) -> None:
         outer = QPainterPath()
@@ -424,4 +485,245 @@ class OverlayWidget(QWidget):
             foot_rect,
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
             "Ctrl+Alt+S للإخفاء",
+        )
+
+    # ---------- Additional Pill Styles ----------
+    def _paint_pill_orb(
+        self, painter: QPainter, rect: QRectF, theme: dict, accent: QColor, s: float
+    ) -> None:
+        ring_rect = rect.adjusted(6.5 * s, 6.5 * s, -6.5 * s, -6.5 * s)
+        painter.setPen(QPen(theme["track_bg"], 4.0 * s))
+        painter.drawEllipse(ring_rect)
+
+        pen = QPen(accent, 4.0 * s)
+        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        painter.setPen(pen)
+        span_deg = int(round(360 * max(0.22, 1.0 - self._state.progress_ratio)))
+        painter.drawArc(ring_rect, 90 * 16, -span_deg * 16)
+
+        painter.setFont(QFont("Segoe UI", int(round(9.5 * s)), QFont.Weight.DemiBold))
+        painter.setPen(accent)
+        painter.drawText(
+            QRectF(rect.left(), rect.top() + 20 * s, rect.width(), 22 * s),
+            Qt.AlignmentFlag.AlignCenter,
+            self._state.prayer_ar,
+        )
+        painter.setFont(QFont("Consolas", int(round(12 * s)), QFont.Weight.Bold))
+        painter.setPen(theme["text_primary"])
+        painter.drawText(
+            QRectF(rect.left(), rect.top() + 44 * s, rect.width(), 26 * s),
+            Qt.AlignmentFlag.AlignCenter,
+            self._state.countdown_text,
+        )
+
+    def _paint_pill_hud(
+        self, painter: QPainter, rect: QRectF, theme: dict, accent: QColor, s: float
+    ) -> None:
+        # Sharp right accent block
+        bar = QRectF(rect.right() - 5.0 * s, rect.top() + 5.0 * s, 3.5 * s, rect.height() - 10.0 * s)
+        painter.fillRect(bar, accent)
+
+        # Glowing status dot
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(accent)
+        painter.drawEllipse(QRectF(rect.right() - 22 * s, rect.center().y() - 3.5 * s, 7 * s, 7 * s))
+
+        # Prayer name
+        painter.setFont(QFont("Segoe UI", int(round(10 * s)), QFont.Weight.Bold))
+        painter.setPen(theme["text_primary"])
+        painter.drawText(
+            QRectF(rect.left() + 104 * s, rect.top(), rect.width() - 132 * s, rect.height()),
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+            self._state.prayer_ar,
+        )
+
+        # Vertical divider
+        painter.setPen(QPen(theme["border"], 1.0))
+        div_x = rect.left() + 98 * s
+        painter.drawLine(int(div_x), int(rect.top() + 9 * s), int(div_x), int(rect.bottom() - 9 * s))
+
+        # Monospace timer
+        painter.setFont(QFont("Consolas", int(round(11.5 * s)), QFont.Weight.Bold))
+        painter.setPen(accent)
+        painter.drawText(
+            QRectF(rect.left() + 10 * s, rect.top(), 84 * s, rect.height()),
+            Qt.AlignmentFlag.AlignCenter,
+            self._state.countdown_text,
+        )
+
+    def _paint_pill_floating(
+        self, painter: QPainter, rect: QRectF, theme: dict, accent: QColor, s: float
+    ) -> None:
+        self._draw_crescent_dot(painter, rect.right() - 18 * s, rect.center().y(), 6.5 * s, accent)
+        painter.setFont(QFont("Segoe UI", int(round(10.5 * s)), QFont.Weight.Bold))
+        painter.setPen(QColor(255, 255, 255, 240))
+        painter.drawText(
+            QRectF(rect.left() + 90 * s, rect.top(), rect.width() - 120 * s, rect.height()),
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+            self._state.prayer_ar,
+        )
+        painter.setFont(QFont("Consolas", int(round(11.5 * s)), QFont.Weight.Bold))
+        painter.setPen(accent)
+        painter.drawText(
+            QRectF(rect.left() + 12 * s, rect.top(), 76 * s, rect.height()),
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+            self._state.countdown_text,
+        )
+
+    # ---------- Additional Card Styles ----------
+    def _paint_card_ring(
+        self, painter: QPainter, rect: QRectF, theme: dict, accent: QColor, s: float
+    ) -> None:
+        # Circular progress ring on the left
+        dial_size = 86.0 * s
+        dial_rect = QRectF(
+            rect.left() + 14.0 * s,
+            rect.center().y() - dial_size / 2.0,
+            dial_size,
+            dial_size,
+        )
+        painter.setPen(QPen(theme["track_bg"], 5.5 * s))
+        painter.drawEllipse(dial_rect)
+
+        ring_pen = QPen(accent, 5.5 * s)
+        ring_pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        painter.setPen(ring_pen)
+        rem_ratio = max(0.08, 1.0 - self._state.progress_ratio) if self._state.progress_ratio > 0 else 0.72
+        painter.drawArc(dial_rect, 90 * 16, -int(round(360 * rem_ratio)) * 16)
+
+        painter.setFont(QFont("Consolas", int(round(13.5 * s)), QFont.Weight.Bold))
+        painter.setPen(theme["text_primary"])
+        painter.drawText(dial_rect, Qt.AlignmentFlag.AlignCenter, self._state.countdown_text)
+
+        # Right content column
+        content_left = dial_rect.right() + 14.0 * s
+        content_right = rect.right() - 16.0 * s
+        content_w = content_right - content_left
+
+        painter.setFont(QFont("Segoe UI", int(round(11.5 * s)), QFont.Weight.Bold))
+        painter.setPen(accent)
+        painter.drawText(
+            QRectF(content_left, rect.top() + 14 * s, content_w, 24 * s),
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+            self._state.badge_text,
+        )
+
+        painter.setFont(QFont("Segoe UI", int(round(9.3 * s)), QFont.Weight.Normal))
+        painter.setPen(theme["text_secondary"])
+        painter.drawText(
+            QRectF(content_left, rect.top() + 42 * s, content_w, 48 * s),
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop | Qt.TextFlag.TextWordWrap,
+            self._state.message_text,
+        )
+
+        painter.setFont(QFont("Segoe UI", int(round(8 * s)), QFont.Weight.Normal))
+        painter.setPen(theme["text_muted"])
+        painter.drawText(
+            QRectF(content_left, rect.bottom() - 22 * s, content_w, 16 * s),
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+            f"{self._state.sub_label}  •  Ctrl+Alt+S",
+        )
+
+    def _paint_card_cyber(
+        self, painter: QPainter, rect: QRectF, theme: dict, accent: QColor, s: float
+    ) -> None:
+        # Top glowing HUD bar
+        painter.fillRect(QRectF(rect.left() + 2 * s, rect.top() + 2 * s, rect.width() - 4 * s, 3.0 * s), accent)
+
+        # Corner HUD brackets
+        b_len = 14.0 * s
+        painter.setPen(QPen(accent, 2.2 * s))
+        # Top-right & bottom-left brackets
+        painter.drawLine(int(rect.right() - b_len), int(rect.top() + 2 * s), int(rect.right() - 2 * s), int(rect.top() + 2 * s))
+        painter.drawLine(int(rect.right() - 2 * s), int(rect.top() + 2 * s), int(rect.right() - 2 * s), int(rect.top() + b_len))
+        painter.drawLine(int(rect.left() + 2 * s), int(rect.bottom() - b_len), int(rect.left() + 2 * s), int(rect.bottom() - 2 * s))
+        painter.drawLine(int(rect.left() + 2 * s), int(rect.bottom() - 2 * s), int(rect.left() + b_len), int(rect.bottom() - 2 * s))
+
+        content_left = rect.left() + 14.0 * s
+        content_right = rect.right() - 14.0 * s
+
+        # Inset dark timer box on the left
+        tbox = QRectF(content_left, rect.top() + 14 * s, 94 * s, 32 * s)
+        painter.fillRect(tbox, QColor(0, 0, 0, 110))
+        painter.setPen(QPen(QColor(accent.red(), accent.green(), accent.blue(), 120), 1.0))
+        painter.drawRect(tbox)
+        painter.setFont(QFont("Consolas", int(round(14.5 * s)), QFont.Weight.Bold))
+        painter.setPen(accent)
+        painter.drawText(tbox, Qt.AlignmentFlag.AlignCenter, self._state.countdown_text)
+
+        # Badge title
+        painter.setFont(QFont("Segoe UI", int(round(11 * s)), QFont.Weight.Bold))
+        painter.setPen(theme["text_primary"])
+        painter.drawText(
+            QRectF(tbox.right() + 10 * s, rect.top() + 16 * s, content_right - tbox.right() - 10 * s, 28 * s),
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+            self._state.badge_text,
+        )
+
+        # Message
+        painter.setFont(QFont("Segoe UI", int(round(9.3 * s)), QFont.Weight.Normal))
+        painter.setPen(theme["text_secondary"])
+        painter.drawText(
+            QRectF(content_left, rect.top() + 52 * s, content_right - content_left, 42 * s),
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop | Qt.TextFlag.TextWordWrap,
+            self._state.message_text,
+        )
+
+        # Segmented tactical progress blocks
+        if self._state.progress_ratio > 0.0:
+            segs = 14
+            gap = 3.0 * s
+            total_w = content_right - content_left
+            seg_w = (total_w - gap * (segs - 1)) / segs
+            filled = max(1, int(round(segs * (1.0 - self._state.progress_ratio))))
+            bar_y = rect.bottom() - 28 * s
+            for i in range(segs):
+                x = content_right - (i + 1) * seg_w - i * gap
+                color = accent if i < filled else theme["track_bg"]
+                painter.fillRect(QRectF(x, bar_y, seg_w, 5.0 * s), color)
+
+        # Footer
+        painter.setFont(QFont("Consolas", int(round(8 * s)), QFont.Weight.Normal))
+        painter.setPen(theme["text_muted"])
+        foot = QRectF(content_left, rect.bottom() - 20 * s, content_right - content_left, 15 * s)
+        painter.drawText(foot, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, self._state.sub_label)
+        painter.drawText(foot, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, "[Ctrl+Alt+S]")
+
+    def _paint_card_banner(
+        self, painter: QPainter, rect: QRectF, theme: dict, accent: QColor, s: float
+    ) -> None:
+        # Dynamic Island / Slim Banner: sleek pill timer on left, crescent + title + 1-line msg on right
+        self._draw_crescent_dot(painter, rect.right() - 24 * s, rect.center().y(), 9.5 * s, accent)
+
+        pill_w = 88.0 * s
+        pill_h = 38.0 * s
+        pill_rect = QRectF(rect.left() + 14.0 * s, rect.center().y() - pill_h / 2.0, pill_w, pill_h)
+        pill_path = QPainterPath()
+        pill_path.addRoundedRect(pill_rect, pill_h / 2.0, pill_h / 2.0)
+        painter.fillPath(pill_path, QColor(accent.red(), accent.green(), accent.blue(), 42))
+        painter.setPen(QPen(accent, 1.2))
+        painter.drawPath(pill_path)
+
+        painter.setFont(QFont("Consolas", int(round(13.5 * s)), QFont.Weight.Bold))
+        painter.setPen(theme["text_primary"])
+        painter.drawText(pill_rect, Qt.AlignmentFlag.AlignCenter, self._state.countdown_text)
+
+        text_left = pill_rect.right() + 12.0 * s
+        text_right = rect.right() - 42.0 * s
+        text_w = text_right - text_left
+
+        painter.setFont(QFont("Segoe UI", int(round(10.8 * s)), QFont.Weight.Bold))
+        painter.setPen(accent)
+        painter.drawText(
+            QRectF(text_left, rect.top() + 12 * s, text_w, 24 * s),
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+            self._state.badge_text,
+        )
+
+        painter.setFont(QFont("Segoe UI", int(round(8.6 * s)), QFont.Weight.Normal))
+        painter.setPen(theme["text_secondary"])
+        painter.drawText(
+            QRectF(text_left, rect.top() + 36 * s, text_w, 42 * s),
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop | Qt.TextFlag.TextWordWrap,
+            self._state.message_text,
         )
