@@ -198,6 +198,10 @@ def test_ui_skin_persistence_and_validation(tmp_path: Path):
     cfg.save(cfg_path)
     assert AppConfig.load(cfg_path).ui_layout == "hud_command"
 
+    cfg.ui_layout = "liquid_glass"
+    cfg.save(cfg_path)
+    assert AppConfig.load(cfg_path).ui_layout == "liquid_glass"
+
     cfg.ui_layout = "invalid_layout"
     cfg.save(cfg_path)
     assert AppConfig.load(cfg_path).ui_layout == "classic"

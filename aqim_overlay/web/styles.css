@@ -1806,7 +1806,7 @@ dialog::backdrop {
 /* ===== Layout Style Picker Cards ===== */
 .layout-picker {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -2331,4 +2331,224 @@ dialog::backdrop {
 
 :root[data-layout="hud_command"] .prayer-time-val {
   font-family: Consolas, "Cascadia Mono", monospace;
+}
+
+
+/* Wireframe preview for Liquid Glass */
+.wire-glass {
+  background: radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.45), transparent 55%),
+              radial-gradient(circle at 85% 80%, rgb(var(--accent-rgb) / 0.45), transparent 55%),
+              #0e1726;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.wire-glass .w-glass-pill {
+  width: 34%;
+  height: 76%;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.wire-glass .w-glass-orb {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1.5px solid rgba(255, 255, 255, 0.48);
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.4);
+}
+
+/* =====================================================================
+   LAYOUT 4: APPLE LIQUID GLASS (data-layout="liquid_glass")
+   Aurora mesh backdrop + Floating frosted glass panels + Specular sheen
+   ===================================================================== */
+:root[data-layout="liquid_glass"] {
+  --radius-sm: 14px;
+  --radius-md: 24px;
+  --radius-lg: 30px;
+  --glass-bg: light-dark(rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.075));
+  --glass-bg-strong: light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.11));
+  --glass-edge: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.22));
+  --glass-shadow: light-dark(
+    0 12px 34px rgba(15, 23, 42, 0.1),
+    0 16px 42px rgba(0, 0, 0, 0.42)
+  );
+  --glass-specular: light-dark(
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32)
+  );
+}
+
+:root[data-layout="liquid_glass"] body {
+  background:
+    radial-gradient(circle at 12% 18%, rgb(var(--accent-rgb) / 0.32), transparent 44%),
+    radial-gradient(circle at 86% 14%, rgba(56, 189, 248, 0.28), transparent 46%),
+    radial-gradient(circle at 72% 88%, rgba(168, 85, 247, 0.24), transparent 48%),
+    radial-gradient(circle at 22% 85%, rgba(14, 165, 233, 0.18), transparent 45%),
+    var(--bg);
+}
+
+:root[data-layout="liquid_glass"] .app-shell {
+  grid-template-columns: 262px 1fr;
+  padding: 14px;
+  gap: 14px;
+}
+
+:root[data-layout="liquid_glass"] .sidebar {
+  border-radius: 28px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
+  padding: 18px 14px;
+}
+
+:root[data-layout="liquid_glass"] .brand-logo {
+  border-radius: 16px;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), 0 8px 22px rgb(var(--accent-rgb) / 0.35);
+}
+
+:root[data-layout="liquid_glass"] .overlay-quick-status,
+:root[data-layout="liquid_glass"] .dev-credit {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-edge);
+  border-radius: 18px;
+  box-shadow: var(--glass-specular);
+}
+
+:root[data-layout="liquid_glass"] .nav-item {
+  border-radius: 999px;
+  padding: 10px 14px;
+}
+
+:root[data-layout="liquid_glass"] .nav-item:hover {
+  background: var(--glass-bg-strong);
+}
+
+:root[data-layout="liquid_glass"] .nav-item.active {
+  background: linear-gradient(135deg, rgb(var(--accent-rgb) / 0.28), rgba(255, 255, 255, 0.12));
+  border: 1px solid rgb(var(--accent-rgb) / 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 6px 18px rgb(var(--accent-rgb) / 0.18);
+}
+
+:root[data-layout="liquid_glass"] .main-area {
+  height: calc(100vh - 28px);
+  gap: 12px;
+}
+
+:root[data-layout="liquid_glass"] .topbar {
+  border-radius: 999px;
+  height: 54px;
+  padding: 0 18px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
+}
+
+:root[data-layout="liquid_glass"] .content-scroll {
+  padding: 6px 6px 24px;
+}
+
+:root[data-layout="liquid_glass"] .card,
+:root[data-layout="liquid_glass"] .prayer-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
+}
+
+:root[data-layout="liquid_glass"] .hero-card {
+  background: linear-gradient(
+    135deg,
+    rgb(var(--accent-rgb) / 0.22),
+    var(--glass-bg-strong) 55%,
+    rgba(56, 189, 248, 0.12)
+  );
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.42), var(--glass-shadow);
+  padding: 26px 28px;
+}
+
+:root[data-layout="liquid_glass"] .hero-timer-box {
+  position: relative;
+  width: 184px;
+  height: 184px;
+  min-width: 184px;
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.04));
+  backdrop-filter: blur(20px);
+  border: 1.5px solid var(--glass-edge);
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.36), 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-layout="liquid_glass"] .hero-clock-ring {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+:root[data-layout="liquid_glass"] .ring-ticks {
+  display: none;
+}
+
+:root[data-layout="liquid_glass"] .ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 8;
+}
+
+:root[data-layout="liquid_glass"] .ring-progress {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 452.39;
+  stroke-dashoffset: 110;
+  filter: drop-shadow(0 0 8px rgb(var(--accent-rgb) / 0.65));
+  transition: stroke-dashoffset 0.6s ease, stroke 0.25s ease;
+}
+
+:root[data-layout="liquid_glass"] .hero-card[data-urgency="warning"] .ring-progress {
+  stroke: var(--warning);
+}
+
+:root[data-layout="liquid_glass"] .hero-card[data-urgency="urgent"] .ring-progress {
+  stroke: var(--danger);
+}
+
+:root[data-layout="liquid_glass"] .hero-countdown {
+  font-size: 30px;
+}
+
+:root[data-layout="liquid_glass"] .prayer-card.active {
+  background: linear-gradient(160deg, rgb(var(--accent-rgb) / 0.28), var(--glass-bg-strong));
+  border-color: rgb(var(--accent-rgb) / 0.55);
+}
+
+:root[data-layout="liquid_glass"] .btn-primary,
+:root[data-layout="liquid_glass"] .btn-secondary,
+:root[data-layout="liquid_glass"] .btn-warning,
+:root[data-layout="liquid_glass"] .chip {
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+:root[data-layout="liquid_glass"] .btn-secondary {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-edge);
 }

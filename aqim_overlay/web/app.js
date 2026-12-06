@@ -142,7 +142,7 @@
     document.documentElement.setAttribute("data-ui-theme", val);
     const sk = ["emerald", "royal_gold", "cyber_purple"].includes(skin) ? skin : "emerald";
     document.documentElement.setAttribute("data-skin", sk);
-    const ly = ["classic", "mihrab", "hud_command"].includes(layout) ? layout : "classic";
+    const ly = ["classic", "mihrab", "hud_command", "liquid_glass"].includes(layout) ? layout : "classic";
     document.documentElement.setAttribute("data-layout", ly);
   }
 
