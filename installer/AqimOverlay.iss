@@ -2,7 +2,7 @@
 ; Bilingual (Arabic + English) single-click Windows installer — no Python required
 
 #ifndef AppVersion
-  #define AppVersion "2.4.0"
+  #define AppVersion "2.4.1"
 #endif
 
 #define AppName "Aqim Overlay"
@@ -71,15 +71,17 @@ Type: filesandordirs; Name: "{app}"
 
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "تشغيل {#AppDisplayName} الآن — Launch {#AppName} now"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExeName}"; Flags: nowait postinstall skipifnotsilent
 
 [Code]
 procedure StopRunningAqim();
 var
   ResultCode: Integer;
 begin
-  { Force-close AqimOverlay and its QtWebEngineProcess child tree so files are never locked }
-  Exec('taskkill.exe', '/F /T /IM AqimOverlay.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-  Sleep(500);
+  { Stop AqimOverlay and its QtWebEngineProcess WITHOUT /T so an installer spawned by the app never kills itself }
+  Exec('taskkill.exe', '/F /IM AqimOverlay.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/F /IM QtWebEngineProcess.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Sleep(600);
 end;
 
 function InitializeSetup(): Boolean;

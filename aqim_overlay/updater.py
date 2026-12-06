@@ -256,9 +256,16 @@ def prepare_and_launch_updater(
         return False
 
     if package_path.suffix.lower() == ".exe":
-        # Inno Setup installers support silent in-place upgrade & auto-relaunch
+        # Launch Inno Setup detached so it survives parent exit and performs silent in-place upgrade + relaunch
+        creation_flags = 0
+        if sys.platform == "win32":
+            creation_flags = (
+                subprocess.CREATE_NEW_PROCESS_GROUP
+                | subprocess.DETACHED_PROCESS
+            )
         subprocess.Popen(
             [str(package_path), "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS"],
+            creationflags=creation_flags,
             close_fds=True,
         )
         return True
