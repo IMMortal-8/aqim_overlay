@@ -178,6 +178,19 @@ def test_remote_update_payload_parsing():
     assert custom_res.status == "up_to_date"
 
 
+def test_ui_skin_persistence_and_validation(tmp_path: Path):
+    cfg_path = tmp_path / "settings.json"
+    cfg = AppConfig()
+    assert cfg.ui_skin == "emerald"
+    cfg.ui_skin = "royal_gold"
+    cfg.save(cfg_path)
+    assert AppConfig.load(cfg_path).ui_skin == "royal_gold"
+
+    cfg.ui_skin = "not_a_real_skin"
+    cfg.save(cfg_path)
+    assert AppConfig.load(cfg_path).ui_skin == "emerald"
+
+
 def test_live_state_server_endpoints():
     import requests
     from aqim_overlay.live_server import LiveStateServer

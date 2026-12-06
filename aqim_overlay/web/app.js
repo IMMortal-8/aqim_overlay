@@ -96,7 +96,7 @@
   function persistConfig(partial, toastMsg = "") {
     if (!state.config || !bridge) return;
     state.config = { ...state.config, ...partial };
-    applyUiTheme(state.config.ui_theme);
+    applyUiTheme(state.config.ui_theme, state.config.ui_skin);
     bridge.saveConfig(JSON.stringify(state.config), (respStr) => {
       try {
         const resp = JSON.parse(respStr);
@@ -109,9 +109,11 @@
     });
   }
 
-  function applyUiTheme(theme) {
+  function applyUiTheme(theme, skin) {
     const val = ["dark", "light", "system"].includes(theme) ? theme : "dark";
     document.documentElement.setAttribute("data-ui-theme", val);
+    const sk = ["emerald", "royal_gold", "cyber_purple"].includes(skin) ? skin : "emerald";
+    document.documentElement.setAttribute("data-skin", sk);
   }
 
   // ---------- Rendering: Snapshot & Dashboard ----------
@@ -295,7 +297,7 @@
     const cfg = state.config;
     if (!cfg) return;
 
-    applyUiTheme(cfg.ui_theme);
+    applyUiTheme(cfg.ui_theme, cfg.ui_skin);
 
     // Sidebar overlay status
     $("#quick-overlay-toggle").checked = !!cfg.overlay_enabled;
@@ -380,6 +382,9 @@
     // Updates & app settings tab
     $$("#ui-theme-segmented button").forEach((el) =>
       el.classList.toggle("selected", el.dataset.uiTheme === (cfg.ui_theme || "dark"))
+    );
+    $$("#skin-picker .skin-card").forEach((el) =>
+      el.classList.toggle("selected", el.dataset.skin === (cfg.ui_skin || "emerald"))
     );
     $("#chk-start-minimized").checked = !!cfg.start_minimized;
     $("#chk-startup-windows").checked = !!cfg.startup_with_windows;
@@ -695,6 +700,9 @@
     // App settings & Remote updates
     $$("#ui-theme-segmented button").forEach((btn) =>
       btn.addEventListener("click", () => persistConfig({ ui_theme: btn.dataset.uiTheme }))
+    );
+    $$("#skin-picker .skin-card").forEach((btn) =>
+      btn.addEventListener("click", () => persistConfig({ ui_skin: btn.dataset.skin }, "تم تغيير ثيم التطبيق"))
     );
     $("#chk-start-minimized").addEventListener("change", (e) => {
       persistConfig({ start_minimized: e.target.checked });

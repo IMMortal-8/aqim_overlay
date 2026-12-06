@@ -188,6 +188,7 @@ class AppConfig:
     start_minimized: bool = False
     startup_with_windows: bool = False
     ui_theme: str = "dark"  # "dark" | "light" | "system"
+    ui_skin: str = "emerald"  # "emerald" | "royal_gold" | "cyber_purple"
     onboarding_completed: bool = False
 
     # Remote updates
@@ -232,6 +233,8 @@ class AppConfig:
         data["pre_iqamah_minutes"] = sorted(
             {int(m) for m in data["pre_iqamah_minutes"] if int(m) > 0}, reverse=True
         )
+        if data.get("ui_skin") not in ("emerald", "royal_gold", "cyber_purple"):
+            data["ui_skin"] = "emerald"
         data["opacity"] = max(0.45, min(1.0, float(data["opacity"])))
         data["toast_duration_sec"] = max(4, min(60, int(data["toast_duration_sec"])))
         data["sticky_last_minutes"] = max(0, min(20, int(data["sticky_last_minutes"])))

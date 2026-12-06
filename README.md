@@ -53,6 +53,7 @@
 | :--- | :--- |
 | **مفتوح المصدر (MIT):** مجاني 100% وآمن تماماً من الـ Anti-Cheat. | **100% Open Source (MIT):** Free, transparent, and Anti-Cheat safe. |
 | **لا يسرق التحكم (`Click-Through`):** يظهر فوق اللعبة بدون التأثير على الماوس (`Ctrl+Alt+P` / `Ctrl+Alt+S`). | **Click-Through Gaming HUD:** Never steals focus (`Ctrl+Alt+P` toggle, `Ctrl+Alt+S` dismiss). |
+| **3 ثيمات للتطبيق (زمردي / ذهبي ملكي / أرجواني) + داكن وفاتح:** غيّر شكل الواجهة كاملة بضغطة. | **3 App Skins (Emerald / Royal Gold / Cyber Purple) + Dark & Light:** Restyle the whole UI in one click. |
 | **39+ مدينة (تشمل الأحساء) + تحديد تلقائي:** بحث فوري أو تحديد الموقع تلقائياً. | **39+ Cities (incl. Al-Ahsa) + Auto-Detect:** Instant search or IP auto-location. |
 | **تعديل أوقات المسجد (الأذان والإقامة):** اضبط دقائق الأذان والإقامة لكل صلاة على حدة. | **Mosque Adhan & Iqamah Offsets:** Per-prayer minute adjustments + quick presets. |
 | **تحديث تلقائي عن بعد + يعمل أوفلاين:** يتحدث بضغطة زر ويعمل حتى بدون إنترنت. | **Remote Auto-Updater & Offline Mode:** Updates automatically and works offline. |

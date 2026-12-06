@@ -1,4 +1,4 @@
-/* Aqim Overlay — Modern Arabic Web UI */
+﻿/* Aqim Overlay — Modern Arabic Web UI */
 
 :root {
   /* Raw palette tokens */
@@ -17,7 +17,7 @@
   --accent-light: #059669;
   --accent-dark: #10b981;
   --accent-soft-light: rgba(5, 150, 105, 0.12);
-  --accent-soft-dark: rgba(16, 185, 129, 0.16);
+  --accent-soft-dark: rgb(var(--accent-rgb) / 0.16);
   --warning-light: #d97706;
   --warning-dark: #f59e0b;
   --danger-light: #dc2626;
@@ -106,6 +106,111 @@
   }
 }
 
+
+/* ===== App Skins (user-selectable): default emerald + Royal Gold + Cyber Purple ===== */
+:root {
+  --accent-rgb: 16 185 129;
+  --accent-deep: #047857;
+  --on-accent: #ffffff;
+}
+
+:root[data-skin="royal_gold"] {
+  --accent-rgb: 251 191 36;
+  --accent-deep: #b45309;
+  --on-accent: light-dark(#ffffff, #1c1405);
+  --accent-light: #b45309;
+  --accent-dark: #fbbf24;
+  --accent-soft-light: rgba(180, 83, 9, 0.12);
+  --accent-soft-dark: rgba(251, 191, 36, 0.15);
+  --bg-light: #faf6ee;
+  --bg-dark: #120e07;
+  --surface-light: #fffdf8;
+  --surface-dark: #1a150b;
+  --surface-2-light: #f3ebdb;
+  --surface-2-dark: #241c0e;
+  --border-light: rgba(120, 80, 20, 0.16);
+  --border-dark: rgba(251, 191, 36, 0.12);
+  --muted-light: #6b5a3a;
+  --muted-dark: #b3a07a;
+  --scroll-thumb-dark: #5c4a1d;
+}
+
+:root[data-skin="cyber_purple"] {
+  --accent-rgb: 167 139 250;
+  --accent-deep: #6d28d9;
+  --on-accent: #ffffff;
+  --accent-light: #7c3aed;
+  --accent-dark: #a78bfa;
+  --accent-soft-light: rgba(124, 58, 237, 0.12);
+  --accent-soft-dark: rgba(167, 139, 250, 0.17);
+  --bg-light: #f6f3fc;
+  --bg-dark: #0c0916;
+  --surface-light: #ffffff;
+  --surface-dark: #151024;
+  --surface-2-light: #ece6f8;
+  --surface-2-dark: #1e1634;
+  --border-light: rgba(76, 29, 149, 0.14);
+  --border-dark: rgba(167, 139, 250, 0.13);
+  --muted-light: #5b4d7a;
+  --muted-dark: #a99cc8;
+  --scroll-thumb-dark: #4c3a82;
+}
+
+/* Skin picker cards */
+.skin-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.skin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.skin-card:hover { transform: translateY(-1px); }
+.skin-card.selected { border-color: var(--accent); }
+
+.skin-preview {
+  height: 54px;
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.skin-preview i {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+}
+
+.skin-preview[data-skin="emerald"] { background: linear-gradient(135deg, #0a1016, #111923); }
+.skin-preview[data-skin="emerald"] i:nth-child(1) { background: #10b981; }
+.skin-preview[data-skin="emerald"] i:nth-child(2) { background: #16212e; }
+.skin-preview[data-skin="royal_gold"] { background: linear-gradient(135deg, #120e07, #241c0e); }
+.skin-preview[data-skin="royal_gold"] i:nth-child(1) { background: #fbbf24; }
+.skin-preview[data-skin="royal_gold"] i:nth-child(2) { background: #3a2c12; }
+.skin-preview[data-skin="cyber_purple"] { background: linear-gradient(135deg, #0c0916, #1e1634); }
+.skin-preview[data-skin="cyber_purple"] i:nth-child(1) { background: #a78bfa; }
+.skin-preview[data-skin="cyber_purple"] i:nth-child(2) { background: #2b1f4d; }
+
 *,
 *::before,
 *::after {
@@ -172,11 +277,11 @@ body {
   width: 42px;
   height: 42px;
   border-radius: 13px;
-  background: linear-gradient(135deg, var(--accent), #047857);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  color: var(--on-accent);
   display: grid;
   place-items: center;
-  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+  box-shadow: 0 6px 18px rgb(var(--accent-rgb) / 0.28);
 }
 
 .brand-text {
@@ -259,7 +364,7 @@ body {
 .nav-item.active {
   background: var(--accent-soft);
   color: var(--accent);
-  border-color: rgba(16, 185, 129, 0.25);
+  border-color: rgb(var(--accent-rgb) / 0.25);
 }
 
 .nav-badge {
@@ -338,7 +443,7 @@ body {
   gap: 7px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(16, 185, 129, 0.35);
+  border: 1px solid rgb(var(--accent-rgb) / 0.35);
   background: var(--accent-soft);
   color: var(--accent);
   font: inherit;
@@ -462,8 +567,8 @@ body {
 .hero-card {
   border-radius: var(--radius-lg);
   padding: 24px 26px;
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), var(--surface) 60%);
-  border: 1px solid rgba(16, 185, 129, 0.32);
+  background: linear-gradient(135deg, rgb(var(--accent-rgb) / 0.16), var(--surface) 60%);
+  border: 1px solid rgb(var(--accent-rgb) / 0.32);
   box-shadow: var(--shadow);
   margin-bottom: 22px;
   transition: border-color 0.25s ease, background 0.25s ease;
@@ -628,7 +733,7 @@ body {
 .prayer-card.active {
   border-color: var(--accent);
   background: linear-gradient(180deg, var(--accent-soft), var(--surface) 65%);
-  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.12);
+  box-shadow: 0 6px 20px rgb(var(--accent-rgb) / 0.12);
 }
 
 .prayer-card.passed {
@@ -658,7 +763,7 @@ body {
 
 .prayer-card.active .prayer-tag {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .prayer-time-row {
@@ -744,7 +849,7 @@ body {
 .chip.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .city-grid {
@@ -906,7 +1011,7 @@ body {
 
 /* Overlay Preview Stage */
 .preview-stage {
-  background: radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.14), transparent 55%),
+  background: radial-gradient(circle at 20% 20%, rgb(var(--accent-rgb) / 0.14), transparent 55%),
               linear-gradient(135deg, #0b121c, #111b27);
   display: flex;
   flex-direction: column;
@@ -1107,7 +1212,7 @@ body {
 
 .pos-dot.selected {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 
@@ -1273,7 +1378,7 @@ input[type="checkbox"][switch].aqim-switch:focus-visible {
 
 .segmented button.selected {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .divider {
@@ -1308,7 +1413,7 @@ input[type="checkbox"][switch].aqim-switch:focus-visible {
 
 .btn-primary {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 .btn-primary:hover { filter: brightness(1.08); }
 
@@ -1518,7 +1623,7 @@ dialog::backdrop {
 }
 
 .step-dot.done {
-  background: rgba(16, 185, 129, 0.45);
+  background: rgb(var(--accent-rgb) / 0.45);
 }
 
 .ob-step {
@@ -1534,12 +1639,12 @@ dialog::backdrop {
   width: 68px;
   height: 68px;
   border-radius: 20px;
-  background: linear-gradient(135deg, var(--accent), #047857);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  color: var(--on-accent);
   display: grid;
   place-items: center;
   margin: 0 auto 14px;
-  box-shadow: 0 10px 26px rgba(16, 185, 129, 0.32);
+  box-shadow: 0 10px 26px rgb(var(--accent-rgb) / 0.32);
 }
 
 .ob-step h1,
@@ -1647,3 +1752,4 @@ dialog::backdrop {
     grid-template-columns: 1fr;
   }
 }
+
