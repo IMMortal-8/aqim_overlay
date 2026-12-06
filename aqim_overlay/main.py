@@ -98,7 +98,8 @@ class AqimController(QObject):
         self.overlay = OverlayWidget(self.config)
         self.settings = WebMainWindow(self.config)
         self.live_server = LiveStateServer(
-            on_dismiss=lambda: QTimer.singleShot(0, self._dismiss_current)
+            on_dismiss=lambda: QTimer.singleShot(0, self._dismiss_current),
+            on_toggle=lambda: QTimer.singleShot(0, self._toggle_overlay),
         )
         self.live_server.start()
 
@@ -350,6 +351,7 @@ class AqimController(QObject):
             if self._preview_until and now < self._preview_until:
                 if self.config.overlay_enabled:
                     self.overlay.set_render_state(self._preview_state)
+                    self._push_live_server_state(snapshot, self._preview_state, city_name)
                     return
             else:
                 self._preview_state = None
@@ -357,6 +359,7 @@ class AqimController(QObject):
 
         if not self.config.overlay_enabled:
             self.overlay.set_render_state(None)
+            self._push_live_server_state(snapshot, None, city_name)
             return
 
         render_state = self._resolve_overlay_state(now, snapshot)
@@ -373,6 +376,8 @@ class AqimController(QObject):
             self.live_server.update_state(
                 {
                     "visible": True,
+                    "overlay_enabled": self.config.overlay_enabled,
+                    "is_dismissed": snap.is_dismissed,
                     "mode": render_state.mode,
                     "urgency": render_state.urgency,
                     "badge_text": render_state.badge_text or f"🕌 {render_state.prayer_ar}",
@@ -381,6 +386,8 @@ class AqimController(QObject):
                     "countdown_text": render_state.countdown_text,
                     "sub_label": render_state.sub_label or snap.target_label,
                     "progress_ratio": render_state.progress_ratio,
+                    "next_adhan_ar": snap.next_adhan_ar,
+                    "next_adhan_countdown": format_countdown(snap.seconds_to_next_adhan),
                     "city_name": city_name,
                     "phase": snap.phase,
                     "theme": self.config.theme,
@@ -391,6 +398,8 @@ class AqimController(QObject):
             self.live_server.update_state(
                 {
                     "visible": False,
+                    "overlay_enabled": self.config.overlay_enabled,
+                    "is_dismissed": snap.is_dismissed,
                     "mode": "pill",
                     "urgency": snap.urgency,
                     "badge_text": snap.badge_text,
@@ -399,6 +408,8 @@ class AqimController(QObject):
                     "countdown_text": format_countdown(snap.seconds_remaining),
                     "sub_label": snap.target_label,
                     "progress_ratio": snap.progress_ratio,
+                    "next_adhan_ar": snap.next_adhan_ar,
+                    "next_adhan_countdown": format_countdown(snap.seconds_to_next_adhan),
                     "city_name": city_name,
                     "phase": snap.phase,
                     "theme": self.config.theme,

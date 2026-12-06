@@ -196,13 +196,20 @@ def test_live_state_server_endpoints():
     from aqim_overlay.live_server import LiveStateServer
 
     dismissed = []
-    srv = LiveStateServer(port=0, on_dismiss=lambda: dismissed.append(True))
+    toggled = []
+    srv = LiveStateServer(
+        port=0,
+        on_dismiss=lambda: dismissed.append(True),
+        on_toggle=lambda: toggled.append(True),
+    )
     assert srv.start() is True
     try:
         srv.update_state(
             {
                 "visible": True,
                 "urgency": "urgent",
+                "phase": "iqamah_urgent",
+                "prayer_ar": "العصر",
                 "badge_text": "⚡ الحق! إقامة العصر",
                 "countdown_text": "04:55",
                 "city_name": "الأحساء",
@@ -216,6 +223,11 @@ def test_live_state_server_endpoints():
         assert data["visible"] is True
         assert data["city_name"] == "الأحساء"
 
+        r_deck = requests.get(f"{base}/deck/text", timeout=3)
+        assert r_deck.status_code == 200
+        assert "إقامة العصر" in r_deck.text
+        assert "04:55" in r_deck.text
+
         r_hud = requests.get(f"{base}/overlay", timeout=3)
         assert r_hud.status_code == 200
         assert "Aqim Overlay HUD" in r_hud.text
@@ -223,5 +235,9 @@ def test_live_state_server_endpoints():
         r_dismiss = requests.post(f"{base}/dismiss", timeout=3)
         assert r_dismiss.status_code == 200
         assert dismissed == [True]
+
+        r_toggle = requests.post(f"{base}/toggle", timeout=3)
+        assert r_toggle.status_code == 200
+        assert toggled == [True]
     finally:
         srv.stop()

@@ -1,0 +1,49 @@
+{
+  "Name": "أَقِمْ — Aqim Prayer Countdown",
+  "Version": "2.2.1",
+  "Author": "Nawwaf (immortal) | Discord: pci9",
+  "Description": "عرض عدّاد الصلاة والإقامة مباشرة على أزرار Mirabox N4 / Stream Dock والتحكم بالأوفرلاي.",
+  "Category": "أَقِمْ (Aqim Overlay)",
+  "Icon": "icon",
+  "CodePath": "plugin.html",
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "4.0"
+  },
+  "Actions": [
+    {
+      "Icon": "action",
+      "Name": "عدّاد الصلاة والإقامة",
+      "Tooltip": "يعرض الصلاة القادمة والعدّاد التنازلي (أذان/إقامة). اضغط لتسجيل «صليت» وإخفاء التنبيه.",
+      "UUID": "com.nawwaf.aqim.countdown",
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "icon",
+          "TitleAlignment": "middle",
+          "FontSize": "12"
+        }
+      ]
+    },
+    {
+      "Icon": "action",
+      "Name": "إظهار / إخفاء الأوفرلاي",
+      "Tooltip": "تشغيل أو إيقاف ظهور الأوفرلاي فوق الألعاب.",
+      "UUID": "com.nawwaf.aqim.toggle",
+      "SupportedInMultiActions": true,
+      "States": [
+        {
+          "Image": "icon",
+          "TitleAlignment": "middle",
+          "FontSize": "12"
+        }
+      ]
+    }
+  ]
+}

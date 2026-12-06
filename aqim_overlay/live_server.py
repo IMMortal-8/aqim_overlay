@@ -113,10 +113,12 @@ class LiveStateServer:
         host: str = LIVE_SERVER_HOST,
         port: int = LIVE_SERVER_PORT,
         on_dismiss: Optional[Callable[[], None]] = None,
+        on_toggle: Optional[Callable[[], None]] = None,
     ) -> None:
         self._host = host
         self._port = port
         self._on_dismiss = on_dismiss
+        self._on_toggle = on_toggle
         self._lock = threading.Lock()
         self._state: dict = {
             "visible": False,
@@ -167,6 +169,34 @@ class LiveStateServer:
                 self._send_cors()
                 self.end_headers()
 
+            def _trigger_dismiss(self) -> None:
+                if server_ref._on_dismiss is not None:
+                    try:
+                        server_ref._on_dismiss()
+                    except Exception:
+                        pass
+                body = b'{"ok":true}'
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def _trigger_toggle(self) -> None:
+                if server_ref._on_toggle is not None:
+                    try:
+                        server_ref._on_toggle()
+                    except Exception:
+                        pass
+                body = b'{"ok":true}'
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
             def do_GET(self) -> None:
                 if self.path.startswith("/state"):
                     body = json.dumps(server_ref.get_state(), ensure_ascii=False).encode("utf-8")
@@ -176,6 +206,26 @@ class LiveStateServer:
                     self.send_header("Content-Length", str(len(body)))
                     self.end_headers()
                     self.wfile.write(body)
+                elif self.path.startswith("/deck/text"):
+                    st = server_ref.get_state()
+                    prayer = st.get("prayer_ar") or st.get("next_adhan_ar") or "أَقِمْ"
+                    cd = st.get("countdown_text") or st.get("next_adhan_countdown") or "--:--"
+                    phase = st.get("phase", "idle")
+                    if phase in ("iqamah_window", "iqamah_urgent", "iqamah_now"):
+                        label = f"إقامة {prayer}"
+                    else:
+                        label = prayer
+                    body = f"{label}\n{cd}".encode("utf-8")
+                    self.send_response(200)
+                    self._send_cors()
+                    self.send_header("Content-Type", "text/plain; charset=utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                elif self.path.startswith("/dismiss"):
+                    self._trigger_dismiss()
+                elif self.path.startswith("/toggle"):
+                    self._trigger_toggle()
                 elif self.path.startswith("/overlay"):
                     body = _OVERLAY_HTML.encode("utf-8")
                     self.send_response(200)
@@ -190,18 +240,9 @@ class LiveStateServer:
 
             def do_POST(self) -> None:
                 if self.path.startswith("/dismiss"):
-                    if server_ref._on_dismiss is not None:
-                        try:
-                            server_ref._on_dismiss()
-                        except Exception:
-                            pass
-                    body = b'{"ok":true}'
-                    self.send_response(200)
-                    self._send_cors()
-                    self.send_header("Content-Type", "application/json")
-                    self.send_header("Content-Length", str(len(body)))
-                    self.end_headers()
-                    self.wfile.write(body)
+                    self._trigger_dismiss()
+                elif self.path.startswith("/toggle"):
+                    self._trigger_toggle()
                 else:
                     self.send_response(404)
                     self.end_headers()
