@@ -40,6 +40,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
+          body_path: installer/RELEASE_NOTES.md
+          generate_release_notes: false
           files: |
             dist/installer/AqimOverlay_Setup.exe
