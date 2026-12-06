@@ -90,6 +90,34 @@
     for (const sec of $$(".view")) {
       sec.classList.toggle("active", sec.id === `view-${viewId}`);
     }
+    if (viewId === "streamdeck") {
+      refreshStreamDeckStatus();
+    }
+  }
+
+  function refreshStreamDeckStatus() {
+    if (!bridge || typeof bridge.getStreamDeckStatus !== "function") return;
+    bridge.getStreamDeckStatus((jsonStr) => {
+      try {
+        const res = JSON.parse(jsonStr);
+        const statusEl = $("#sd-status-text");
+        const installBtn = $("#btn-install-sd");
+        const uninstallBtn = $("#btn-uninstall-sd");
+        if (res.is_installed) {
+          statusEl.textContent = `✓ الإضافة مفعّلة ومثبّتة على: ${(res.installed || []).join(" و ")}`;
+          installBtn.textContent = "إعادة تثبيت / تحديث الإضافة";
+          uninstallBtn.classList.remove("hidden");
+        } else if (res.detected && res.detected.length) {
+          statusEl.textContent = `تم اكتشاف (${res.detected.join(" و ")}) — الإضافة غير مفعّلة بعد.`;
+          installBtn.textContent = "تفعيل وتثبيت الإضافة";
+          uninstallBtn.classList.add("hidden");
+        } else {
+          statusEl.textContent = "لم يتم العثور على برنامج Mirabox Stream Dock أو Elgato Stream Deck على الجهاز.";
+          installBtn.textContent = "تفعيل وتثبيت الإضافة";
+          uninstallBtn.classList.add("hidden");
+        }
+      } catch (_) {}
+    });
   }
 
   // ---------- Config Persistence ----------
@@ -738,6 +766,28 @@
       if (bridge && state.latestUpdate && state.latestUpdate.release_url) {
         bridge.openExternalUrl(state.latestUpdate.release_url);
       }
+    });
+
+    // Stream Deck / Mirabox plugin actions
+    $("#btn-install-sd").addEventListener("click", () => {
+      if (!bridge) return;
+      bridge.installStreamDeckPlugin((jsonStr) => {
+        try {
+          const res = JSON.parse(jsonStr);
+          showToast(res.message || "تم التثبيت", !res.ok);
+          refreshStreamDeckStatus();
+        } catch (_) {}
+      });
+    });
+    $("#btn-uninstall-sd").addEventListener("click", () => {
+      if (!bridge) return;
+      bridge.uninstallStreamDeckPlugin((jsonStr) => {
+        try {
+          const res = JSON.parse(jsonStr);
+          showToast(res.message || "تمت الإزالة", !res.ok);
+          refreshStreamDeckStatus();
+        } catch (_) {}
+      });
     });
 
     // Reset dialog

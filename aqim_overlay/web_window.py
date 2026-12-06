@@ -5,6 +5,9 @@ from __future__ import annotations
 from dataclasses import asdict
 from datetime import datetime
 import json
+import os
+from pathlib import Path
+import shutil
 from typing import Any, Dict, Optional
 
 from PySide6.QtCore import QObject, Qt, QThread, QUrl, Signal, Slot
@@ -15,6 +18,7 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import QMainWindow
 
 from aqim_overlay.config import (
+    ASSETS_DIR,
     CALC_METHODS,
     CITIES,
     PRAYER_KEYS,
@@ -437,6 +441,99 @@ class WebBridge(QObject):
     def openExternalUrl(self, url: str) -> None:
         if url.startswith(("https://", "http://")):
             QDesktopServices.openUrl(QUrl(url))
+
+    def _streamdeck_targets(self) -> list[tuple[str, Path]]:
+        appdata = Path(os.environ.get("APPDATA") or Path.home())
+        candidates = [
+            ("Mirabox Stream Dock", appdata / "HotSpot" / "StreamDock" / "plugins"),
+            ("Mirabox Stream Dock", appdata / "Mirabox" / "StreamDock" / "plugins"),
+            ("VSDinside Stream Dock", appdata / "VSDinside" / "StreamDock" / "plugins"),
+            ("Elgato Stream Deck", appdata / "Elgato" / "StreamDeck" / "Plugins"),
+        ]
+        found: list[tuple[str, Path]] = []
+        for label, folder in candidates:
+            if folder.exists():
+                found.append((label, folder))
+        return found
+
+    @Slot(result=str)
+    def getStreamDeckStatus(self) -> str:
+        targets = self._streamdeck_targets()
+        installed_on: list[str] = []
+        detected_apps: list[str] = []
+        for label, folder in targets:
+            if label not in detected_apps:
+                detected_apps.append(label)
+            if (folder / "com.nawwaf.aqim.sdPlugin" / "manifest.json").exists():
+                if label not in installed_on:
+                    installed_on.append(label)
+        return json.dumps(
+            {
+                "detected": detected_apps,
+                "installed": installed_on,
+                "is_installed": len(installed_on) > 0,
+            },
+            ensure_ascii=False,
+        )
+
+    @Slot(result=str)
+    def installStreamDeckPlugin(self) -> str:
+        src = ASSETS_DIR / "streamdock_plugin" / "com.nawwaf.aqim.sdPlugin"
+        if not src.exists():
+            return json.dumps(
+                {"ok": False, "message": "لم يتم العثور على ملفات الإضافة داخل التطبيق."},
+                ensure_ascii=False,
+            )
+        targets = self._streamdeck_targets()
+        if not targets:
+            return json.dumps(
+                {
+                    "ok": False,
+                    "message": "لم يتم العثور على برنامج Mirabox Stream Dock أو Elgato Stream Deck مثبّتاً على جهازك.",
+                },
+                ensure_ascii=False,
+            )
+        installed_on: list[str] = []
+        try:
+            for label, folder in targets:
+                dst = folder / "com.nawwaf.aqim.sdPlugin"
+                if dst.exists():
+                    shutil.rmtree(dst, ignore_errors=True)
+                shutil.copytree(src, dst)
+                if label not in installed_on:
+                    installed_on.append(label)
+            return json.dumps(
+                {
+                    "ok": True,
+                    "installed": installed_on,
+                    "message": f"تم تفعيل الإضافة بنجاح على: {' و '.join(installed_on)}! أغلق البرنامج وأعد تشغيله لتظهر لك.",
+                },
+                ensure_ascii=False,
+            )
+        except Exception as exc:
+            return json.dumps(
+                {"ok": False, "message": f"تعذر تثبيت الإضافة: {exc}"},
+                ensure_ascii=False,
+            )
+
+    @Slot(result=str)
+    def uninstallStreamDeckPlugin(self) -> str:
+        removed = False
+        for _, folder in self._streamdeck_targets():
+            dst = folder / "com.nawwaf.aqim.sdPlugin"
+            if dst.exists():
+                shutil.rmtree(dst, ignore_errors=True)
+                removed = True
+        return json.dumps(
+            {
+                "ok": True,
+                "removed": removed,
+                "message": "تمت إزالة الإضافة بنجاح. أعد تشغيل برنامج Stream Dock لتطبيق التغيير."
+                if removed
+                else "الإضافة غير مثبّتة حالياً.",
+            },
+            ensure_ascii=False,
+        )
 
     @Slot()
     def quitApp(self) -> None:

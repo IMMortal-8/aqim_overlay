@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Aqim Mirabox N4 / Stream Dock Plugin</title>
+</head>
+<body>
+<script>
+(() => {
+  "use strict";
+
+  const STATE_URL = "http://127.0.0.1:47821/state";
+  const DISMISS_URL = "http://127.0.0.1:47821/dismiss";
+  const TOGGLE_URL = "http://127.0.0.1:47821/toggle";
+
+  let ws = null;
+  const instances = new Map(); // context -> { action }
+  let lastState = null;
+
+  const URGENCY_COLORS = {
+    calm: { bg1: "#0a1f1b", bg2: "#071311", accent: "#10b981", text: "#f8fafc" },
+    warning: { bg1: "#261b08", bg2: "#161005", accent: "#f59e0b", text: "#fef3c7" },
+    urgent: { bg1: "#2a0c10", bg2: "#170608", accent: "#ef4444", text: "#fee2e2" },
+    offline: { bg1: "#111827", bg2: "#090d14", accent: "#64748b", text: "#94a3b8" },
+  };
+
+  function renderCountdownKey(st) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 144;
+    canvas.height = 144;
+    const ctx = canvas.getContext("2d");
+
+    if (!st) {
+      const pal = URGENCY_COLORS.offline;
+      ctx.fillStyle = pal.bg1;
+      ctx.fillRect(0, 0, 144, 144);
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(4, 4, 136, 136);
+      ctx.fillStyle = pal.text;
+      ctx.textAlign = "center";
+      ctx.font = "bold 24px 'Segoe UI', Tahoma, sans-serif";
+      ctx.fillText("أَقِمْ", 72, 66);
+      ctx.font = "15px 'Segoe UI', Tahoma, sans-serif";
+      ctx.fillText("غير متصل", 72, 96);
+      return canvas.toDataURL("image/png");
+    }
+
+    const urg = st.is_dismissed ? "calm" : (st.urgency || "calm");
+    const pal = URGENCY_COLORS[urg] || URGENCY_COLORS.calm;
+
+    const grad = ctx.createLinearGradient(0, 0, 144, 144);
+    grad.addColorStop(0, pal.bg1);
+    grad.addColorStop(1, pal.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 144, 144);
+
+    // Accent border
+    ctx.strokeStyle = pal.accent;
+    ctx.lineWidth = urg === "urgent" ? 6 : 4;
+    ctx.strokeRect(4, 4, 136, 136);
+
+    const isIqamah = ["iqamah_window", "iqamah_urgent", "iqamah_now"].includes(st.phase);
+    const prayer = st.is_dismissed ? (st.next_adhan_ar || "أَقِمْ") : (st.prayer_ar || st.next_adhan_ar || "أَقِمْ");
+    const countdown = st.is_dismissed ? (st.next_adhan_countdown || "--:--") : (st.countdown_text || "--:--");
+    const topLabel = st.is_dismissed ? "الصلاة القادمة" : (isIqamah ? "الإقامة" : "الأذان");
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = pal.accent;
+    ctx.font = "bold 17px 'Segoe UI', Tahoma, sans-serif";
+    ctx.fillText(topLabel, 72, 34);
+
+    ctx.fillStyle = pal.text;
+    ctx.font = "bold 28px 'Segoe UI', Tahoma, sans-serif";
+    ctx.fillText(prayer, 72, 68);
+
+    ctx.fillStyle = "#ffffff";
+    const timerSize = countdown.length > 5 ? 24 : 30;
+    ctx.font = `800 ${timerSize}px Consolas, 'Segoe UI', sans-serif`;
+    ctx.fillText(countdown, 72, 108);
+
+    // Progress bar for Iqamah
+    if (!st.is_dismissed && st.progress_ratio > 0) {
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      ctx.fillRect(18, 124, 108, 7);
+      const rem = Math.max(0.05, 1.0 - st.progress_ratio);
+      ctx.fillStyle = pal.accent;
+      ctx.fillRect(18, 124, Math.round(108 * rem), 7);
+    } else if (st.city_name) {
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "13px 'Segoe UI', Tahoma, sans-serif";
+      ctx.fillText(st.city_name, 72, 132);
+    }
+
+    return canvas.toDataURL("image/png");
+  }
+
+  function renderToggleKey(st) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 144;
+    canvas.height = 144;
+    const ctx = canvas.getContext("2d");
+    const enabled = st ? st.overlay_enabled !== false : false;
+
+    ctx.fillStyle = enabled ? "#0b241e" : "#181b22";
+    ctx.fillRect(0, 0, 144, 144);
+    ctx.strokeStyle = enabled ? "#10b981" : "#64748b";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(4, 4, 136, 136);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = enabled ? "#10b981" : "#94a3b8";
+    ctx.font = "bold 20px 'Segoe UI', Tahoma, sans-serif";
+    ctx.fillText("الأوفرلاي", 72, 60);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 22px 'Segoe UI', Tahoma, sans-serif";
+    ctx.fillText(enabled ? "مفعّل ✓" : "متوقف", 72, 98);
+    return canvas.toDataURL("image/png");
+  }
+
+  function updateAllKeys() {
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    for (const [context, info] of instances.entries()) {
+      const img = info.action === "com.nawwaf.aqim.toggle"
+        ? renderToggleKey(lastState)
+        : renderCountdownKey(lastState);
+      ws.send(JSON.stringify({
+        event: "setImage",
+        context,
+        payload: { image: img, target: 0 }
+      }));
+      ws.send(JSON.stringify({
+        event: "setTitle",
+        context,
+        payload: { title: "", target: 0 }
+      }));
+    }
+  }
+
+  async function pollLoop() {
+    try {
+      const res = await fetch(STATE_URL, { cache: "no-store" });
+      lastState = await res.json();
+    } catch (_) {
+      lastState = null;
+    }
+    updateAllKeys();
+  }
+
+  function connect(inPort, inPluginUUID, inRegisterEvent) {
+    ws = new WebSocket(`ws://127.0.0.1:${inPort}`);
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ event: inRegisterEvent, uuid: inPluginUUID }));
+      pollLoop();
+      setInterval(pollLoop, 1000);
+    };
+    ws.onmessage = (evt) => {
+      try {
+        const msg = JSON.parse(evt.data);
+        if (msg.event === "willAppear") {
+          instances.set(msg.context, { action: msg.action });
+          updateAllKeys();
+        } else if (msg.event === "willDisappear") {
+          instances.delete(msg.context);
+        } else if (msg.event === "keyDown") {
+          const url = msg.action === "com.nawwaf.aqim.toggle" ? TOGGLE_URL : DISMISS_URL;
+          fetch(url, { method: "POST" }).then(() => setTimeout(pollLoop, 150)).catch(() => {});
+        }
+      } catch (_) {}
+    };
+  }
+
+  // Compatible with both Elgato Stream Deck & Mirabox Stream Dock
+  window.connectElgatoStreamDeckSocket = connect;
+  window.connectSocket = connect;
+})();
+</script>
+</body>
+</html>
