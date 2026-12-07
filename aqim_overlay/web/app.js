@@ -503,6 +503,18 @@
     $("#chk-startup-windows").checked = !!cfg.startup_with_windows;
     $("#chk-auto-update").checked = !!cfg.auto_check_updates;
     $("#input-update-url").value = cfg.update_manifest_url || "";
+
+    // Custom Hotkeys
+    const hkToggle = cfg.hotkey_toggle || "Ctrl+Alt+P";
+    const hkDismiss = cfg.hotkey_dismiss || "Ctrl+Alt+S";
+    if (!$("#btn-hk-toggle").classList.contains("recording")) {
+      $("#btn-hk-toggle").textContent = hkToggle;
+    }
+    if (!$("#btn-hk-dismiss").classList.contains("recording")) {
+      $("#btn-hk-dismiss").textContent = hkDismiss;
+    }
+    const mockHk = $("#mock-hotkey-hint");
+    if (mockHk) mockHk.textContent = `${hkDismiss} للإخفاء`;
   }
 
   // ---------- Onboarding Wizard ----------
@@ -904,6 +916,89 @@
           refreshStreamDeckStatus();
         } catch (_) {}
       });
+    });
+
+    // Interactive Keybind Recorder (uses e.code so it works even on Arabic keyboard layout!)
+    let recordingBtn = null;
+    const CODE_TO_NAME = {
+      Space: "Space", Tab: "Tab", Insert: "Insert", Delete: "Delete",
+      Home: "Home", End: "End", PageUp: "PageUp", PageDown: "PageDown",
+      Pause: "Pause", Backspace: "Backspace", Enter: "Enter",
+      ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right",
+      Minus: "Minus", Equal: "Equal", BracketLeft: "BracketLeft", BracketRight: "BracketRight",
+      Semicolon: "Semicolon", Quote: "Quote", Comma: "Comma", Period: "Period",
+      Slash: "Slash", Backquote: "Backquote",
+    };
+
+    function formatKeyEvent(e) {
+      if (["ControlLeft","ControlRight","AltLeft","AltRight","ShiftLeft","ShiftRight","MetaLeft","MetaRight"].includes(e.code)) {
+        return null; // Wait for non-modifier key
+      }
+      let keyName = "";
+      if (/^Key[A-Z]$/.test(e.code)) keyName = e.code.slice(3);
+      else if (/^Digit[0-9]$/.test(e.code)) keyName = e.code.slice(5);
+      else if (/^F([1-9]|1[0-2])$/.test(e.code)) keyName = e.code;
+      else if (/^Numpad[0-9]$/.test(e.code)) keyName = "Num" + e.code.slice(6);
+      else if (CODE_TO_NAME[e.code]) keyName = CODE_TO_NAME[e.code];
+      else return null;
+
+      const parts = [];
+      if (e.ctrlKey) parts.push("Ctrl");
+      if (e.altKey) parts.push("Alt");
+      if (e.shiftKey) parts.push("Shift");
+      if (e.metaKey) parts.push("Win");
+      parts.push(keyName);
+      return parts.join("+");
+    }
+
+    function stopRecording() {
+      if (!recordingBtn) return;
+      recordingBtn.classList.remove("recording");
+      recordingBtn = null;
+      renderConfigBoundControls();
+    }
+
+    [$("#btn-hk-toggle"), $("#btn-hk-dismiss")].forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (recordingBtn === btn) {
+          stopRecording();
+          return;
+        }
+        stopRecording();
+        recordingBtn = btn;
+        btn.classList.add("recording");
+        btn.textContent = "اضغط الزر الآن...";
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!recordingBtn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.code === "Escape") {
+        stopRecording();
+        return;
+      }
+      const combo = formatKeyEvent(e);
+      if (!combo) return;
+      const field = recordingBtn.dataset.hk;
+      const otherField = field === "hotkey_toggle" ? "hotkey_dismiss" : "hotkey_toggle";
+      if (state.config && state.config[otherField] === combo) {
+        showToast("هذا الاختصار مستخدم بالفعل للاختصار الآخر!", true);
+        stopRecording();
+        return;
+      }
+      recordingBtn.classList.remove("recording");
+      recordingBtn = null;
+      persistConfig({ [field]: combo }, `تم حفظ الاختصار الجديد: ${combo}`);
+    }, true);
+
+    $("#btn-hk-reset").addEventListener("click", () => {
+      stopRecording();
+      persistConfig(
+        { hotkey_toggle: "Ctrl+Alt+P", hotkey_dismiss: "Ctrl+Alt+S" },
+        "تمت استعادة الاختصارات الافتراضية"
+      );
     });
 
     // Reset dialog

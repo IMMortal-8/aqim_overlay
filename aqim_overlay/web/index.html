@@ -312,7 +312,7 @@
                   <div class="mock-progress"><div class="mock-progress-fill"></div></div>
                   <div class="mock-foot">
                     <span>متبقي على الإقامة</span>
-                    <span>Ctrl+Alt+S للإخفاء</span>
+                    <span id="mock-hotkey-hint">Ctrl+Alt+S للإخفاء</span>
                   </div>
                 </div>
               </div>
@@ -682,15 +682,19 @@
             </div>
 
             <div class="card">
-              <h3>الاختصارات والتحكم</h3>
+              <div class="card-title-row">
+                <h3>الاختصارات والتحكم</h3>
+                <button type="button" class="btn-ghost btn-xs" id="btn-hk-reset">إعادة الافتراضي</button>
+              </div>
+              <p class="muted small" style="margin:0 0 10px;">اضغط على الزر بجانب أي اختصار ثم اضغط المفتاح الجديد من الكيبورد (مثل <code>F9</code> أو <code>Alt+X</code>).</p>
               <div class="shortcut-list">
                 <div class="shortcut-item">
                   <span>إظهار / إخفاء الأوفرلاي داخل اللعبة</span>
-                  <kbd>Ctrl + Alt + P</kbd>
+                  <button type="button" class="hotkey-btn" id="btn-hk-toggle" data-hk="hotkey_toggle">Ctrl+Alt+P</button>
                 </div>
                 <div class="shortcut-item">
                   <span>صليت / إخفاء تنبيه الصلاة الحالية</span>
-                  <kbd>Ctrl + Alt + S</kbd>
+                  <button type="button" class="hotkey-btn" id="btn-hk-dismiss" data-hk="hotkey_dismiss">Ctrl+Alt+S</button>
                 </div>
               </div>
               <div class="divider"></div>

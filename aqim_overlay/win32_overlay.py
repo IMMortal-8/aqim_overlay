@@ -29,6 +29,8 @@ QUNS_RUNNING_D3D_FULL_SCREEN = 3
 WM_HOTKEY = 0x0312
 MOD_ALT = 0x0001
 MOD_CONTROL = 0x0002
+MOD_SHIFT = 0x0004
+MOD_WIN = 0x0008
 MOD_NOREPEAT = 0x4000
 
 VK_P = 0x50
@@ -36,6 +38,73 @@ VK_S = 0x53
 
 HOTKEY_TOGGLE_OVERLAY = 1
 HOTKEY_DISMISS_ALERT = 2
+
+_SPECIAL_VKS: dict[str, int] = {
+    **{f"F{i}": 0x6F + i for i in range(1, 13)},
+    **{f"NUM{i}": 0x60 + i for i in range(0, 10)},
+    **{f"NUMPAD{i}": 0x60 + i for i in range(0, 10)},
+    "SPACE": 0x20,
+    "TAB": 0x09,
+    "INSERT": 0x2D,
+    "INS": 0x2D,
+    "DELETE": 0x2E,
+    "DEL": 0x2E,
+    "HOME": 0x24,
+    "END": 0x23,
+    "PAGEUP": 0x21,
+    "PGUP": 0x21,
+    "PAGEDOWN": 0x22,
+    "PGDN": 0x22,
+    "PAUSE": 0x13,
+    "BACKSPACE": 0x08,
+    "ENTER": 0x0D,
+    "UP": 0x26,
+    "DOWN": 0x28,
+    "LEFT": 0x25,
+    "RIGHT": 0x27,
+    "MINUS": 0xBD,
+    "EQUAL": 0xBB,
+    "BRACKETLEFT": 0xDB,
+    "BRACKETRIGHT": 0xDD,
+    "SEMICOLON": 0xBA,
+    "QUOTE": 0xDE,
+    "COMMA": 0xBC,
+    "PERIOD": 0xBE,
+    "SLASH": 0xBF,
+    "BACKQUOTE": 0xC0,
+}
+
+
+def parse_hotkey(spec: str) -> Optional[tuple[int, int]]:
+    """Parse a human-readable hotkey like 'Ctrl+Alt+S' or 'F9' into (win32_mods, vk)."""
+    if not spec or not isinstance(spec, str):
+        return None
+    parts = [p.strip() for p in spec.replace(" ", "").split("+") if p.strip()]
+    if not parts:
+        return None
+
+    mods = MOD_NOREPEAT
+    key_token = ""
+    for part in parts:
+        up = part.upper()
+        if up in ("CTRL", "CONTROL"):
+            mods |= MOD_CONTROL
+        elif up == "ALT":
+            mods |= MOD_ALT
+        elif up == "SHIFT":
+            mods |= MOD_SHIFT
+        elif up in ("WIN", "META", "SUPER"):
+            mods |= MOD_WIN
+        else:
+            key_token = up
+
+    if not key_token:
+        return None
+    if len(key_token) == 1 and ("A" <= key_token <= "Z" or "0" <= key_token <= "9"):
+        return (mods, ord(key_token))
+    if key_token in _SPECIAL_VKS:
+        return (mods, _SPECIAL_VKS[key_token])
+    return None
 
 
 def _get_user32():
@@ -157,17 +226,25 @@ class NativeHotkeyFilter(QAbstractNativeEventFilter):
         self.emitter = HotkeyEmitter()
         self._registered_ids: list[int] = []
 
-    def register_all(self) -> dict[str, bool]:
+    def register_all(
+        self,
+        toggle_spec: str = "Ctrl+Alt+P",
+        dismiss_spec: str = "Ctrl+Alt+S",
+    ) -> dict[str, bool]:
+        self.unregister_all()
         results = {"toggle": False, "dismiss": False}
         user32 = _get_user32()
         if user32 is None:
             return results
-        mods = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT
+
+        toggle_parsed = parse_hotkey(toggle_spec) or (MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, VK_P)
+        dismiss_parsed = parse_hotkey(dismiss_spec) or (MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, VK_S)
+
         try:
-            if user32.RegisterHotKey(None, HOTKEY_TOGGLE_OVERLAY, mods, VK_P):
+            if user32.RegisterHotKey(None, HOTKEY_TOGGLE_OVERLAY, toggle_parsed[0], toggle_parsed[1]):
                 self._registered_ids.append(HOTKEY_TOGGLE_OVERLAY)
                 results["toggle"] = True
-            if user32.RegisterHotKey(None, HOTKEY_DISMISS_ALERT, mods, VK_S):
+            if user32.RegisterHotKey(None, HOTKEY_DISMISS_ALERT, dismiss_parsed[0], dismiss_parsed[1]):
                 self._registered_ids.append(HOTKEY_DISMISS_ALERT)
                 results["dismiss"] = True
         except Exception:

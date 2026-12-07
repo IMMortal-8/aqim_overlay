@@ -226,6 +226,8 @@ class AppConfig:
     ui_theme: str = "dark"  # "dark" | "light" | "system"
     ui_skin: str = "emerald"  # "emerald" | "royal_gold" | "cyber_purple"
     ui_layout: str = "classic"  # "classic" | "mihrab" | "hud_command" | "liquid_glass"
+    hotkey_toggle: str = "Ctrl+Alt+P"
+    hotkey_dismiss: str = "Ctrl+Alt+S"
     onboarding_completed: bool = False
 
     # Remote updates

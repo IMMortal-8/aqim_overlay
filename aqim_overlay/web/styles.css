@@ -2653,3 +2653,32 @@ dialog::backdrop {
   background: rgba(8, 12, 18, 0.52);
   border-color: transparent;
 }
+
+
+/* ===== Interactive Keybind Recorder Buttons ===== */
+.hotkey-btn {
+  direction: ltr;
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 5px 12px;
+  min-width: 112px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--accent);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hotkey-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.hotkey-btn.recording {
+  border-color: var(--warning);
+  background: rgba(245, 158, 11, 0.18);
+  color: var(--warning);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+}

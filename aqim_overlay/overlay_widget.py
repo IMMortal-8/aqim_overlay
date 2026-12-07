@@ -481,10 +481,11 @@ class OverlayWidget(QWidget):
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
             self._state.sub_label,
         )
+        dismiss_hk = getattr(self._config, "hotkey_dismiss", "Ctrl+Alt+S") or "Ctrl+Alt+S"
         painter.drawText(
             foot_rect,
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-            "Ctrl+Alt+S للإخفاء",
+            f"{dismiss_hk} للإخفاء",
         )
 
     # ---------- Additional Pill Styles ----------
@@ -616,12 +617,13 @@ class OverlayWidget(QWidget):
             self._state.message_text,
         )
 
+        dismiss_hk = getattr(self._config, "hotkey_dismiss", "Ctrl+Alt+S") or "Ctrl+Alt+S"
         painter.setFont(QFont("Segoe UI", int(round(8 * s)), QFont.Weight.Normal))
         painter.setPen(theme["text_muted"])
         painter.drawText(
             QRectF(content_left, rect.bottom() - 22 * s, content_w, 16 * s),
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
-            f"{self._state.sub_label}  •  Ctrl+Alt+S",
+            f"{self._state.sub_label}  •  {dismiss_hk}",
         )
 
     def _paint_card_cyber(
@@ -686,8 +688,9 @@ class OverlayWidget(QWidget):
         painter.setFont(QFont("Consolas", int(round(8 * s)), QFont.Weight.Normal))
         painter.setPen(theme["text_muted"])
         foot = QRectF(content_left, rect.bottom() - 20 * s, content_right - content_left, 15 * s)
+        dismiss_hk = getattr(self._config, "hotkey_dismiss", "Ctrl+Alt+S") or "Ctrl+Alt+S"
         painter.drawText(foot, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, self._state.sub_label)
-        painter.drawText(foot, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, "[Ctrl+Alt+S]")
+        painter.drawText(foot, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, f"[{dismiss_hk}]")
 
     def _paint_card_banner(
         self, painter: QPainter, rect: QRectF, theme: dict, accent: QColor, s: float

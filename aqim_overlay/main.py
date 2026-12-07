@@ -116,7 +116,7 @@ class AqimController(QObject):
         self.hotkey_filter.emitter.toggle_requested.connect(self._toggle_overlay)
         self.hotkey_filter.emitter.dismiss_requested.connect(self._dismiss_current)
         self.app.installNativeEventFilter(self.hotkey_filter)
-        self.hotkey_filter.register_all()
+        self.hotkey_filter.register_all(self.config.hotkey_toggle, self.config.hotkey_dismiss)
 
         # Tray icon
         self.tray = QSystemTrayIcon(create_tray_icon(), self)
@@ -149,13 +149,13 @@ class AqimController(QObject):
         act_open.triggered.connect(self._show_settings)
         menu.addAction(act_open)
 
-        self.act_toggle = QAction("إخفاء / إظهار الأوفرلاي (Ctrl+Alt+P)", menu)
+        self.act_toggle = QAction(f"إخفاء / إظهار الأوفرلاي ({self.config.hotkey_toggle})", menu)
         self.act_toggle.triggered.connect(self._toggle_overlay)
         menu.addAction(self.act_toggle)
 
-        act_dismiss = QAction("صليت / إخفاء التنبيه الحالي (Ctrl+Alt+S)", menu)
-        act_dismiss.triggered.connect(self._dismiss_current)
-        menu.addAction(act_dismiss)
+        self.act_dismiss = QAction(f"صليت / إخفاء التنبيه الحالي ({self.config.hotkey_dismiss})", menu)
+        self.act_dismiss.triggered.connect(self._dismiss_current)
+        menu.addAction(self.act_dismiss)
 
         menu.addSeparator()
 
@@ -223,6 +223,10 @@ class AqimController(QObject):
 
     def _on_config_changed(self) -> None:
         self.overlay.update_config(self.config)
+        # Re-register custom global hotkeys immediately & refresh tray labels
+        self.hotkey_filter.register_all(self.config.hotkey_toggle, self.config.hotkey_dismiss)
+        self.act_toggle.setText(f"إخفاء / إظهار الأوفرلاي ({self.config.hotkey_toggle})")
+        self.act_dismiss.setText(f"صليت / إخفاء التنبيه الحالي ({self.config.hotkey_dismiss})")
         # Recompute offline immediately & refresh online if enabled
         self._load_offline_times(date.today())
         self._refresh_times_async()

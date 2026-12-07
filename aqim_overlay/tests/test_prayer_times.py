@@ -232,6 +232,31 @@ def test_us_timezones_and_dst_resolution():
     assert 19 <= summer_times["Maghrib"].hour <= 21
 
 
+def test_custom_hotkey_parsing_and_persistence(tmp_path: Path):
+    from aqim_overlay.win32_overlay import (
+        MOD_ALT,
+        MOD_CONTROL,
+        MOD_NOREPEAT,
+        MOD_SHIFT,
+        parse_hotkey,
+    )
+
+    assert parse_hotkey("Ctrl+Alt+S") == (MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, ord("S"))
+    assert parse_hotkey("F9") == (MOD_NOREPEAT, 0x78)
+    assert parse_hotkey("Shift+F8") == (MOD_SHIFT | MOD_NOREPEAT, 0x77)
+    assert parse_hotkey("Alt+X") == (MOD_ALT | MOD_NOREPEAT, ord("X"))
+    assert parse_hotkey("Insert") == (MOD_NOREPEAT, 0x2D)
+    assert parse_hotkey("") is None
+    assert parse_hotkey("Ctrl+Alt") is None
+
+    cfg_path = tmp_path / "settings.json"
+    cfg = AppConfig(hotkey_toggle="F8", hotkey_dismiss="F9")
+    cfg.save(cfg_path)
+    loaded = AppConfig.load(cfg_path)
+    assert loaded.hotkey_toggle == "F8"
+    assert loaded.hotkey_dismiss == "F9"
+
+
 def test_installer_and_updater_safety_guards():
     """Regression guard: ensure auto-updater & uninstaller can never break in future releases."""
     iss_path = Path(__file__).resolve().parents[2] / "installer" / "AqimOverlay.iss"
