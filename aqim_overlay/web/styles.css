@@ -3399,3 +3399,87 @@ input[type="checkbox"][switch].aqim-switch.fallback-switch:checked::after {
   font-size: 10px;
   white-space: nowrap;
 }
+
+/* ---------- Unified Islamic Geometric Pattern Background Across All Views ---------- */
+:root {
+  --islamic-pattern: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke='black' stroke-width='1.2'><rect x='12' y='12' width='32' height='32'/><rect x='12' y='12' width='32' height='32' transform='rotate(45 28 28)'/></g></svg>");
+}
+
+.main-area {
+  position: relative;
+  isolation: isolate;
+}
+
+.main-area::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: var(--accent);
+  opacity: 0.065;
+  -webkit-mask-image: var(--islamic-pattern);
+  -webkit-mask-size: 56px 56px;
+  mask-image: var(--islamic-pattern);
+  mask-size: 56px 56px;
+}
+
+.main-area > .topbar,
+.main-area > .content-scroll {
+  position: relative;
+  z-index: 1;
+}
+
+.sidebar {
+  position: relative;
+  isolation: isolate;
+}
+
+.sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: var(--accent);
+  opacity: 0.05;
+  -webkit-mask-image: var(--islamic-pattern);
+  -webkit-mask-size: 56px 56px;
+  mask-image: var(--islamic-pattern);
+  mask-size: 56px 56px;
+}
+
+.sidebar > * {
+  position: relative;
+  z-index: 1;
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: var(--accent);
+  opacity: 0.038;
+  -webkit-mask-image: var(--islamic-pattern);
+  -webkit-mask-size: 56px 56px;
+  mask-image: var(--islamic-pattern);
+  mask-size: 56px 56px;
+}
+
+.card > * {
+  position: relative;
+  z-index: 1;
+}
+
+:root[data-ui-theme="light"] .main-area::before { opacity: 0.055; }
+:root[data-ui-theme="light"] .sidebar::before { opacity: 0.042; }
+:root[data-ui-theme="light"] .card::before { opacity: 0.032; }
