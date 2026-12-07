@@ -829,7 +829,7 @@
           <div class="page-head">
             <div>
               <h1>البث المباشر (OBS &amp; Streamlabs)</h1>
-              <p class="muted">أضف تنبيهات الصلاة والعدّاد التنازلي مباشرة إلى بثّك في Twitch أو YouTube أو Kick بخلفية شفافة بدون التأثير على المشهد.</p>
+              <p class="muted">أضف ودجت مواقيت الصلاة والعدّاد التنازلي مباشرة إلى بثّك في Twitch أو YouTube أو Kick بخلفية شفافة.</p>
             </div>
             <div class="head-actions">
               <button type="button" class="btn-primary btn-sm" data-preview="iqamah_urgent">تجربة ظهور التنبيه في البث</button>
@@ -837,8 +837,50 @@
           </div>
 
           <div class="card">
-            <h3>رابط مصدر المتصفح (Browser Source URL)</h3>
-            <p class="muted small" style="margin:0 0 12px;">انسخ هذا الرابط المحلي وأضفه داخل OBS Studio أو Streamlabs — يتحدث تلقائياً كل ثانية ويظهر فقط وقت التنبيه أو حسب وضع العرض المختار.</p>
+            <h3>اختر شكل الودجت للبث المباشر</h3>
+            <p class="muted small" style="margin:0 0 14px;">الودجتات الثابتة تظهر فوراً في OBS وتعرض الصلاة القادمة والعدّاد طوال البث، وتتحوّل تلقائياً للون التنبيه وقت الأذان والإقامة.</p>
+            <div class="obs-widget-grid" id="obs-widget-grid">
+              <button type="button" class="obs-widget-opt active" data-obs-style="card" data-obs-url="http://127.0.0.1:47821/overlay" data-obs-w="380" data-obs-h="150">
+                <div class="obs-opt-head">
+                  <strong>بطاقة دائمة (موصى به)</strong>
+                  <span class="obs-dim-badge">380 × 150</span>
+                </div>
+                <span class="muted small">تظهر دائماً بالعدّاد والحديث والمدينة، وتتحوّل لتنبيه الأذان والإقامة تلقائياً.</span>
+              </button>
+              <button type="button" class="obs-widget-opt" data-obs-style="pill" data-obs-url="http://127.0.0.1:47821/overlay?style=pill" data-obs-w="300" data-obs-h="72">
+                <div class="obs-opt-head">
+                  <strong>شريط مصغّر دائم (Pill)</strong>
+                  <span class="obs-dim-badge">300 × 72</span>
+                </div>
+                <span class="muted small">كبسولة مدمجة وخفيفة لزاوية البث تعرض اسم الصلاة والعدّاد التنازلي دائماً.</span>
+              </button>
+              <button type="button" class="obs-widget-opt" data-obs-style="bar" data-obs-url="http://127.0.0.1:47821/overlay?style=bar" data-obs-w="480" data-obs-h="60">
+                <div class="obs-opt-head">
+                  <strong>شريط عرضي (Ticker Bar)</strong>
+                  <span class="obs-dim-badge">480 × 60</span>
+                </div>
+                <span class="muted small">شريط أفقي أنيق لأعلى أو أسفل شاشة البث مع المدينة والعدّاد المباشر.</span>
+              </button>
+              <button type="button" class="obs-widget-opt" data-obs-style="smart" data-obs-url="http://127.0.0.1:47821/overlay?style=smart" data-obs-w="380" data-obs-h="150">
+                <div class="obs-opt-head">
+                  <strong>تنبيه ذكي فقط وقت الصلاة</strong>
+                  <span class="obs-dim-badge">380 × 150</span>
+                </div>
+                <span class="muted small">يبقى شفافاً أثناء البث ويظهر فقط عند اقتراب الصلاة (يعرض رسالة تأكيد 6 ثواني عند الإضافة).</span>
+              </button>
+            </div>
+
+            <div class="obs-preview-stage" id="obs-preview-stage">
+              <div class="obs-preview-caption">معاينة شكل الودجت المختار داخل OBS</div>
+              <div id="obs-preview-box"></div>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-title-row">
+              <h3>رابط مصدر المتصفح (Browser Source URL)</h3>
+              <span class="obs-dim-badge" id="obs-selected-dims">الأبعاد المقترحة: 380 × 150</span>
+            </div>
             <div class="inline-input-btn">
               <input type="text" id="input-obs-url" dir="ltr" value="http://127.0.0.1:47821/overlay" readonly>
               <button type="button" class="btn-primary btn-sm" id="btn-copy-obs-url">نسخ الرابط</button>
@@ -849,8 +891,8 @@
             <h3>طريقة الإضافة في OBS Studio / Streamlabs (3 خطوات)</h3>
             <ol class="sd-steps">
               <li>في قائمة <strong>Sources (المصادر)</strong> داخل OBS اضغط علامة <code>+</code> واختر <strong>Browser (متصفح)</strong> ثم سمّه <strong>«أَقِمْ»</strong>.</li>
-              <li>الصق الرابط أعلاه في خانة <code>URL</code>، واضبط الأبعاد على العرض <code>380</code> والارتفاع <code>150</code> (مع إبقاء الخلفية شفافة كما هي).</li>
-              <li>اضغط <strong>OK</strong> ثم حرّك مكان التنبيه في زاوية البث — واضغط زر <strong>«تجربة ظهور التنبيه في البث»</strong> بالأعلى للتأكد من شكله مباشرة داخل OBS!</li>
+              <li>الصق الرابط أعلاه في خانة <code>URL</code>، واضبط الأبعاد على <strong id="obs-step-dims">العرض <code>380</code> والارتفاع <code>150</code></strong>.</li>
+              <li>اضغط <strong>OK</strong> — سيظهر الودجت فوراً في المشهد! ويمكنك الضغط على <strong>«تجربة ظهور التنبيه في البث»</strong> بالأعلى لمعاينة شكل تنبيه الإقامة العاجل مباشرة داخل OBS.</li>
             </ol>
           </div>
         </section>

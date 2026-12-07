@@ -1031,6 +1031,41 @@
       }
       showToast("تم نسخ رابط OBS البث المباشر!");
     });
+    function renderObsPreview(style) {
+      const box = $("#obs-preview-box");
+      if (!box) return;
+      const esc = (v) => String(v || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const pName = (state.snapshot && state.snapshot.focus_prayer_ar) || "الظهر";
+      const cd = (state.snapshot && state.snapshot.countdown_text) || "02:14:30";
+      const city = (state.snapshot && state.snapshot.city_name) || "الدمام";
+      if (style === "pill") {
+        box.innerHTML = `<div class="obs-mock-pill"><span class="obs-mock-dot"></span><strong style="font-size:13.5px;">🕌 ${esc(pName)}</strong><span class="obs-mock-timer" style="color:#10b981;margin-inline-start:auto;">${esc(cd)}</span></div>`;
+      } else if (style === "bar") {
+        box.innerHTML = `<div class="obs-mock-bar"><div style="display:flex;align-items:center;gap:8px;"><strong style="color:#10b981;font-size:13.5px;">🕌 الصلاة القادمة: ${esc(pName)}</strong><span style="opacity:.25;">•</span><span style="font-size:12px;color:#94a3b8;">${esc(city)}</span></div><span class="obs-mock-timer">${esc(cd)}</span></div>`;
+      } else if (style === "smart") {
+        box.innerHTML = `<div class="obs-mock-card" style="border-color:rgba(16,185,129,0.55);"><div class="obs-mock-stripe"></div><div class="obs-mock-body"><div class="obs-mock-badge">✓ متصل بتطبيق أَقِمْ بنجاح</div><div class="obs-mock-msg" style="white-space:normal;">الوضع الذكي مفعّل — سيظهر التنبيه هنا تلقائياً عند اقتراب الصلاة أو الأذان.</div></div></div>`;
+      } else {
+        box.innerHTML = `<div class="obs-mock-card"><div class="obs-mock-stripe"></div><div class="obs-mock-body"><div class="obs-mock-top"><span class="obs-mock-badge">🕌 ${esc(pName)}</span><span class="obs-mock-timer">${esc(cd)}</span></div><div class="obs-mock-msg">قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»</div><div class="obs-mock-foot"><span>الأذان القادم: ${esc(pName)}</span><span>${esc(city)}</span></div></div></div>`;
+      }
+    }
+    $$("#obs-widget-grid .obs-widget-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $$("#obs-widget-grid .obs-widget-opt").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const url = btn.dataset.obsUrl;
+        const w = btn.dataset.obsW;
+        const h = btn.dataset.obsH;
+        const style = btn.dataset.obsStyle;
+        const inp = $("#input-obs-url");
+        if (inp) inp.value = url;
+        const dims = $("#obs-selected-dims");
+        if (dims) dims.textContent = `الأبعاد المقترحة: ${w} × ${h}`;
+        const stepDims = $("#obs-step-dims");
+        if (stepDims) stepDims.innerHTML = `العرض <code>${w}</code> والارتفاع <code>${h}</code>`;
+        renderObsPreview(style);
+      });
+    });
+    renderObsPreview("card");
     $$("#skin-picker .skin-card").forEach((btn) =>
       btn.addEventListener("click", () => persistConfig({ ui_skin: btn.dataset.skin }, "تم تغيير ثيم التطبيق"))
     );
