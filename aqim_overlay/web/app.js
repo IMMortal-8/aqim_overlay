@@ -205,27 +205,109 @@
       const statusText = entry.is_active ? "القادمة" : entry.is_passed ? "مضت" : "لاحقاً";
       const adjBadge =
         entry.adjustment !== 0
-          ? `<span class="prayer-adj-pill">(${entry.adjustment > 0 ? "+" : ""}${entry.adjustment} د)</span>`
+          ? `<span class="pc-adj" title="تعديل الأذان">${entry.adjustment > 0 ? "+" : "−"}${Math.abs(entry.adjustment)}د</span>`
           : "";
+      const [adNum, adAm] = splitTime12(entry.adhan_12);
+      const [iqNum, iqAm] = splitTime12(entry.iqamah_12);
 
       card.innerHTML = `
-        <div class="prayer-card-head">
-          <span class="prayer-name">${entry.name_ar}</span>
+        <div class="pc-top">
+          <span class="pc-icon">${PRAYER_ICONS[entry.key] || ""}</span>
           <span class="prayer-tag">${statusText}</span>
         </div>
-        <div class="prayer-time-row">
-          <span class="muted">الأذان ${adjBadge}</span>
-          <span class="prayer-time-val">${entry.adhan_12}</span>
+        <div class="prayer-name">${entry.name_ar}</div>
+        <div class="pc-time">
+          <span class="pc-num">${adNum}</span><span class="pc-ampm">${adAm}</span>${adjBadge}
         </div>
-        <div class="prayer-time-row">
-          <span class="muted">الإقامة (+${entry.iqamah_offset} د)</span>
-          <span class="prayer-time-val">${entry.iqamah_12}</span>
+        <div class="pc-iqamah">
+          <span class="pc-iq-label">الإقامة</span>
+          <span class="pc-iq-time">${iqNum}<small>${iqAm}</small></span>
+          <span class="pc-iq-off">+${entry.iqamah_offset}د</span>
         </div>
       `;
       grid.appendChild(card);
     }
 
+    renderHeroChips(snap);
+    renderTimeline(snap);
     renderMosqueRows();
+  }
+
+  const PRAYER_ICONS = {
+    Fajr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="M7 19a5 5 0 0 1 10 0"/><path d="M12 4v5"/><path d="M9.8 6.2 12 4l2.2 2.2"/><path d="M4.6 12.4l1.4 1.4M19.4 12.4 18 13.8"/></svg>',
+    Dhuhr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+    Asr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3"/><path d="M9 3.2v1M3.2 9h1M4.9 4.9l.7.7M13.1 4.9l-.7.7"/><path d="M8 20a3.6 3.6 0 0 1 .5-7.2A5 5 0 0 1 18.2 13.4 3.3 3.3 0 0 1 17.7 20z"/></svg>',
+    Maghrib: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="M7 19a5 5 0 0 1 10 0"/><path d="M12 4v5"/><path d="M9.8 6.8 12 9l2.2-2.2"/><path d="M4.6 12.4l1.4 1.4M19.4 12.4 18 13.8"/></svg>',
+    Isha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.6A8 8 0 1 1 9.4 4a6.4 6.4 0 0 0 10.6 10.6z"/><path d="M17.5 3.5v3M16 5h3"/></svg>',
+  };
+
+  function splitTime12(t) {
+    const s = String(t || "--:--").trim();
+    const m = s.match(/^(\d{1,2}:\d{2})\s*(.*)$/);
+    return m ? [m[1], m[2] || ""] : [s, ""];
+  }
+
+  function timeToMinutes(hhmm) {
+    const m = String(hhmm || "").match(/^(\d{1,2}):(\d{2})/);
+    return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+  }
+
+  function renderHeroChips(snap) {
+    const box = $("#hero-chips");
+    if (!box) return;
+    const entry = (snap.entries || []).find((e) => e.key === snap.focus_prayer);
+    const chips = [];
+    if (entry) {
+      chips.push(`<span class="hero-chip"><b>الأذان</b>${entry.adhan_12}</span>`);
+      chips.push(`<span class="hero-chip"><b>الإقامة</b>${entry.iqamah_12}</span>`);
+    }
+    if (snap.sunrise_12 && snap.sunrise_12 !== "--:--") {
+      chips.push(`<span class="hero-chip"><b>الشروق</b>${snap.sunrise_12}</span>`);
+    }
+    box.innerHTML = chips.join("");
+  }
+
+  function renderTimeline(snap) {
+    const track = $("#tl-track");
+    const marks = $("#tl-marks");
+    if (!track || !marks) return;
+    const entries = snap.entries || [];
+    if (!entries.length) return;
+
+    const pts = entries.map((e) => ({
+      key: e.key, name: e.name_ar, label: e.adhan_12, min: timeToMinutes(e.adhan_24), active: !!e.is_active, passed: !!e.is_passed,
+    }));
+    const sunriseMin = timeToMinutes(snap.sunrise_24);
+    if (sunriseMin != null) {
+      pts.push({ key: "Sunrise", name: "الشروق", label: snap.sunrise_12, min: sunriseMin, minor: true });
+    }
+    pts.sort((a, b) => a.min - b.min);
+
+    const start = pts[0].min - 20;
+    const lastIq = timeToMinutes(entries[entries.length - 1].iqamah_24) || pts[pts.length - 1].min;
+    const end = lastIq + 25;
+    const span = Math.max(60, end - start);
+    const pct = (m) => Math.max(0, Math.min(100, ((m - start) / span) * 100));
+
+    const nowMin = timeToMinutes(snap.now_24);
+    const nowPct = nowMin == null ? 0 : pct(nowMin);
+    $("#tl-fill").style.width = `${nowPct}%`;
+    $("#tl-now").style.insetInlineStart = `${nowPct}%`;
+    $("#tl-now-label").textContent = `الآن ${snap.now_12 || snap.now_24 || ""}`;
+
+    marks.innerHTML = pts
+      .map((p) => {
+        const cls = ["tl-mark"];
+        if (p.minor) cls.push("minor");
+        if (p.active) cls.push("active");
+        if (p.passed) cls.push("passed");
+        return `<div class="${cls.join(" ")}" style="inset-inline-start:${pct(p.min).toFixed(2)}%">
+          <span class="tl-dot"></span>
+          <span class="tl-name">${p.name}</span>
+          <span class="tl-time">${p.label}</span>
+        </div>`;
+      })
+      .join("");
   }
 
   // ---------- Rendering: City Picker ----------
@@ -341,7 +423,7 @@
       const iqamahLabel = entry ? entry.iqamah_12 : "--:--";
 
       const row = document.createElement("div");
-      row.className = "mosque-row";
+      row.className = "mosque-row" + (adj !== 0 ? " has-adj" : "");
       row.innerHTML = `
         <div class="mosque-prayer-info">
           <strong>${nameAr}</strong>

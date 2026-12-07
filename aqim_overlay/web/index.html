@@ -109,12 +109,14 @@
         <!-- VIEW 1: DASHBOARD -->
         <section class="view active" id="view-dashboard">
           <div class="hero-card" id="hero-card" data-urgency="calm">
+            <div class="hero-pattern" aria-hidden="true"></div>
             <div class="hero-main">
               <div class="hero-text">
                 <span class="hero-badge" id="hero-badge">🕌 الصلاة القادمة</span>
                 <h1 class="hero-prayer" id="hero-prayer">--</h1>
                 <p class="hero-message" id="hero-message">جاري تحميل مواقيت الصلاة...</p>
                 <span class="hero-sublabel" id="hero-sublabel">--</span>
+                <div class="hero-chips" id="hero-chips"></div>
               </div>
               <div class="hero-timer-box">
                 <svg class="hero-clock-ring" viewBox="0 0 180 180" aria-hidden="true">
@@ -158,6 +160,22 @@
 
           <div class="prayer-grid" id="prayer-grid">
             <!-- Populated dynamically by app.js -->
+          </div>
+
+          <div class="card timeline-card" id="day-timeline">
+            <div class="card-title-row">
+              <div>
+                <h3>خط سير اليوم</h3>
+                <p class="muted small" style="margin:0">من الفجر إلى العشاء — ومؤشر الوقت الحالي</p>
+              </div>
+              <span class="tl-now-pill" id="tl-now-label">الآن --:--</span>
+            </div>
+            <div class="tl-track" id="tl-track">
+              <div class="tl-rail"></div>
+              <div class="tl-fill" id="tl-fill"></div>
+              <div class="tl-now" id="tl-now"></div>
+              <div class="tl-marks" id="tl-marks"></div>
+            </div>
           </div>
         </section>
 

@@ -2682,3 +2682,657 @@ dialog::backdrop {
   color: var(--warning);
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
 }
+
+
+/* =====================================================================
+   DESIGN POLISH v2 — typography, depth, components, dashboard richness
+   ===================================================================== */
+:root {
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", "Tajawal", "Cairo", Tahoma, system-ui, sans-serif;
+  --shadow-card:
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.045)),
+    0 10px 28px light-dark(rgba(15, 23, 42, 0.07), rgba(0, 0, 0, 0.28));
+  --switch-off: light-dark(#c3ccd8, #2d3b4f);
+  --track-soft: light-dark(rgba(15, 23, 42, 0.08), rgba(255, 255, 255, 0.07));
+}
+
+html,
+body {
+  font-family: var(--font-ui);
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.brand-title {
+  letter-spacing: 0;
+}
+
+.content-scroll {
+  background: radial-gradient(1000px 420px at 82% -120px, rgb(var(--accent-rgb) / 0.1), transparent 70%);
+}
+
+/* ---------- Cards & headings ---------- */
+.card {
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.card h3 {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+
+.card h3.mt-20 {
+  margin-top: 26px;
+}
+
+.card .chip-selector {
+  margin-bottom: 2px;
+}
+
+.page-head h1 {
+  font-size: 25px;
+  letter-spacing: 0;
+}
+
+.page-head h1::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 22px;
+  margin-inline-end: 11px;
+  border-radius: 99px;
+  vertical-align: -3px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-deep));
+}
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 86%, #ffffff), var(--accent));
+  box-shadow:
+    0 8px 18px rgb(var(--accent-rgb) / 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.btn-primary:hover {
+  filter: none;
+  transform: translateY(-1px);
+  box-shadow:
+    0 12px 24px rgb(var(--accent-rgb) / 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.04));
+  transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+
+.btn-secondary:hover {
+  transform: translateY(-1px);
+  background: var(--accent-soft);
+}
+
+.chip {
+  padding: 7px 14px;
+}
+
+.chip.active {
+  box-shadow: 0 6px 14px rgb(var(--accent-rgb) / 0.3);
+}
+
+/* ---------- Switch (Chromium fallback) — clearer on/off ---------- */
+input[type="checkbox"][switch].aqim-switch.fallback-switch {
+  width: 46px;
+  height: 26px;
+  border: none;
+  background: var(--switch-off);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+input[type="checkbox"][switch].aqim-switch.fallback-switch::after {
+  top: 3px;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.22s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+input[type="checkbox"][switch].aqim-switch.fallback-switch:checked {
+  background: var(--accent);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--accent-rgb) / 0.55),
+    0 0 14px rgb(var(--accent-rgb) / 0.38);
+}
+
+input[type="checkbox"][switch].aqim-switch.fallback-switch:checked::after {
+  transform: translateX(-20px);
+}
+
+/* ---------- Toast ---------- */
+.toast {
+  backdrop-filter: blur(14px);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 14px;
+  padding: 11px 18px;
+}
+
+.toast.error {
+  border-inline-start-color: var(--danger);
+}
+
+/* ---------- City cards: selected check ---------- */
+.city-card {
+  position: relative;
+}
+
+.city-card.selected::after {
+  content: "\2713";
+  position: absolute;
+  top: 9px;
+  inset-inline-end: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* ---------- Sidebar (classic) ---------- */
+:root[data-layout="classic"] .sidebar {
+  background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 94%, var(--accent)));
+}
+
+:root[data-layout="classic"] .nav-item {
+  border-radius: 12px;
+}
+
+:root[data-layout="classic"] .nav-item.active {
+  background: linear-gradient(to left, var(--accent-soft), transparent);
+  box-shadow: inset -3px 0 0 var(--accent);
+}
+
+.brand-logo {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 22px rgb(var(--accent-rgb) / 0.32);
+}
+
+/* ---------- Hero ---------- */
+.hero-card {
+  position: relative;
+}
+
+.hero-pattern {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--accent);
+  opacity: 0.075;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke='black' stroke-width='1.2'><rect x='12' y='12' width='32' height='32'/><rect x='12' y='12' width='32' height='32' transform='rotate(45 28 28)'/></g></svg>");
+  -webkit-mask-size: 56px 56px;
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke='black' stroke-width='1.2'><rect x='12' y='12' width='32' height='32'/><rect x='12' y='12' width='32' height='32' transform='rotate(45 28 28)'/></g></svg>");
+  mask-size: 56px 56px;
+}
+
+.hero-main,
+.hero-progress-wrap,
+.hero-actions {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-prayer {
+  font-size: 40px;
+  letter-spacing: 0;
+}
+
+.hero-timer-box {
+  box-shadow:
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.05)),
+    0 0 30px rgb(var(--accent-rgb) / 0.12);
+}
+
+.hero-countdown {
+  font-size: 42px;
+}
+
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-chip b {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ---------- Prayer cards (icon, big time, tidy iqamah row) ---------- */
+.prayer-card {
+  padding: 16px 15px 14px;
+  gap: 4px;
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.prayer-card:hover {
+  transform: translateY(-2px);
+}
+
+.prayer-card.active {
+  box-shadow:
+    inset 0 2px 0 var(--accent),
+    0 12px 30px rgb(var(--accent-rgb) / 0.18);
+}
+
+.prayer-card.passed {
+  opacity: 0.56;
+}
+
+.pc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pc-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.pc-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.prayer-card.active .pc-icon {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 8px 18px rgb(var(--accent-rgb) / 0.38);
+}
+
+.prayer-name {
+  margin-top: 8px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.pc-time {
+  display: flex;
+  direction: rtl;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pc-num {
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+  letter-spacing: 0;
+}
+
+.pc-ampm {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.pc-adj {
+  margin-inline-start: auto;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--warning);
+  background: rgba(245, 158, 11, 0.14);
+  direction: ltr;
+}
+
+.pc-iqamah {
+  display: flex;
+  direction: rtl;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-size: 12px;
+}
+
+.pc-iq-label {
+  color: var(--muted);
+}
+
+.pc-iq-time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.pc-iq-time small {
+  margin-inline-start: 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.pc-iq-off {
+  margin-inline-start: auto;
+  padding: 1px 8px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface-2);
+  direction: ltr;
+}
+
+/* ---------- Day timeline ---------- */
+.timeline-card {
+  margin-top: 16px;
+  padding-bottom: 14px;
+}
+
+.tl-now-pill {
+  padding: 4px 13px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-track {
+  position: relative;
+  height: 90px;
+  margin: 10px 38px 0;
+}
+
+.tl-rail,
+.tl-fill {
+  position: absolute;
+  top: 30px;
+  height: 6px;
+  border-radius: 99px;
+}
+
+.tl-rail {
+  inset-inline: 0;
+  background: var(--track-soft);
+}
+
+.tl-fill {
+  inset-inline-start: 0;
+  width: 0;
+  background: linear-gradient(to left, rgb(var(--accent-rgb) / 0.4), var(--accent));
+  transition: width 0.6s ease;
+}
+
+.tl-now {
+  position: absolute;
+  top: 22px;
+  width: 22px;
+  height: 22px;
+  margin-inline-start: -11px;
+  z-index: 3;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / 0.25), 0 0 16px rgb(var(--accent-rgb) / 0.55);
+  transition: inset-inline-start 0.6s ease;
+}
+
+.tl-marks {
+  position: absolute;
+  inset: 0;
+}
+
+.tl-mark {
+  position: absolute;
+  top: 0;
+  width: 78px;
+  height: 90px;
+  margin-inline-start: -39px;
+  text-align: center;
+}
+
+.tl-name {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 20px;
+}
+
+.tl-dot {
+  position: absolute;
+  top: 25px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--muted);
+  z-index: 2;
+}
+
+.tl-time {
+  position: absolute;
+  top: 52px;
+  inset-inline: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-mark.passed .tl-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.tl-mark.passed .tl-name {
+  color: var(--muted);
+}
+
+.tl-mark.active .tl-dot {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / 0.22);
+}
+
+.tl-mark.active .tl-name {
+  color: var(--accent);
+}
+
+.tl-mark.minor .tl-dot {
+  top: 28px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-width: 2px;
+}
+
+.tl-mark.minor .tl-name,
+.tl-mark.minor .tl-time {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ---------- Mosque rows ---------- */
+.mosque-row.has-adj {
+  border-inline-start: 3px solid var(--warning);
+}
+
+/* ---------- Monitor picker as a real monitor ---------- */
+.monitor-picker {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 26px;
+  padding: 0;
+  border: 6px solid light-dark(#c6cfdb, #243145);
+  border-radius: 14px;
+  background:
+    linear-gradient(135deg, rgb(var(--accent-rgb) / 0.2), transparent 55%),
+    var(--bg);
+  box-shadow: var(--shadow-card);
+}
+
+.monitor-picker::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -23px;
+  width: 96px;
+  height: 14px;
+  transform: translateX(-50%);
+  border-radius: 0 0 10px 10px;
+  background: light-dark(#c6cfdb, #243145);
+}
+
+.pos-dot {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  backdrop-filter: blur(6px);
+  background: light-dark(rgba(255, 255, 255, 0.8), rgba(17, 25, 35, 0.8));
+}
+
+.pos-dot.selected {
+  box-shadow: 0 6px 16px rgb(var(--accent-rgb) / 0.38);
+}
+
+/* ---------- Layout-specific adaptations for new components ---------- */
+:root[data-layout="mihrab"] .prayer-card {
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+:root[data-layout="mihrab"] .pc-top {
+  flex-direction: column;
+  gap: 8px;
+}
+
+:root[data-layout="mihrab"] .pc-time,
+:root[data-layout="mihrab"] .pc-iqamah {
+  justify-content: center;
+}
+
+:root[data-layout="mihrab"] .pc-iqamah {
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+:root[data-layout="mihrab"] .pc-iq-off,
+:root[data-layout="mihrab"] .pc-adj {
+  margin-inline-start: 0;
+}
+
+:root[data-layout="mihrab"] .pc-icon {
+  border-radius: 50%;
+}
+
+:root[data-layout="hud_command"] .pc-icon {
+  border-radius: 3px;
+}
+
+:root[data-layout="hud_command"] .pc-num,
+:root[data-layout="hud_command"] .pc-iq-time,
+:root[data-layout="hud_command"] .tl-time,
+:root[data-layout="hud_command"] .hero-chip {
+  font-family: Consolas, "Cascadia Mono", monospace;
+}
+
+:root[data-layout="hud_command"] .tl-rail,
+:root[data-layout="hud_command"] .tl-fill {
+  border-radius: 1px;
+}
+
+:root[data-layout="hud_command"] .tl-dot {
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+:root[data-layout="hud_command"] .hero-pattern {
+  opacity: 0.05;
+}
+
+:root[data-layout="liquid_glass"] .content-scroll {
+  background: none;
+}
+
+:root[data-layout="liquid_glass"] .pc-icon {
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-layout="liquid_glass"] .hero-chip,
+:root[data-layout="liquid_glass"] .tl-now-pill {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-edge);
+}
+
+:root[data-layout="liquid_glass"] .tl-now {
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+:root[data-layout="liquid_glass"] .monitor-picker {
+  background:
+    linear-gradient(135deg, rgb(var(--accent-rgb) / 0.3), rgba(56, 189, 248, 0.2)),
+    var(--bg);
+}
+
+/* ---------- Final refinements ---------- */
+.pc-iq-time {
+  direction: rtl;
+}
+
+:root[data-layout="mihrab"] .nav-item {
+  padding: 6px 11px;
+  font-size: 12px;
+  gap: 6px;
+}
+
+:root[data-layout="mihrab"] .nav-list {
+  gap: 4px;
+}

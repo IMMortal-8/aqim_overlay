@@ -137,6 +137,8 @@ def _serialize_snapshot(
         "seconds_to_next_adhan": snap.seconds_to_next_adhan,
         "sunrise_12": _format_time_12h(snap.sunrise),
         "sunrise_24": snap.sunrise.strftime("%H:%M") if snap.sunrise else "--:--",
+        "now_24": now.strftime("%H:%M"),
+        "now_12": _format_time_12h(now),
         "entries": entries,
     }
 
