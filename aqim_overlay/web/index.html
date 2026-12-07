@@ -770,23 +770,31 @@
           </svg>
         </div>
         <h1 id="onboarding-title">أهلاً بك في أَقِمْ</h1>
-        <p class="ob-lead">رفيقك الذكي لمواقيت الصلاة أثناء اللعب أو العمل على الكمبيوتر — أنيق، خفيف، ولا يخرجك من لعبتك أبداً.</p>
+        <p class="ob-lead">رفيقك الذكي لمواقيت الصلاة أثناء اللعب أو العمل — مفتوح المصدر، أنيق، وقابل للتخصيص بالكامل.</p>
         <div class="ob-features">
           <div class="ob-feature">
-            <strong>🎮 لا يسرق التحكم</strong>
-            <span>شفاف لنقرات الماوس ولا يأخذ التركيز من اللعبة.</span>
+            <strong>🎮 لا يسرق التحكم + 8 أشكال للأوفرلاي</strong>
+            <span>شفاف للماوس ببطاقات دائرية وتكتيكية و Dynamic Island.</span>
           </div>
           <div class="ob-feature">
-            <strong>🕌 مخصّص لمسجدك</strong>
-            <span>عدّل وقت الأذان ومدة الإقامة لكل صلاة بالدقيقة.</span>
+            <strong>🎨 4 ستايلات كاملة + زجاج أبل</strong>
+            <span>الكلاسيكي، المحراب الدائري، لوحة قيمنق، و Liquid Glass.</span>
           </div>
           <div class="ob-feature">
-            <strong>⚡ ذكي ويعمل أوفلاين</strong>
-            <span>يظهر فقط عند الحاجة ويعمل حتى لو انقطع الإنترنت.</span>
+            <strong>🌍 السعودية، أمريكا والعالم + DST</strong>
+            <span>69+ مدينة، بحث عالمي، وتحديد تلقائي عبر الشبكة.</span>
           </div>
           <div class="ob-feature">
-            <strong>🔄 تحديث عن بعد</strong>
-            <span>يصلك كل جديد تلقائياً بضغطة زر مع حفظ إعداداتك.</span>
+            <strong>🕌 مخصّص لمسجدك + آيات وأحاديث</strong>
+            <span>عدّل دقائق الأذان والإقامة مع آيات وأحاديث صحيحة.</span>
+          </div>
+          <div class="ob-feature">
+            <strong>🎛️ دعم Stream Deck / Mirabox N4</strong>
+            <span>اعرض العدّاد مباشرة على أزرار جهازك بضغطة زر.</span>
+          </div>
+          <div class="ob-feature">
+            <strong>⌨️ اختصارات مخصصة + تحديث عن بعد</strong>
+            <span>اختر أي زر يناسبك، مع تحديث تلقائي يحفظ إعداداتك.</span>
           </div>
         </div>
       </div>
@@ -824,28 +832,34 @@
         </div>
       </div>
 
-      <!-- Step 3: Ready & Shortcuts -->
+      <!-- Step 3: Ready, Style & Shortcuts -->
       <div class="ob-step" data-step="3">
-        <h2>جاهز للانطلاق!</h2>
-        <p class="ob-lead">اختر وضع الأوفرلاي المفضل وتذكّر الاختصارات السريعة داخل الألعاب:</p>
+        <h2>اختر ستايلك وجاهز للانطلاق!</h2>
+        <p class="ob-lead">جرّب ستايل الواجهة اللي يناسب ذوقك، ويمكنك تخصيص الأزرار وباقي الأشكال بأي وقت من الإعدادات:</p>
+        <div class="chip-selector" id="ob-layout-chips" style="justify-content:center; margin-bottom:12px;">
+          <button type="button" class="chip active" data-ob-layout="classic">الكلاسيكي</button>
+          <button type="button" class="chip" data-ob-layout="mihrab">المحراب الدائري</button>
+          <button type="button" class="chip" data-ob-layout="hud_command">لوحة قيمنق (HUD)</button>
+          <button type="button" class="chip" data-ob-layout="liquid_glass">زجاج أبل (Liquid Glass)</button>
+        </div>
         <div class="option-cards compact" id="ob-mode-cards">
           <button type="button" class="option-card selected" data-ob-mode="smart">
             <strong>الوضع الذكي (موصى به)</strong>
             <span>يظهر قبل الأذان والإقامة ويختفي باقي الوقت.</span>
           </button>
           <button type="button" class="option-card" data-ob-mode="always_pill">
-            <strong>شريط مصغّر دائم</strong>
+            <strong>شريط مصغّر دائم (4 أشكال)</strong>
             <span>عدّاد صغير في الزاوية طوال الوقت.</span>
           </button>
         </div>
         <div class="shortcut-list mt-12">
           <div class="shortcut-item">
-            <span>إظهار / إخفاء الأوفرلاي</span>
-            <kbd>Ctrl + Alt + P</kbd>
+            <span>إظهار / إخفاء الأوفرلاي (قابل للتغيير)</span>
+            <kbd id="ob-hk-toggle">Ctrl + Alt + P</kbd>
           </div>
           <div class="shortcut-item">
-            <span>صليت / إخفاء التنبيه الحالي</span>
-            <kbd>Ctrl + Alt + S</kbd>
+            <span>صليت / إخفاء التنبيه (قابل للتغيير)</span>
+            <kbd id="ob-hk-dismiss">Ctrl + Alt + S</kbd>
           </div>
         </div>
         <button type="button" class="btn-secondary btn-sm mt-12" id="ob-test-overlay">جرّب ظهور الأوفرلاي الآن</button>

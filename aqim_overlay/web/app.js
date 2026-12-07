@@ -33,6 +33,7 @@
     obCityKey: "al_ahsa",
     obIqamahPreset: "saudi",
     obDisplayMode: "smart",
+    obLayout: "classic",
     latestUpdate: null,
   };
 
@@ -554,6 +555,16 @@
     state.obStep = 0;
     state.obCityKey = (state.config && state.config.city_key) || "al_ahsa";
     state.obDisplayMode = (state.config && state.config.display_mode) || "smart";
+    state.obLayout = (state.config && state.config.ui_layout) || "classic";
+    $$("#ob-layout-chips .chip").forEach((c) =>
+      c.classList.toggle("active", c.dataset.obLayout === state.obLayout)
+    );
+    if ($("#ob-hk-toggle")) {
+      $("#ob-hk-toggle").textContent = (state.config && state.config.hotkey_toggle) || "Ctrl+Alt+P";
+    }
+    if ($("#ob-hk-dismiss")) {
+      $("#ob-hk-dismiss").textContent = (state.config && state.config.hotkey_dismiss) || "Ctrl+Alt+S";
+    }
     renderOnboardingCities("");
     updateOnboardingStepUI();
     const dlg = $("#onboarding-dialog");
@@ -569,6 +580,7 @@
           use_custom_coords: false,
           iqamah_offsets: { ...IQAMAH_PRESETS[state.obIqamahPreset] },
           display_mode: state.obDisplayMode,
+          ui_layout: state.obLayout,
           onboarding_completed: true,
         },
         "أهلاً بك في أَقِمْ! تم حفظ إعداداتك بنجاح."
@@ -1027,6 +1039,13 @@
       btn.addEventListener("click", () => {
         state.obIqamahPreset = btn.dataset.obPreset;
         $$("#ob-mosque-presets .option-card").forEach((c) => c.classList.toggle("selected", c === btn));
+      })
+    );
+    $$("#ob-layout-chips .chip").forEach((chip) =>
+      chip.addEventListener("click", () => {
+        state.obLayout = chip.dataset.obLayout;
+        $$("#ob-layout-chips .chip").forEach((c) => c.classList.toggle("active", c === chip));
+        document.documentElement.setAttribute("data-layout", state.obLayout);
       })
     );
     $$("#ob-mode-cards .option-card").forEach((btn) =>
