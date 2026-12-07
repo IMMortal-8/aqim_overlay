@@ -15,7 +15,7 @@ from PySide6.QtGui import QColor, QDesktopServices, QGuiApplication
 from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineCore import QWebEngineSettings
 from PySide6.QtWebEngineWidgets import QWebEngineView
-from PySide6.QtWidgets import QMainWindow
+from PySide6.QtWidgets import QFileDialog, QMainWindow
 
 from aqim_overlay.config import (
     ASSETS_DIR,
@@ -80,22 +80,34 @@ def _format_gregorian_ar(dt: datetime) -> str:
     return f"{wd}، {dt.day} {mo} {dt.year}"
 
 
+def _format_time_display(dt: Optional[datetime], time_format: str = "12h") -> str:
+    if dt is None:
+        return "--:--"
+    if time_format == "24h":
+        return dt.strftime("%H:%M")
+    return _format_time_12h(dt)
+
+
 def _serialize_snapshot(
     snap: Optional[PrayerSnapshot],
     source_label: str,
     city_name: str,
     config: AppConfig,
+    prayed_today: Optional[set[str]] = None,
 ) -> dict:
     now = snap.now if snap else datetime.now()
+    tf = getattr(config, "time_format", "12h")
+    hijri_adj = int(getattr(config, "hijri_adjustment", 0))
     if snap is None:
         return {
             "ready": False,
             "city_name": city_name,
             "source_label": source_label,
-            "hijri_date": format_hijri_date_ar(now.date()),
+            "hijri_date": format_hijri_date_ar(now.date(), hijri_adj),
             "gregorian_date": _format_gregorian_ar(now),
         }
 
+    prayed_set = prayed_today or set()
     entries = []
     for entry in snap.today_entries:
         is_passed = now > entry.iqamah
@@ -105,13 +117,14 @@ def _serialize_snapshot(
                 "key": entry.key,
                 "name_ar": entry.name_ar,
                 "adhan_24": entry.adhan.strftime("%H:%M"),
-                "adhan_12": _format_time_12h(entry.adhan),
+                "adhan_12": _format_time_display(entry.adhan, tf),
                 "iqamah_24": entry.iqamah.strftime("%H:%M"),
-                "iqamah_12": _format_time_12h(entry.iqamah),
+                "iqamah_12": _format_time_display(entry.iqamah, tf),
                 "adjustment": int(config.time_adjustments.get(entry.key, 0)),
                 "iqamah_offset": int(config.iqamah_offsets.get(entry.key, 20)),
                 "is_passed": is_passed,
                 "is_active": is_active,
+                "is_prayed": entry.key in prayed_set,
             }
         )
 
@@ -119,7 +132,7 @@ def _serialize_snapshot(
         "ready": True,
         "city_name": city_name,
         "source_label": source_label,
-        "hijri_date": format_hijri_date_ar(now.date()),
+        "hijri_date": format_hijri_date_ar(now.date(), hijri_adj),
         "gregorian_date": _format_gregorian_ar(now),
         "phase": snap.phase,
         "urgency": snap.urgency,
@@ -135,10 +148,10 @@ def _serialize_snapshot(
         "next_adhan_prayer": snap.next_adhan_prayer,
         "next_adhan_ar": snap.next_adhan_ar,
         "seconds_to_next_adhan": snap.seconds_to_next_adhan,
-        "sunrise_12": _format_time_12h(snap.sunrise),
+        "sunrise_12": _format_time_display(snap.sunrise, tf),
         "sunrise_24": snap.sunrise.strftime("%H:%M") if snap.sunrise else "--:--",
         "now_24": now.strftime("%H:%M"),
-        "now_12": _format_time_12h(now),
+        "now_12": _format_time_display(now, tf),
         "entries": entries,
     }
 
@@ -237,8 +250,14 @@ class WebBridge(QObject):
         thread.start()
         return thread
 
-    def push_snapshot(self, snap: PrayerSnapshot, source_label: str, city_name: str) -> None:
-        payload = _serialize_snapshot(snap, source_label, city_name, self._config)
+    def push_snapshot(
+        self,
+        snap: PrayerSnapshot,
+        source_label: str,
+        city_name: str,
+        prayed_today: Optional[set[str]] = None,
+    ) -> None:
+        payload = _serialize_snapshot(snap, source_label, city_name, self._config, prayed_today)
         self._last_snapshot_payload = payload
         self.snapshotUpdated.emit(json.dumps(payload, ensure_ascii=False))
 
@@ -563,6 +582,53 @@ class WebBridge(QObject):
             ensure_ascii=False,
         )
 
+    @Slot(result=str)
+    def exportConfig(self) -> str:
+        parent_widget = self.parent() if isinstance(self.parent(), QMainWindow) else None
+        file_path, _ = QFileDialog.getSaveFileName(
+            parent_widget,
+            "تصدير نسخة احتياطية من إعدادات أَقِمْ",
+            "aqim_settings_backup.json",
+            "JSON Files (*.json)",
+        )
+        if not file_path:
+            return json.dumps({"ok": False, "cancelled": True}, ensure_ascii=False)
+        try:
+            self._config.save(Path(file_path))
+            return json.dumps(
+                {"ok": True, "message": "تم تصدير النسخة الاحتياطية من إعداداتك بنجاح!"},
+                ensure_ascii=False,
+            )
+        except Exception as exc:
+            return json.dumps({"ok": False, "message": f"فشل التصدير: {exc}"}, ensure_ascii=False)
+
+    @Slot(result=str)
+    def importConfig(self) -> str:
+        parent_widget = self.parent() if isinstance(self.parent(), QMainWindow) else None
+        file_path, _ = QFileDialog.getOpenFileName(
+            parent_widget,
+            "استيراد إعدادات أَقِمْ",
+            "",
+            "JSON Files (*.json)",
+        )
+        if not file_path:
+            return json.dumps({"ok": False, "cancelled": True}, ensure_ascii=False)
+        try:
+            raw = Path(file_path).read_text(encoding="utf-8")
+            res = json.loads(self.saveConfig(raw))
+            if res.get("ok"):
+                return json.dumps(
+                    {
+                        "ok": True,
+                        "config": res.get("config"),
+                        "message": "تم استيراد إعداداتك وتطبيقها بنجاح!",
+                    },
+                    ensure_ascii=False,
+                )
+            return json.dumps({"ok": False, "message": "ملف الإعدادات غير صالح."}, ensure_ascii=False)
+        except Exception as exc:
+            return json.dumps({"ok": False, "message": f"فشل الاستيراد: {exc}"}, ensure_ascii=False)
+
     @Slot()
     def quitApp(self) -> None:
         self.quit_requested.emit()
@@ -612,8 +678,14 @@ class WebMainWindow(QMainWindow):
     def load_from_config(self) -> None:
         self.bridge.push_config()
 
-    def update_snapshot(self, snap: PrayerSnapshot, source_label: str, city_name: str) -> None:
-        self.bridge.push_snapshot(snap, source_label, city_name)
+    def update_snapshot(
+        self,
+        snap: PrayerSnapshot,
+        source_label: str,
+        city_name: str,
+        prayed_today: Optional[set[str]] = None,
+    ) -> None:
+        self.bridge.push_snapshot(snap, source_label, city_name, prayed_today)
 
     def trigger_auto_update_check(self) -> None:
         if self._config.auto_check_updates and self._config.update_manifest_url.strip():

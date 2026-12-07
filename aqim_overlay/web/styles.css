@@ -3336,3 +3336,24 @@ input[type="checkbox"][switch].aqim-switch.fallback-switch:checked::after {
 :root[data-layout="mihrab"] .nav-list {
   gap: 4px;
 }
+
+/* ---------- Mosque RTL time & stepper direction fix + 2-col segmented ---------- */
+.mosque-control-time {
+  direction: rtl;
+  unicode-bidi: isolate;
+  text-align: start;
+}
+
+.stepper-val {
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+.segmented.segmented-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.prayer-card.prayed .prayer-tag {
+  background: var(--accent-soft);
+  color: var(--accent);
+}

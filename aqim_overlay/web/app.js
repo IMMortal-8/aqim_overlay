@@ -199,10 +199,17 @@
     for (const entry of snap.entries || []) {
       const card = document.createElement("div");
       card.className = "prayer-card";
+      if (entry.is_prayed) card.classList.add("prayed");
       if (entry.is_active) card.classList.add("active");
       else if (entry.is_passed) card.classList.add("passed");
 
-      const statusText = entry.is_active ? "القادمة" : entry.is_passed ? "مضت" : "لاحقاً";
+      const statusText = entry.is_prayed
+        ? "✓ صليتها"
+        : entry.is_active
+        ? "القادمة"
+        : entry.is_passed
+        ? "مضت"
+        : "لاحقاً";
       const adjBadge =
         entry.adjustment !== 0
           ? `<span class="pc-adj" title="تعديل الأذان">${entry.adjustment > 0 ? "+" : "−"}${Math.abs(entry.adjustment)}د</span>`
@@ -493,6 +500,8 @@
     $("#input-custom-tz").value = cfg.custom_tz_offset;
     $("#custom-coords-fields").style.opacity = cfg.use_custom_coords ? "1" : "0.55";
     $("#select-calc-method").value = cfg.calc_method;
+    $("#select-asr-madhab").value = cfg.asr_madhab || "shafi";
+    $("#select-hijri-adj").value = String(cfg.hijri_adjustment ?? 0);
     $("#chk-use-online").checked = !!cfg.use_online_api;
 
     // Mosque tab
@@ -566,15 +575,25 @@
     $("#val-sticky").textContent = `${cfg.sticky_last_minutes} دقائق`;
     $("#range-toast").value = cfg.toast_duration_sec;
     $("#val-toast").textContent = `${cfg.toast_duration_sec} ثانية`;
+    $("#select-friday-early").value = String(cfg.friday_early_minutes ?? 30);
 
     $$("#tone-cards .option-card").forEach((el) =>
       el.classList.toggle("selected", el.dataset.tone === cfg.message_tone)
     );
     $("#chk-sound-enabled").checked = !!cfg.sound_enabled;
+    const vol = Number(cfg.sound_volume ?? 80);
+    $("#range-sound-vol").value = vol;
+    $("#val-sound-vol").textContent = `${vol}%`;
+    $$("#sound-profile-segmented button").forEach((el) =>
+      el.classList.toggle("selected", el.dataset.soundProfile === (cfg.sound_profile || "soft"))
+    );
 
     // Updates & app settings tab
     $$("#ui-theme-segmented button").forEach((el) =>
       el.classList.toggle("selected", el.dataset.uiTheme === (cfg.ui_theme || "dark"))
+    );
+    $$("#time-format-segmented button").forEach((el) =>
+      el.classList.toggle("selected", el.dataset.timeFormat === (cfg.time_format || "12h"))
     );
     $$("#skin-picker .skin-card").forEach((el) =>
       el.classList.toggle("selected", el.dataset.skin === (cfg.ui_skin || "emerald"))
@@ -714,7 +733,12 @@
         installBtn.disabled = !evt.download_url;
         $("#update-latest-version").textContent = `الإصدار الجديد: v${evt.latest_version}`;
         $("#update-published-at").textContent = evt.published_at || "";
-        $("#update-changelog").textContent = evt.changelog || "تحسينات عامة وإصلاحات.";
+        const cleanNotes = (evt.changelog || "تحسينات عامة وإصلاحات.")
+          .replace(/^#{1,6}\s*/gm, "")
+          .replace(/\*\*(.*?)\*\*/g, "$1")
+          .replace(/`([^`]+)`/g, "$1")
+          .trim();
+        $("#update-changelog").textContent = cleanNotes;
         if (evt.release_url) {
           openRelBtn.classList.remove("hidden");
         } else {
@@ -754,7 +778,7 @@
     $("#btn-dismiss-prayer").addEventListener("click", () => {
       if (bridge) {
         bridge.dismissCurrent();
-        showToast("تقبّل الله! تم إخفاء تنبيه الصلاة الحالية.");
+        showToast("تقبّل الله 🤲 أستغفر الله (×3) — اللهم أنت السلام ومنك السلام");
       }
     });
 
@@ -828,6 +852,12 @@
 
     $("#select-calc-method").addEventListener("change", (e) => {
       persistConfig({ calc_method: e.target.value }, "تم تحديث طريقة الحساب");
+    });
+    $("#select-asr-madhab").addEventListener("change", (e) => {
+      persistConfig({ asr_madhab: e.target.value }, "تم تحديث مذهب وقت العصر");
+    });
+    $("#select-hijri-adj").addEventListener("change", (e) => {
+      persistConfig({ hijri_adjustment: parseInt(e.target.value, 10) || 0 }, "تم تعديل التاريخ الهجري");
     });
     $("#chk-use-online").addEventListener("change", (e) => {
       persistConfig({ use_online_api: e.target.checked });
@@ -935,12 +965,27 @@
     $("#range-toast").addEventListener("change", (e) => {
       persistConfig({ toast_duration_sec: Number(e.target.value) });
     });
+    $("#select-friday-early").addEventListener("change", (e) => {
+      persistConfig({ friday_early_minutes: parseInt(e.target.value, 10) || 0 }, "تم حفظ إعداد تنبيه صلاة الجمعة");
+    });
     $$("#tone-cards .option-card").forEach((btn) =>
       btn.addEventListener("click", () => persistConfig({ message_tone: btn.dataset.tone }))
     );
     $("#chk-sound-enabled").addEventListener("change", (e) => {
       persistConfig({ sound_enabled: e.target.checked });
     });
+    $("#range-sound-vol").addEventListener("input", (e) => {
+      $("#val-sound-vol").textContent = `${e.target.value}%`;
+    });
+    $("#range-sound-vol").addEventListener("change", (e) => {
+      persistConfig({ sound_volume: Number(e.target.value) });
+    });
+    $$("#sound-profile-segmented button").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        persistConfig({ sound_profile: btn.dataset.soundProfile });
+        if (bridge) setTimeout(() => bridge.testSound(false), 120);
+      })
+    );
     $("#btn-test-gentle").addEventListener("click", () => bridge && bridge.testSound(false));
     $("#btn-test-urgent").addEventListener("click", () => bridge && bridge.testSound(true));
 
@@ -948,6 +993,44 @@
     $$("#ui-theme-segmented button").forEach((btn) =>
       btn.addEventListener("click", () => persistConfig({ ui_theme: btn.dataset.uiTheme }))
     );
+    $$("#time-format-segmented button").forEach((btn) =>
+      btn.addEventListener("click", () => persistConfig({ time_format: btn.dataset.timeFormat }, "تم تغيير نظام عرض الوقت"))
+    );
+    $("#btn-export-config").addEventListener("click", () => {
+      if (!bridge) return;
+      bridge.exportConfig((jsonStr) => {
+        try {
+          const res = JSON.parse(jsonStr);
+          if (!res.cancelled) showToast(res.message || "تم التصدير", !res.ok);
+        } catch (_) {}
+      });
+    });
+    $("#btn-import-config").addEventListener("click", () => {
+      if (!bridge) return;
+      bridge.importConfig((jsonStr) => {
+        try {
+          const res = JSON.parse(jsonStr);
+          if (!res.cancelled) {
+            if (res.ok && res.config) {
+              state.config = res.config;
+              renderConfigBoundControls();
+            }
+            showToast(res.message || "تم الاستيراد", !res.ok);
+          }
+        } catch (_) {}
+      });
+    });
+    $("#btn-copy-obs-url").addEventListener("click", () => {
+      const inp = $("#input-obs-url");
+      if (!inp) return;
+      inp.select();
+      try {
+        navigator.clipboard.writeText(inp.value);
+      } catch (_) {
+        document.execCommand("copy");
+      }
+      showToast("تم نسخ رابط OBS البث المباشر!");
+    });
     $$("#skin-picker .skin-card").forEach((btn) =>
       btn.addEventListener("click", () => persistConfig({ ui_skin: btn.dataset.skin }, "تم تغيير ثيم التطبيق"))
     );

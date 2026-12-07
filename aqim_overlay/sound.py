@@ -1,11 +1,12 @@
-"""Soft synthesized audio chimes for Aqim Overlay (non-blocking Windows playback)."""
+"""Soft synthesized audio chimes with real volume scaling and 3 sound profiles."""
 
 from __future__ import annotations
 
 import math
-import struct
-import wave
 from pathlib import Path
+import struct
+import tempfile
+import wave
 
 from aqim_overlay.config import ASSETS_DIR
 
@@ -17,12 +18,28 @@ except ImportError:
 GENTLE_CHIME_PATH = ASSETS_DIR / "gentle_chime.wav"
 URGENT_CHIME_PATH = ASSETS_DIR / "urgent_chime.wav"
 
+_PROFILES: dict[str, dict[str, list[tuple[float, float, float]]]] = {
+    "soft": {
+        "gentle": [(523.25, 0.0, 0.55), (783.99, 0.18, 0.75)],
+        "urgent": [(659.25, 0.0, 0.35), (783.99, 0.14, 0.35), (987.77, 0.28, 0.65)],
+    },
+    "crystal": {
+        "gentle": [(880.0, 0.0, 0.45), (1174.66, 0.14, 0.65)],
+        "urgent": [(1046.5, 0.0, 0.3), (1318.51, 0.12, 0.3), (1567.98, 0.24, 0.55)],
+    },
+    "deep": {
+        "gentle": [(392.0, 0.0, 0.7), (523.25, 0.22, 0.85)],
+        "urgent": [(440.0, 0.0, 0.45), (523.25, 0.18, 0.45), (659.25, 0.36, 0.75)],
+    },
+}
 
-def _synthesize_chime(path: Path, notes_hz: list[tuple[float, float, float]]) -> None:
-    """Generate a soft harmonic chime WAV file at `path`.
 
-    notes_hz: list of (frequency_hz, start_sec, duration_sec)
-    """
+def _synthesize_chime(
+    path: Path,
+    notes_hz: list[tuple[float, float, float]],
+    gain: float = 0.28,
+) -> None:
+    """Generate a soft harmonic chime WAV file at `path`."""
     sample_rate = 44100
     total_sec = max(start + dur for _, start, dur in notes_hz) + 0.15
     total_samples = int(sample_rate * total_sec)
@@ -36,17 +53,15 @@ def _synthesize_chime(path: Path, notes_hz: list[tuple[float, float, float]]) ->
             if idx >= total_samples:
                 break
             t = i / sample_rate
-            # Smooth attack + exponential decay envelope
             attack = min(1.0, t / 0.025)
             decay = math.exp(-4.2 * (t / dur_sec))
             env = attack * decay
-            # Soft fundamental + gentle 2nd & 3rd overtones
             sample = (
                 0.70 * math.sin(2.0 * math.pi * freq * t)
                 + 0.22 * math.sin(2.0 * math.pi * (freq * 2.0) * t)
                 + 0.08 * math.sin(2.0 * math.pi * (freq * 3.0) * t)
             )
-            buf[idx] += 0.28 * env * sample
+            buf[idx] += gain * env * sample
 
     path.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(path), "wb") as wf:
@@ -61,35 +76,35 @@ def _synthesize_chime(path: Path, notes_hz: list[tuple[float, float, float]]) ->
 
 
 def ensure_chimes() -> None:
-    """Create chime WAV files on disk if missing."""
-    if not GENTLE_CHIME_PATH.exists():
-        # Warm peaceful two-note interval (C5 -> G5)
-        _synthesize_chime(
-            GENTLE_CHIME_PATH,
-            [
-                (523.25, 0.0, 0.55),
-                (783.99, 0.18, 0.75),
-            ],
-        )
-    if not URGENT_CHIME_PATH.exists():
-        # Crisp three-note alert (E5 -> G5 -> B5)
-        _synthesize_chime(
-            URGENT_CHIME_PATH,
-            [
-                (659.25, 0.0, 0.35),
-                (783.99, 0.14, 0.35),
-                (987.77, 0.28, 0.65),
-            ],
-        )
-
-
-def play_chime(urgent: bool = False) -> None:
-    """Play chime asynchronously without stealing focus or blocking UI."""
+    """Create default chime WAV files on disk if missing."""
     try:
-        ensure_chimes()
+        if not GENTLE_CHIME_PATH.exists():
+            _synthesize_chime(GENTLE_CHIME_PATH, _PROFILES["soft"]["gentle"])
+        if not URGENT_CHIME_PATH.exists():
+            _synthesize_chime(URGENT_CHIME_PATH, _PROFILES["soft"]["urgent"])
+    except OSError:
+        pass
+
+
+def play_chime(
+    urgent: bool = False,
+    volume: int = 80,
+    profile: str = "soft",
+) -> None:
+    """Play chime asynchronously with real volume scaling & sound profile."""
+    try:
         if winsound is None:
             return
-        target = URGENT_CHIME_PATH if urgent else GENTLE_CHIME_PATH
-        winsound.PlaySound(str(target), winsound.SND_FILENAME | winsound.SND_ASYNC)
+        prof = profile if profile in _PROFILES else "soft"
+        vol = max(10, min(100, int(volume)))
+        kind = "urgent" if urgent else "gentle"
+
+        # Cache scaled WAV in temp dir so frozen read-only installs work seamlessly
+        cache_dir = Path(tempfile.gettempdir()) / "aqim_overlay_chimes"
+        wav_path = cache_dir / f"{prof}_{kind}_{vol}.wav"
+        if not wav_path.exists():
+            gain = 0.36 * (vol / 100.0)
+            _synthesize_chime(wav_path, _PROFILES[prof][kind], gain=gain)
+        winsound.PlaySound(str(wav_path), winsound.SND_FILENAME | winsound.SND_ASYNC)
     except Exception:
         pass

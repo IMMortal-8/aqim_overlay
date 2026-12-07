@@ -189,6 +189,10 @@ class AppConfig:
     custom_tz_offset: float = 3.0
     custom_tz_name: str = ""
     calc_method: str = "umm_al_qura"
+    asr_madhab: str = "shafi"  # "shafi" (Jumhoor, 1x shadow) | "hanafi" (2x shadow)
+    hijri_adjustment: int = 0  # -2 .. +2 days
+    time_format: str = "12h"  # "12h" | "24h"
+    friday_early_minutes: int = 30  # Early Jumu'ah reminder on Fridays (0 = off)
     use_online_api: bool = True
     time_adjustments: Dict[str, int] = field(default_factory=_default_adjustments)
 
@@ -221,6 +225,8 @@ class AppConfig:
 
     # Audio, UI & startup
     sound_enabled: bool = True
+    sound_volume: int = 80  # 10 .. 100
+    sound_profile: str = "soft"  # "soft" | "crystal" | "deep"
     start_minimized: bool = False
     startup_with_windows: bool = False
     ui_theme: str = "dark"  # "dark" | "light" | "system"
@@ -286,6 +292,15 @@ class AppConfig:
             data["card_style"] = "classic"
         if data.get("pill_style") not in ("capsule", "compact_orb", "hud_bar", "floating_text"):
             data["pill_style"] = "capsule"
+        if data.get("asr_madhab") not in ("shafi", "hanafi"):
+            data["asr_madhab"] = "shafi"
+        if data.get("time_format") not in ("12h", "24h"):
+            data["time_format"] = "12h"
+        if data.get("sound_profile") not in ("soft", "crystal", "deep"):
+            data["sound_profile"] = "soft"
+        data["hijri_adjustment"] = max(-2, min(2, int(data.get("hijri_adjustment", 0))))
+        data["friday_early_minutes"] = max(0, min(90, int(data.get("friday_early_minutes", 30))))
+        data["sound_volume"] = max(10, min(100, int(data.get("sound_volume", 80))))
         data["opacity"] = max(0.45, min(1.0, float(data["opacity"])))
         data["toast_duration_sec"] = max(4, min(60, int(data["toast_duration_sec"])))
         data["sticky_last_minutes"] = max(0, min(20, int(data["sticky_last_minutes"])))
@@ -344,6 +359,9 @@ PRAYER_REMINDERS_QUOTES: Dict[str, List[str]] = {
 
 
 def _pick_quote(stage: str, prayer_ar: str) -> str:
+    # Special authentic Hadith for Jumu'ah (Friday)
+    if prayer_ar == "الجمعة":
+        return "يوم الجمعة — لا تنسَ التبكير وقراءة سورة الكهف والصلاة على النبي ﷺ"
     # Special authentic Hadith for Fajr & Asr (البردين)
     if prayer_ar in ("الفجر", "العصر") and stage in ("pre_adhan", "idle"):
         return "قال ﷺ: «مَنْ صَلَّى البَرْدَيْنِ دَخَلَ الجَنَّةَ»"

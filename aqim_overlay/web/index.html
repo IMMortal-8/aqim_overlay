@@ -258,6 +258,25 @@
                   <span>طريقة حساب المواقيت</span>
                   <select id="select-calc-method"></select>
                 </label>
+                <div class="two-col-inline">
+                  <label class="field">
+                    <span>مذهب وقت العصر</span>
+                    <select id="select-asr-madhab">
+                      <option value="shafi">الجمهور (السعودية / الشافعي / الحنبلي)</option>
+                      <option value="hanafi">المذهب الحنفي (العصر المتأخر)</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>تعديل التاريخ الهجري</span>
+                    <select id="select-hijri-adj">
+                      <option value="-2">-2 يوم</option>
+                      <option value="-1">-1 يوم</option>
+                      <option value="0">0 (تلقائي)</option>
+                      <option value="1">+1 يوم</option>
+                      <option value="2">+2 يوم</option>
+                    </select>
+                  </label>
+                </div>
                 <label class="switch-row">
                   <div>
                     <strong>المزامنة عبر الإنترنت (Aladhan API)</strong>
@@ -520,6 +539,17 @@
                   </div>
                   <input type="range" id="range-toast" min="4" max="60" value="12">
                 </div>
+
+                <label class="field">
+                  <span>تنبيه مبكر لصلاة الجمعة (التبكير وسورة الكهف)</span>
+                  <select id="select-friday-early">
+                    <option value="0">إيقاف</option>
+                    <option value="15">قبل الأذان بـ 15 دقيقة</option>
+                    <option value="30">قبل الأذان بـ 30 دقيقة (موصى به)</option>
+                    <option value="45">قبل الأذان بـ 45 دقيقة</option>
+                    <option value="60">قبل الأذان بساعة</option>
+                  </select>
+                </label>
               </div>
             </div>
 
@@ -549,6 +579,23 @@
                 </div>
                 <input type="checkbox" switch id="chk-sound-enabled" class="aqim-switch">
               </label>
+
+              <div class="range-field mt-12">
+                <div class="range-head">
+                  <label for="range-sound-vol">مستوى صوت التنبيه</label>
+                  <span id="val-sound-vol">80%</span>
+                </div>
+                <input type="range" id="range-sound-vol" min="10" max="100" step="5" value="80">
+              </div>
+
+              <div class="field mt-12">
+                <span>نوع النغمة الصوتية</span>
+                <div class="segmented" id="sound-profile-segmented">
+                  <button type="button" data-sound-profile="soft">ناعم هادئ</button>
+                  <button type="button" data-sound-profile="crystal">كريستال</button>
+                  <button type="button" data-sound-profile="deep">رنين عميق</button>
+                </div>
+              </div>
 
               <div class="sound-test-row mt-16">
                 <button type="button" class="btn-secondary btn-sm" id="btn-test-gentle">🔊 تجربة النغمة الهادئة</button>
@@ -682,6 +729,13 @@
                     <button type="button" data-ui-theme="system">تلقائي</button>
                   </div>
                 </div>
+                <div class="field">
+                  <span>نظام عرض الوقت</span>
+                  <div class="segmented segmented-2" id="time-format-segmented">
+                    <button type="button" data-time-format="12h">12 ساعة (ص/م)</button>
+                    <button type="button" data-time-format="24h">24 ساعة</button>
+                  </div>
+                </div>
                 <label class="switch-row">
                   <div>
                     <strong>البدء مصغّراً في شريط المهام</strong>
@@ -717,8 +771,10 @@
               </div>
               <div class="divider"></div>
               <div class="danger-actions">
+                <button type="button" class="btn-secondary btn-sm" id="btn-export-config">تصدير نسخة احتياطية</button>
+                <button type="button" class="btn-secondary btn-sm" id="btn-import-config">استيراد إعدادات</button>
                 <button type="button" class="btn-secondary btn-sm" id="btn-replay-onboarding">إعادة الجولة التعريفية</button>
-                <button type="button" class="btn-danger-ghost btn-sm" id="btn-open-reset-dialog">استعادة الإعدادات الافتراضية</button>
+                <button type="button" class="btn-danger-ghost btn-sm" id="btn-open-reset-dialog">استعادة الافتراضي</button>
               </div>
             </div>
           </div>
@@ -760,6 +816,15 @@
             <div class="sd-guide-figure">
               <img src="streamdock_guide.jpg" alt="شرح إضافة أَقِمْ داخل برنامج Stream Dock" />
               <span class="muted small">مثال حي لشكل زر «أَقِمْ» ومكانه في القائمة الجانبية داخل برنامج Mirabox Stream Dock</span>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <h3>🎬 للستريمرز — رابط البث المباشر (OBS / Streamlabs)</h3>
+            <p class="muted small" style="margin:0 0 10px;">أضف الرابط التالي كـ <strong>Browser Source</strong> في OBS (الأبعاد المقترحة: <code>360 × 150</code>) لإظهار تنبيهات الصلاة للمتابعين في بثّك بخلفية شفافة!</p>
+            <div class="inline-input-btn">
+              <input type="text" id="input-obs-url" dir="ltr" value="http://127.0.0.1:47821/overlay" readonly>
+              <button type="button" class="btn-secondary btn-sm" id="btn-copy-obs-url">نسخ الرابط</button>
             </div>
           </div>
         </section>

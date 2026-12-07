@@ -108,7 +108,13 @@ class AqimController(QObject):
         self.settings.test_preview_requested.connect(self._on_test_preview)
         self.settings.dismiss_current_requested.connect(self._dismiss_current)
         self.settings.refresh_times_requested.connect(self._refresh_times_async)
-        self.settings.test_sound_requested.connect(lambda urgent: play_chime(urgent=urgent))
+        self.settings.test_sound_requested.connect(
+            lambda urgent: play_chime(
+                urgent=urgent,
+                volume=self.config.sound_volume,
+                profile=self.config.sound_profile,
+            )
+        )
         self.settings.quit_requested.connect(self._quit_app)
 
         # Global hotkeys
@@ -322,7 +328,11 @@ class AqimController(QObject):
 
         self._preview_until = datetime.now() + timedelta(seconds=10)
         if self.config.sound_enabled:
-            play_chime(urgent=urgent_sound)
+            play_chime(
+                urgent=urgent_sound,
+                volume=self.config.sound_volume,
+                profile=self.config.sound_profile,
+            )
         self._tick()
 
     def _tick(self) -> None:
@@ -343,13 +353,21 @@ class AqimController(QObject):
         self._last_snapshot = snapshot
 
         _, _, _, city_name = self.config.active_location()
-        self.settings.update_snapshot(snapshot, self._source_label, city_name)
+        today_iso = today.isoformat()
+        prayed_today = {
+            pkey for (d_iso, pkey) in self.tracker._dismissed_cycles if d_iso == today_iso
+        }
+        self.settings.update_snapshot(snapshot, self._source_label, city_name, prayed_today)
 
         if triggered is not None:
             self._toast_until = now + timedelta(seconds=self.config.toast_duration_sec)
             if self.config.sound_enabled and self.config.overlay_enabled:
                 is_urgent = triggered in ("iqamah_now", "pre_iqamah:5", "pre_iqamah:2")
-                play_chime(urgent=is_urgent)
+                play_chime(
+                    urgent=is_urgent,
+                    volume=self.config.sound_volume,
+                    profile=self.config.sound_profile,
+                )
             if (
                 self.config.overlay_enabled
                 and self.config.windows_notification_on_fullscreen

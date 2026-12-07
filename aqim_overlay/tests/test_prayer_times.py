@@ -257,6 +257,38 @@ def test_custom_hotkey_parsing_and_persistence(tmp_path: Path):
     assert loaded.hotkey_dismiss == "F9"
 
 
+def test_friday_hanafi_asr_and_hijri_adjustment():
+    from aqim_overlay.prayer_times import build_prayer_entries, format_hijri_date_ar
+
+    # 2026-12-04 is a Friday (weekday == 4)
+    fri = date(2026, 12, 4)
+    assert fri.weekday() == 4
+    cfg = AppConfig(city_key="al_ahsa", use_online_api=False, friday_early_minutes=30)
+    fri_times = calculate_prayer_times(fri, 25.3833, 49.5867, 3.0, "umm_al_qura", "shafi")
+    sat_times = calculate_prayer_times(fri + timedelta(days=1), 25.3833, 49.5867, 3.0, "umm_al_qura", "shafi")
+
+    entries = {e.key: e for e in build_prayer_entries(fri_times, cfg)}
+    assert entries["Dhuhr"].name_ar == "الجمعة"
+
+    # Early 30-min Friday reminder triggers pre_adhan:30
+    tracker = AlertTracker()
+    snap, trig = evaluate_prayer_state(
+        fri_times["Dhuhr"] - timedelta(minutes=29, seconds=30), fri_times, sat_times, cfg, tracker
+    )
+    assert snap.focus_prayer_ar == "الجمعة"
+    assert snap.phase == "pre_adhan"
+    assert trig == "pre_adhan:30"
+
+    # Hanafi Asr should be later than Shafi/Jumhoor Asr
+    hanafi_times = calculate_prayer_times(fri, 25.3833, 49.5867, 3.0, "umm_al_qura", "hanafi")
+    assert hanafi_times["Asr"] > fri_times["Asr"] + timedelta(minutes=20)
+
+    # Hijri adjustment shifts day cleanly
+    h0 = format_hijri_date_ar(fri, 0)
+    h1 = format_hijri_date_ar(fri, 1)
+    assert h0 != h1
+
+
 def test_installer_and_updater_safety_guards():
     """Regression guard: ensure auto-updater & uninstaller can never break in future releases."""
     iss_path = Path(__file__).resolve().parents[2] / "installer" / "AqimOverlay.iss"
