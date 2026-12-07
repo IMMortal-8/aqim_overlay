@@ -3357,3 +3357,45 @@ input[type="checkbox"][switch].aqim-switch.fallback-switch:checked::after {
   background: var(--accent-soft);
   color: var(--accent);
 }
+
+/* ---------- Overflow & Responsive Containment Fixes ---------- */
+.card,
+.two-col-grid > *,
+.two-col-inline > *,
+.form-grid > *,
+.field {
+  min-width: 0;
+}
+
+.two-col-inline,
+.form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.field input[type="text"],
+.field input[type="number"],
+.field input[type="url"],
+.field select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.prayer-card {
+  min-width: 0;
+  overflow: hidden;
+  padding: 15px 13px 13px;
+}
+
+.pc-iqamah {
+  flex-wrap: wrap;
+  gap: 4px 5px;
+  font-size: 11.5px;
+}
+
+.pc-iq-off {
+  padding: 1px 6px;
+  font-size: 10px;
+  white-space: nowrap;
+}

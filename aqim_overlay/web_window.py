@@ -648,8 +648,8 @@ class WebMainWindow(QMainWindow):
         super().__init__()
         self._config = config
         self.setWindowTitle("أَقِمْ — تذكير الصلاة للاعبين")
-        self.setMinimumSize(880, 620)
-        self.resize(1120, 760)
+        self.setMinimumSize(960, 660)
+        self.resize(1240, 800)
         self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
 
         self.bridge = WebBridge(config, self)
