@@ -1,42 +1,21 @@
-## 🕌 أَقِمْ — الإصدار v2.5.0 | التحديث الأكبر للواجهة والمميزات
+## 🕌 أَقِمْ — الإصدار v2.5.1
 
-تحديث ضخم وشامل يجمع بين **قفزة بصرية بهوية إسلامية عصرية موحّدة** ومجموعة كبيرة من **المميزات العملية المطلوبة** وتحسينات الاستقرار والتجربة اليومية:
+تحديث سريع يركّز على تحسين تجربة **البث المباشر (OBS & Streamlabs)** عشان يظهر الودجت للستريمر مباشرة بدون حيرة:
 
-### 🎨 1. هوية بصرية جديدة وموحّدة (Major UI & Design Overhaul)
-- **زخرفة هندسية إسلامية موحّدة (النجمة الثمانية):** امتداد الزخرفة الهندسية الهادئة كخلفية متناسقة على البطاقة الرئيسية وجميع القوائم والتبويبات والشريط الجانبي والكروت — وتتلوّن تلقائياً مع كل سكن (`الزمردي`، `الذهبي الملكي`، `البنفسجي`) وفي الوضع الداكن والفاتح وجميع الأنماط (`Classic`، `Mihrab`، `HUD`، `Liquid Glass`).
-- **شريط «خط سير اليوم» التفاعلي:** خط زمني بصري من الفجر إلى العشاء مع مؤشر حي للوقت الحالي وموقعك بين الصلوات.
-- **بطاقة رئيسية مطوّرة:** أيقونات مخصصة لكل صلاة + شارات فورية لوقت الأذان والإقامة والشروق.
-- **محدّد موقع الأوفرلاي بتصميم شاشة 16:9 واقعي** لتسهيل اختيار الزاوية المناسبة على الشاشة.
-- **تكبير الحجم الافتراضي للنافذة إلى `1240×800`** (مع حد أدنى `960×660`) لتوفير مساحة أوسع وأريح بدون أي تزاحم.
-- **شاشة الترحيب (Onboarding) المحدّثة:** تعرض أبرز 6 مميزات مع إمكانية اختيار نمط الواجهة مباشرة من أول تشغيل، وبصياغة عربية ودودة (`بدون مقاطعة للعب`).
+### ما تم إضافته وتعديله:
+- **4 أشكال ودجت للبث المباشر:**
+  - **بطاقة دائمة (`?style=card` — الافتراضي):** تظهر دائماً بالعدّاد والمدينة والحديث وتتحوّل تلقائياً للون التنبيه وقت الأذان والإقامة.
+  - **شريط مصغّر دائم (`?style=pill`):** كبسولة خفيفة لزاوية البث.
+  - **شريط عرضي (`?style=bar`):** شريط أفقي لأعلى أو أسفل الشاشة.
+  - **تنبيه ذكي فقط (`?style=smart`):** يبقى شفافاً أثناء البث ويظهر وقت الصلاة فقط، مع رسالة تأكيد اتصال لمدة 6 ثواني أول ما تضيفه في OBS عشان تعرف إنه شغال.
+- **معاينة واختيار الودجت داخل التطبيق:** تقدر تختار الشكل من تبويب «البث المباشر (OBS)» وتشوف معاينته، ويتحدّث الرابط والأبعاد المقترحة تلقائياً.
 
-### ⌨️ 2. تخصيص اختصارات الكيبورد (Customizable Global Hotkeys)
-- لم تعد مجبراً على `Ctrl+Alt+S`! يمكنك الآن **اختيار وتغيير اختصار إظهار/إخفاء الأوفرلاي واختصار إخفاء التنبيه الحالي** من داخل الإعدادات.
-- **مسجّل اختصارات تفاعلي ذكي** يعمل بدقة حتى عندما تكون لغة الكيبورد عربية، ويحدّث الاختصار داخل الأوفرلاي فوراً بدون إعادة تشغيل.
-
-### 🕌 3. مميزات دينية ويومية متكاملة
-- **وضع يوم الجمعة التلقائي:** يتحوّل الظهر يوم الجمعة تلقائياً إلى **«الجمعة»** مع تنبيه مبكر مخصص (مثلاً قبل 45 دقيقة) للتذكير بالاغتسال والتبكير للصلاة.
-- **اختيار مذهب وقت العصر:** دعم **الجمهور (الشافعي / الحنبلي)** و**المذهب الحنفي (العصر المتأخر)**.
-- **تعديل التاريخ الهجري (`±2` يوم):** لمطابقة رؤية الهلال في بلدك بدقة.
-- **نظام الوقت (12 ساعة / 24 ساعة):** التبديل بحرية بين نظام `ص / م` ونظام `24 ساعة` في التطبيق والأوفرلاي.
-- **تذكير أذكار بعد الصلاة + شارة «✓ صليتها»:** عند الضغط على «صليت / إخفاء التنبيه» يظهر تذكير لطيف بالذكر (`تقبّل الله طاعتك — أستغفر الله...`) وتُميَّز البطاقة بشارة إتمام الصلاة.
-
-### 🔊 4. تحكم متقدم بالصوت + البث المباشر (OBS) + النسخ الاحتياطي
-- **شريط مستوى الصوت الحقيقي (`0%–100%`) + 3 نغمات تنبيه مختلفة:** ناعم هادئ (`Soft`)، كريستالي (`Crystal`)، وعميق دافئ (`Deep`) مع زر تجربة فوري.
-- **تبويب مستقل للبث المباشر «البث المباشر (OBS)»:** تم فصل إعدادات الستريمرز في قسم واضح بالقائمة الجانبية مع رابط `Browser Source` الجاهز (`http://127.0.0.1:47821/overlay`) والأبعاد المقترحة (`360×150`) وخطوات الإضافة السريعة.
-- **النسخ الاحتياطي والاستعادة (Export / Import JSON):** احفظ جميع إعداداتك وأوقات مسجدك في ملف واحد واستعدها على أي جهاز بضغطة زر.
-
-### 🛠️ 5. إصلاحات واستقرار
-- **إصلاح خروج الحقول عن حدود الكرت (CSS Grid Overflow)** في صفحة «المدينة والموقع» وكروت المواقيت الخمسة (سطر الإقامة `+25د / +20د / +10د`) على جميع الأحجام.
-- **إصلاح اتجاه الوقت والأرقام في تبويب «أوقات المسجد»** (RTL) لتظهر `04:49 ص` و `25 د` بالترتيب العربي الصحيح.
-- **تنظيف نص سجل التحديثات داخل التطبيق** لإزالة رموز Markdown الخام.
-- **اختبارات حماية تلقائية للمحدّث الصامت وإزالة التثبيت النظيفة** لضمان استمرار التحديثات الداخلية بسلاسة في كل إصدار مستقبلي.
+### ما لم يتغير في هذا التحديث:
+- حسابات مواقيت الصلاة، الأوفرلاي داخل الألعاب، وإضافة Stream Deck بقيت كما هي في `v2.5.0` بدون تغيير.
 
 ---
 
-### English Summary (v2.5.0)
-- **Unified Islamic Geometric Design:** Extended the subtle 8-pointed Islamic star pattern across all tabs, sidebar, and cards (auto-tinted to every skin, Light/Dark mode, and all 4 layouts), plus an interactive Day Timeline, prayer SVG icons, Hero time chips, realistic 16:9 monitor picker, refreshed onboarding wizard, and a wider `1240×800` default window.
-- **Customizable Global Hotkeys:** Interactive Arabic-keyboard-safe keybind recorder for toggling the overlay and dismissing alerts dynamically.
-- **Religious & Daily Enhancements:** Automatic Friday (`Jumu'ah`) mode with early reminder, Shafi/Hanafi Asr madhab selection, `±2` day Hijri date adjustment, `12h / 24h` time format toggle, and post-prayer Dhikr toast with `"✓ صليتها"` card badge.
-- **Audio, Streaming & Backup:** Real volume slider (`0–100%`) with 3 chime profiles (`Soft`, `Crystal`, `Deep`), a dedicated **OBS / Streamlabs** sidebar tab (`http://127.0.0.1:47821/overlay`), and JSON Export/Import settings backup.
-- **Fixes & Reliability:** Resolved CSS Grid overflow in Location and Dashboard prayer cards, fixed Mosque tab RTL time/stepper ordering, cleaned Markdown formatting in the in-app update dialog, and added automated regression guards for the silent auto-updater and clean uninstaller.
+### English Summary (v2.5.1)
+- **Added 4 OBS / Streamlabs widget modes:** always-visible Card (`default`), always-visible Pill (`?style=pill`), Ticker Bar (`?style=bar`), and Smart alert-only mode (`?style=smart`) with a 6-second connection confirmation message on load.
+- **Added in-app widget picker & live preview** in the OBS tab that automatically updates the URL and recommended dimensions.
+- **Unchanged:** Core prayer times, in-game overlay behavior, and Stream Deck integration remain the same as `v2.5.0`.
