@@ -395,3 +395,24 @@ def test_msix_manifest_and_store_compliance():
 
     # Unpackaged test runner must never be misdetected as MSIX Store package
     assert is_msix_store_package() is False
+
+
+def test_english_bilingual_localization():
+    """Verify full English mode produces English prayer labels, Hijri date, and alerts."""
+    from aqim_overlay.prayer_times import format_hijri_date, get_day_prayer_times
+
+    cfg = AppConfig(city_key="riyadh", ui_language="en", use_online_api=False)
+    _, _, _, city_name = cfg.active_location()
+    assert city_name == "Riyadh"
+
+    friday = date(2026, 12, 11)  # Friday
+    times, source = get_day_prayer_times(friday, cfg, allow_network=False)
+    tomorrow, _ = get_day_prayer_times(friday + timedelta(days=1), cfg, allow_network=False)
+    assert source == "Offline Calculation"
+
+    snap, _ = evaluate_prayer_state(times["Dhuhr"] - timedelta(minutes=10), times, tomorrow, cfg)
+    assert snap.focus_prayer_ar == "Jumu'ah"
+    assert "Adhan" in snap.target_label
+
+    h_en = format_hijri_date(friday, 0, lang="en")
+    assert h_en.endswith("AH")

@@ -185,7 +185,13 @@ _OVERLAY_HTML = """<!DOCTYPE html>
       try {
         const res = await fetch('/state', { cache: 'no-store' });
         const s = await res.json();
-        const prayer = s.prayer_ar || s.next_adhan_ar || 'الصلاة القادمة';
+        const isEn = s.lang === 'en';
+        document.documentElement.lang = isEn ? 'en' : 'ar';
+        document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+        if (isEn) {
+          elHello.innerHTML = '<strong>✓ Connected to Aqim Overlay</strong>Smart mode active — alerts will appear here automatically before prayer time.';
+        }
+        const prayer = s.prayer_ar || s.next_adhan_ar || (isEn ? 'Next Prayer' : 'الصلاة القادمة');
         const cd = s.countdown_text || s.next_adhan_countdown || '--:--';
         const badge = s.badge_text || ('🕌 ' + prayer);
         const urg = s.visible ? (s.urgency || 'calm') : 'calm';
@@ -208,7 +214,7 @@ _OVERLAY_HTML = """<!DOCTYPE html>
         } else if (style === 'bar') {
           elBar.classList.remove('hidden');
           elBar.setAttribute('data-urgency', urg);
-          document.getElementById('bar-title').textContent = s.visible ? badge : ('🕌 الصلاة القادمة: ' + prayer);
+          document.getElementById('bar-title').textContent = s.visible ? badge : (isEn ? ('🕌 Next Prayer: ' + prayer) : ('🕌 الصلاة القادمة: ' + prayer));
           document.getElementById('bar-city').textContent = s.city_name || '';
           document.getElementById('bar-timer').textContent = cd;
         } else {
@@ -217,7 +223,7 @@ _OVERLAY_HTML = """<!DOCTYPE html>
           document.getElementById('badge').textContent = badge;
           document.getElementById('timer').textContent = cd;
           document.getElementById('msg').textContent = s.message_text || '';
-          document.getElementById('sub').textContent = s.sub_label || ('الأذان القادم: ' + prayer);
+          document.getElementById('sub').textContent = s.sub_label || (isEn ? ('Next Adhan: ' + prayer) : ('الأذان القادم: ' + prayer));
           document.getElementById('city').textContent = s.city_name || '';
           const bar = document.getElementById('bar');
           if (s.progress_ratio > 0) {

@@ -17,6 +17,7 @@ from aqim_overlay.config import (
     CALC_METHODS,
     PRAYER_KEYS,
     PRAYER_NAMES_AR,
+    PRAYER_NAMES_EN,
     AppConfig,
     find_nearest_city,
     format_alert_message,
@@ -463,8 +464,9 @@ def get_day_prayer_times(
     lat, lon, base_tz_offset, _ = config.active_location()
     tz_name = config.active_tz_name()
     tz_offset = resolve_tz_offset(target_date, tz_name, base_tz_offset)
+    is_en = getattr(config, "ui_language", "ar") == "en"
     times: Optional[Dict[str, datetime]] = None
-    source = "حساب فلكي محلي"
+    source = "Offline Calculation" if is_en else "حساب فلكي محلي"
 
     if allow_network and config.use_online_api:
         times = fetch_aladhan_times(
@@ -476,7 +478,7 @@ def get_day_prayer_times(
             asr_madhab=config.asr_madhab,
         )
         if times is not None:
-            source = "Aladhan API (متصل)"
+            source = "Aladhan API (Online)" if is_en else "Aladhan API (متصل)"
 
     if times is None:
         times = calculate_prayer_times(
@@ -512,8 +514,24 @@ _HIJRI_MONTHS_AR = [
 ]
 
 
-def format_hijri_date_ar(d: date, adjustment_days: int = 0) -> str:
-    """Compute an Islamic (Hijri) date string in Arabic offline with optional ±2d adjustment."""
+_HIJRI_MONTHS_EN = [
+    "Muharram",
+    "Safar",
+    "Rabi' al-Awwal",
+    "Rabi' al-Thani",
+    "Jumada al-Ula",
+    "Jumada al-Akhirah",
+    "Rajab",
+    "Sha'ban",
+    "Ramadan",
+    "Shawwal",
+    "Dhu al-Qi'dah",
+    "Dhu al-Hijjah",
+]
+
+
+def format_hijri_date(d: date, adjustment_days: int = 0, lang: str = "ar") -> str:
+    """Compute an Islamic (Hijri) date string offline with optional ±2d adjustment."""
     adj_date = d + timedelta(days=int(adjustment_days))
     jd = int(math.floor(_julian_day(adj_date) + 0.5))
     l = jd - 1948440 + 10632
@@ -524,8 +542,16 @@ def format_hijri_date_ar(d: date, adjustment_days: int = 0) -> str:
     month = (24 * l) // 709
     day = l - (709 * month) // 24
     year = 30 * n + j - 30
+    if lang == "en":
+        month_name = _HIJRI_MONTHS_EN[max(0, min(11, month - 1))]
+        return f"{day} {month_name} {year} AH"
     month_name = _HIJRI_MONTHS_AR[max(0, min(11, month - 1))]
     return f"{day} {month_name} {year} هـ"
+
+
+def format_hijri_date_ar(d: date, adjustment_days: int = 0) -> str:
+    """Compute an Islamic (Hijri) date string in Arabic offline with optional ±2d adjustment."""
+    return format_hijri_date(d, adjustment_days=adjustment_days, lang="ar")
 
 
 @dataclass
@@ -593,16 +619,20 @@ class AlertTracker:
 def build_prayer_entries(
     day_times: Dict[str, datetime], config: AppConfig
 ) -> List[PrayerEntry]:
+    lang = getattr(config, "ui_language", "ar")
     entries: List[PrayerEntry] = []
     for key in PRAYER_KEYS:
         adhan_dt = day_times[key]
         is_jumuah = key == "Dhuhr" and adhan_dt.weekday() == 4
-        name_ar = "الجمعة" if is_jumuah else PRAYER_NAMES_AR[key]
+        if lang == "en":
+            label = "Jumu'ah" if is_jumuah else PRAYER_NAMES_EN[key]
+        else:
+            label = "الجمعة" if is_jumuah else PRAYER_NAMES_AR[key]
         iqamah_min = int(config.iqamah_offsets.get(key, 20))
         entries.append(
             PrayerEntry(
                 key=key,
-                name_ar=name_ar,
+                name_ar=label,
                 adhan=adhan_dt,
                 iqamah=adhan_dt + timedelta(minutes=iqamah_min),
             )
@@ -621,6 +651,7 @@ def evaluate_prayer_state(
     Evaluate the current prayer phase and return (snapshot, triggered_milestone_or_None).
     triggered_milestone is e.g. "pre_adhan:5", "adhan", "pre_iqamah:5", "iqamah_now".
     """
+    lang = getattr(config, "ui_language", "ar")
     today_entries = build_prayer_entries(today_times, config)
     tomorrow_entries = build_prayer_entries(tomorrow_times, config)
     all_entries = today_entries + tomorrow_entries
@@ -652,14 +683,14 @@ def evaluate_prayer_state(
             phase = "iqamah_now"
             urgency = "urgent"
             rem = 0
-            badge, msg = format_alert_message("iqamah_now", active_entry.name_ar, 0, config.message_tone)
+            badge, msg = format_alert_message("iqamah_now", active_entry.name_ar, 0, config.message_tone, lang=lang)
             if tracker and tracker.should_fire(cycle_date, active_entry.key, "iqamah_now"):
                 triggered = "iqamah_now"
         elif secs_since_adhan < 45:
             phase = "adhan"
             urgency = "warning"
             rem = int(math.ceil(secs_to_iqamah))
-            badge, msg = format_alert_message("adhan", active_entry.name_ar, 0, config.message_tone)
+            badge, msg = format_alert_message("adhan", active_entry.name_ar, 0, config.message_tone, lang=lang)
             if config.notify_at_adhan and tracker and tracker.should_fire(cycle_date, active_entry.key, "adhan"):
                 triggered = "adhan"
         else:
@@ -669,13 +700,13 @@ def evaluate_prayer_state(
                 phase = "iqamah_urgent"
                 urgency = "urgent"
                 badge, msg = format_alert_message(
-                    "iqamah_urgent", active_entry.name_ar, mins_left, config.message_tone
+                    "iqamah_urgent", active_entry.name_ar, mins_left, config.message_tone, lang=lang
                 )
             else:
                 phase = "iqamah_window"
                 urgency = "warning"
                 badge, msg = format_alert_message(
-                    "iqamah_window", active_entry.name_ar, mins_left, config.message_tone
+                    "iqamah_window", active_entry.name_ar, mins_left, config.message_tone, lang=lang
                 )
 
             if tracker:
@@ -692,7 +723,7 @@ def evaluate_prayer_state(
             focus_prayer=active_entry.key,
             focus_prayer_ar=active_entry.name_ar,
             seconds_remaining=rem,
-            target_label="متبقي على الإقامة",
+            target_label="Time until Iqamah" if lang == "en" else "متبقي على الإقامة",
             badge_text=badge,
             message_text=msg,
             progress_ratio=progress,
@@ -713,7 +744,7 @@ def evaluate_prayer_state(
     triggered = None
 
     effective_pre_adhan = list(config.pre_adhan_minutes)
-    if next_adhan_entry.name_ar == "الجمعة" and config.friday_early_minutes > 0:
+    if next_adhan_entry.name_ar in ("الجمعة", "Jumu'ah") and config.friday_early_minutes > 0:
         if config.friday_early_minutes not in effective_pre_adhan:
             effective_pre_adhan = sorted(set(effective_pre_adhan + [config.friday_early_minutes]), reverse=True)
     effective_max_pre = max(effective_pre_adhan) if effective_pre_adhan else 0
@@ -723,7 +754,7 @@ def evaluate_prayer_state(
         phase = "pre_adhan"
         urgency = "warning" if mins_left <= 5 else "calm"
         badge, msg = format_alert_message(
-            "pre_adhan", next_adhan_entry.name_ar, mins_left, config.message_tone
+            "pre_adhan", next_adhan_entry.name_ar, mins_left, config.message_tone, lang=lang
         )
         if tracker:
             for m in effective_pre_adhan:
@@ -737,7 +768,11 @@ def evaluate_prayer_state(
             focus_prayer=next_adhan_entry.key,
             focus_prayer_ar=next_adhan_entry.name_ar,
             seconds_remaining=secs_to_next_adhan,
-            target_label=f"متبقي على أذان {next_adhan_entry.name_ar}",
+            target_label=(
+                f"Until {next_adhan_entry.name_ar} Adhan"
+                if lang == "en"
+                else f"متبقي على أذان {next_adhan_entry.name_ar}"
+            ),
             badge_text=badge,
             message_text=msg,
             progress_ratio=0.0,
@@ -754,14 +789,18 @@ def evaluate_prayer_state(
 
     # 3. Idle state (counting down to next Adhan)
     mins_left = max(1, int(math.ceil(secs_to_next_adhan / 60.0)))
-    badge, msg = format_alert_message("idle", next_adhan_entry.name_ar, mins_left, config.message_tone)
+    badge, msg = format_alert_message("idle", next_adhan_entry.name_ar, mins_left, config.message_tone, lang=lang)
     snapshot = PrayerSnapshot(
         now=now,
         phase="idle",
         focus_prayer=next_adhan_entry.key,
         focus_prayer_ar=next_adhan_entry.name_ar,
         seconds_remaining=secs_to_next_adhan,
-        target_label=f"الأذان القادم: {next_adhan_entry.name_ar}",
+        target_label=(
+            f"Next Adhan: {next_adhan_entry.name_ar}"
+            if lang == "en"
+            else f"الأذان القادم: {next_adhan_entry.name_ar}"
+        ),
         badge_text=badge,
         message_text=msg,
         progress_ratio=0.0,

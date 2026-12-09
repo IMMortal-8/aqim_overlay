@@ -482,10 +482,11 @@ class OverlayWidget(QWidget):
             self._state.sub_label,
         )
         dismiss_hk = getattr(self._config, "hotkey_dismiss", "Ctrl+Alt+S") or "Ctrl+Alt+S"
+        is_en = getattr(self._config, "ui_language", "ar") == "en"
         painter.drawText(
             foot_rect,
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-            f"{dismiss_hk} للإخفاء",
+            f"{dismiss_hk} to dismiss" if is_en else f"{dismiss_hk} للإخفاء",
         )
 
     # ---------- Additional Pill Styles ----------

@@ -9,7 +9,7 @@
   <Identity
     Name="NawafAlomaireen.AqimOverlay"
     Publisher="CN=5524DFB7-C553-4182-B9FA-0F0CAEBA191D"
-    Version="2.5.1.0"
+    Version="2.6.0.0"
     ProcessorArchitecture="x64" />
 
   <Properties>

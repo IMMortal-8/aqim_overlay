@@ -231,8 +231,17 @@ class AqimController(QObject):
         self.overlay.update_config(self.config)
         # Re-register custom global hotkeys immediately & refresh tray labels
         self.hotkey_filter.register_all(self.config.hotkey_toggle, self.config.hotkey_dismiss)
-        self.act_toggle.setText(f"إخفاء / إظهار الأوفرلاي ({self.config.hotkey_toggle})")
-        self.act_dismiss.setText(f"صليت / إخفاء التنبيه الحالي ({self.config.hotkey_dismiss})")
+        is_en = getattr(self.config, "ui_language", "ar") == "en"
+        self.act_toggle.setText(
+            f"Toggle Overlay ({self.config.hotkey_toggle})"
+            if is_en
+            else f"إخفاء / إظهار الأوفرلاي ({self.config.hotkey_toggle})"
+        )
+        self.act_dismiss.setText(
+            f"Prayed / Dismiss Alert ({self.config.hotkey_dismiss})"
+            if is_en
+            else f"صليت / إخفاء التنبيه الحالي ({self.config.hotkey_dismiss})"
+        )
         # Recompute offline immediately & refresh online if enabled
         self._load_offline_times(date.today())
         self._refresh_times_async()
@@ -273,9 +282,11 @@ class AqimController(QObject):
             self._tick()
             return
 
-        prayer_ar = "العصر"
+        lang = getattr(self.config, "ui_language", "ar")
+        is_en = lang == "en"
+        prayer_ar = "Asr" if is_en else "العصر"
         if kind == "pre_adhan":
-            badge, msg = format_alert_message("pre_adhan", prayer_ar, 5, self.config.message_tone)
+            badge, msg = format_alert_message("pre_adhan", prayer_ar, 5, self.config.message_tone, lang=lang)
             self._preview_state = OverlayRenderState(
                 mode="card",
                 urgency="warning",
@@ -283,12 +294,12 @@ class AqimController(QObject):
                 message_text=msg,
                 prayer_ar=prayer_ar,
                 countdown_text="05:00",
-                sub_label="معاينة • متبقي على الأذان",
+                sub_label="Preview • Until Adhan" if is_en else "معاينة • متبقي على الأذان",
                 progress_ratio=0.0,
             )
             urgent_sound = False
         elif kind == "adhan":
-            badge, msg = format_alert_message("adhan", prayer_ar, 0, self.config.message_tone)
+            badge, msg = format_alert_message("adhan", prayer_ar, 0, self.config.message_tone, lang=lang)
             self._preview_state = OverlayRenderState(
                 mode="card",
                 urgency="warning",
@@ -296,7 +307,7 @@ class AqimController(QObject):
                 message_text=msg,
                 prayer_ar=prayer_ar,
                 countdown_text="19:45",
-                sub_label="معاينة • متبقي على الإقامة",
+                sub_label="Preview • Until Iqamah" if is_en else "معاينة • متبقي على الإقامة",
                 progress_ratio=0.05,
             )
             urgent_sound = False
@@ -308,12 +319,12 @@ class AqimController(QObject):
                 message_text="",
                 prayer_ar=prayer_ar,
                 countdown_text="18:25",
-                sub_label="معاينة الشريط المصغّر",
+                sub_label="Mini Pill Preview" if is_en else "معاينة الشريط المصغّر",
                 progress_ratio=0.35,
             )
             urgent_sound = False
         else:  # "iqamah_urgent"
-            badge, msg = format_alert_message("iqamah_urgent", prayer_ar, 5, self.config.message_tone)
+            badge, msg = format_alert_message("iqamah_urgent", prayer_ar, 5, self.config.message_tone, lang=lang)
             self._preview_state = OverlayRenderState(
                 mode="card",
                 urgency="urgent",
@@ -321,7 +332,7 @@ class AqimController(QObject):
                 message_text=msg,
                 prayer_ar=prayer_ar,
                 countdown_text="04:58",
-                sub_label="معاينة • آخر 5 دقائق",
+                sub_label="Preview • Last 5 minutes" if is_en else "معاينة • آخر 5 دقائق",
                 progress_ratio=0.75,
             )
             urgent_sound = True
@@ -426,6 +437,7 @@ class AqimController(QObject):
                     "phase": snap.phase,
                     "theme": self.config.theme,
                     "opacity": self.config.opacity,
+                    "lang": getattr(self.config, "ui_language", "ar"),
                 }
             )
         else:
@@ -448,6 +460,7 @@ class AqimController(QObject):
                     "phase": snap.phase,
                     "theme": self.config.theme,
                     "opacity": self.config.opacity,
+                    "lang": getattr(self.config, "ui_language", "ar"),
                 }
             )
 

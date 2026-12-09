@@ -26,6 +26,14 @@
       Maghrib: "المغرب",
       Isha: "العشاء",
     },
+    prayer_names_en: {
+      Fajr: "Fajr",
+      Dhuhr: "Dhuhr",
+      Asr: "Asr",
+      Maghrib: "Maghrib",
+      Isha: "Isha",
+    },
+    obsStyle: "card",
     snapshot: null,
     regionFilter: "all",
     cityQuery: "",
@@ -39,6 +47,9 @@
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+  const I18N = () => window.AqimI18n || { isEn: () => false, tr: (a) => a, setLanguage: () => {}, translateCountry: (c) => c };
+  const tr = (ar, en) => I18N().tr(ar, en);
+  const isEn = () => I18N().isEn();
 
   // ---------- Progressive Enhancement Fallbacks ----------
   function initPlatformFallbacks() {
@@ -107,16 +118,25 @@
         const installBtn = $("#btn-install-sd");
         const uninstallBtn = $("#btn-uninstall-sd");
         if (res.is_installed) {
-          statusEl.textContent = `✓ الإضافة مفعّلة ومثبّتة على: ${(res.installed || []).join(" و ")}`;
-          installBtn.textContent = "إعادة تثبيت / تحديث الإضافة";
+          statusEl.textContent = tr(
+            `✓ الإضافة مفعّلة ومثبّتة على: ${(res.installed || []).join(" و ")}`,
+            `✓ Plugin active and installed for: ${(res.installed || []).join(", ")}`
+          );
+          installBtn.textContent = tr("إعادة تثبيت / تحديث الإضافة", "Reinstall / Update Plugin");
           uninstallBtn.classList.remove("hidden");
         } else if (res.detected && res.detected.length) {
-          statusEl.textContent = `تم اكتشاف (${res.detected.join(" و ")}) — الإضافة غير مفعّلة بعد.`;
-          installBtn.textContent = "تفعيل وتثبيت الإضافة";
+          statusEl.textContent = tr(
+            `تم اكتشاف (${res.detected.join(" و ")}) — الإضافة غير مفعّلة بعد.`,
+            `Detected (${res.detected.join(", ")}) — plugin not yet enabled.`
+          );
+          installBtn.textContent = tr("تفعيل وتثبيت الإضافة", "Install & Enable Plugin");
           uninstallBtn.classList.add("hidden");
         } else {
-          statusEl.textContent = "لم يتم العثور على برنامج Mirabox Stream Dock أو Elgato Stream Deck على الجهاز.";
-          installBtn.textContent = "تفعيل وتثبيت الإضافة";
+          statusEl.textContent = tr(
+            "لم يتم العثور على برنامج Mirabox Stream Dock أو Elgato Stream Deck على الجهاز.",
+            "Mirabox Stream Dock or Elgato Stream Deck software was not detected on this PC."
+          );
+          installBtn.textContent = tr("تفعيل وتثبيت الإضافة", "Install & Enable Plugin");
           uninstallBtn.classList.add("hidden");
         }
       } catch (_) {}
@@ -127,7 +147,7 @@
   function persistConfig(partial, toastMsg = "") {
     if (!state.config || !bridge) return;
     state.config = { ...state.config, ...partial };
-    applyUiTheme(state.config.ui_theme, state.config.ui_skin, state.config.ui_layout);
+    applyUiTheme(state.config.ui_theme, state.config.ui_skin, state.config.ui_layout, state.config.ui_language || "ar");
     bridge.saveConfig(JSON.stringify(state.config), (respStr) => {
       try {
         const resp = JSON.parse(respStr);
@@ -140,13 +160,18 @@
     });
   }
 
-  function applyUiTheme(theme, skin, layout) {
+  function applyUiTheme(theme, skin, layout, lang) {
     const val = ["dark", "light", "system"].includes(theme) ? theme : "dark";
     document.documentElement.setAttribute("data-ui-theme", val);
     const sk = ["emerald", "royal_gold", "cyber_purple"].includes(skin) ? skin : "emerald";
     document.documentElement.setAttribute("data-skin", sk);
     const ly = ["classic", "mihrab", "hud_command", "liquid_glass"].includes(layout) ? layout : "classic";
     document.documentElement.setAttribute("data-layout", ly);
+    if (lang) {
+      I18N().setLanguage(lang);
+      const qBtn = $("#btn-quick-lang");
+      if (qBtn) qBtn.textContent = lang === "en" ? "عربي" : "EN";
+    }
   }
 
   // ---------- Rendering: Snapshot & Dashboard ----------
@@ -154,19 +179,19 @@
     if (!snap) return;
     state.snapshot = snap;
 
-    $("#topbar-city-name").textContent = snap.city_name || "الرياض";
+    $("#topbar-city-name").textContent = snap.city_name || tr("الرياض", "Riyadh");
     $("#topbar-hijri").textContent = snap.hijri_date || "";
     $("#topbar-gregorian").textContent = snap.gregorian_date || "";
-    $("#topbar-source").textContent = snap.source_label || "حساب فلكي محلي";
+    $("#topbar-source").textContent = snap.source_label || tr("حساب فلكي محلي", "Offline Calculation");
 
     if (!snap.ready) return;
 
     const hero = $("#hero-card");
     hero.setAttribute("data-urgency", snap.urgency || "calm");
-    $("#hero-badge").textContent = snap.badge_text || "🕌 الصلاة القادمة";
+    $("#hero-badge").textContent = snap.badge_text || tr("🕌 الصلاة القادمة", "🕌 Next Prayer");
     $("#hero-prayer").textContent = snap.focus_prayer_ar || "--";
     $("#hero-message").textContent = snap.is_dismissed
-      ? "تم إخفاء تنبيه هذه الصلاة — تقبّل الله منّا ومنك."
+      ? tr("تم إخفاء تنبيه هذه الصلاة — تقبّل الله منّا ومنك.", "Alert dismissed for this prayer — may Allah accept it.")
       : snap.message_text || "";
     $("#hero-sublabel").textContent = snap.target_label || "";
     $("#hero-countdown").textContent = snap.countdown_text || "--:--";
@@ -204,15 +229,16 @@
       else if (entry.is_passed) card.classList.add("passed");
 
       const statusText = entry.is_prayed
-        ? "✓ صليتها"
+        ? tr("✓ صليتها", "✓ Prayed")
         : entry.is_active
-        ? "القادمة"
+        ? tr("القادمة", "Next")
         : entry.is_passed
-        ? "مضت"
-        : "لاحقاً";
+        ? tr("مضت", "Passed")
+        : tr("لاحقاً", "Later");
+      const minUnit = tr("د", "m");
       const adjBadge =
         entry.adjustment !== 0
-          ? `<span class="pc-adj" title="تعديل الأذان">${entry.adjustment > 0 ? "+" : "−"}${Math.abs(entry.adjustment)}د</span>`
+          ? `<span class="pc-adj" title="${tr("تعديل الأذان", "Adhan Offset")}">${entry.adjustment > 0 ? "+" : "−"}${Math.abs(entry.adjustment)}${minUnit}</span>`
           : "";
       const [adNum, adAm] = splitTime12(entry.adhan_12);
       const [iqNum, iqAm] = splitTime12(entry.iqamah_12);
@@ -227,9 +253,9 @@
           <span class="pc-num">${adNum}</span><span class="pc-ampm">${adAm}</span>${adjBadge}
         </div>
         <div class="pc-iqamah">
-          <span class="pc-iq-label">الإقامة</span>
+          <span class="pc-iq-label">${tr("الإقامة", "Iqamah")}</span>
           <span class="pc-iq-time">${iqNum}<small>${iqAm}</small></span>
-          <span class="pc-iq-off">+${entry.iqamah_offset}د</span>
+          <span class="pc-iq-off">+${entry.iqamah_offset}${minUnit}</span>
         </div>
       `;
       grid.appendChild(card);
@@ -265,11 +291,11 @@
     const entry = (snap.entries || []).find((e) => e.key === snap.focus_prayer);
     const chips = [];
     if (entry) {
-      chips.push(`<span class="hero-chip"><b>الأذان</b>${entry.adhan_12}</span>`);
-      chips.push(`<span class="hero-chip"><b>الإقامة</b>${entry.iqamah_12}</span>`);
+      chips.push(`<span class="hero-chip"><b>${tr("الأذان", "Adhan")}</b>${entry.adhan_12}</span>`);
+      chips.push(`<span class="hero-chip"><b>${tr("الإقامة", "Iqamah")}</b>${entry.iqamah_12}</span>`);
     }
     if (snap.sunrise_12 && snap.sunrise_12 !== "--:--") {
-      chips.push(`<span class="hero-chip"><b>الشروق</b>${snap.sunrise_12}</span>`);
+      chips.push(`<span class="hero-chip"><b>${tr("الشروق", "Sunrise")}</b>${snap.sunrise_12}</span>`);
     }
     box.innerHTML = chips.join("");
   }
@@ -286,7 +312,7 @@
     }));
     const sunriseMin = timeToMinutes(snap.sunrise_24);
     if (sunriseMin != null) {
-      pts.push({ key: "Sunrise", name: "الشروق", label: snap.sunrise_12, min: sunriseMin, minor: true });
+      pts.push({ key: "Sunrise", name: tr("الشروق", "Sunrise"), label: snap.sunrise_12, min: sunriseMin, minor: true });
     }
     pts.sort((a, b) => a.min - b.min);
 
@@ -300,7 +326,7 @@
     const nowPct = nowMin == null ? 0 : pct(nowMin);
     $("#tl-fill").style.width = `${nowPct}%`;
     $("#tl-now").style.insetInlineStart = `${nowPct}%`;
-    $("#tl-now-label").textContent = `الآن ${snap.now_12 || snap.now_24 || ""}`;
+    $("#tl-now-label").textContent = `${tr("الآن", "Now")} ${snap.now_12 || snap.now_24 || ""}`;
 
     marks.innerHTML = pts
       .map((p) => {
@@ -338,23 +364,25 @@
     const list = filterCities(state.cityQuery, state.regionFilter);
     grid.innerHTML = "";
     if (!list.length) {
-      grid.innerHTML = `<div class="muted small">لا توجد نتائج في القائمة المحلية — اضغط «🌍 بحث عالمي» للبحث عن أي مدينة أو ولاية في أمريكا والعالم.</div>`;
+      grid.innerHTML = `<div class="muted small">${tr("لا توجد نتائج في القائمة المحلية — اضغط «🌍 بحث عالمي» للبحث عن أي مدينة أو ولاية في أمريكا والعالم.", 'No matches in preset list — click "🌍 Global Search" to find any city worldwide.')}</div>`;
       return;
     }
     for (const c of list) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "city-card" + (!state.config.use_custom_coords && state.config.city_key === c.key ? " selected" : "");
+      const primary = isEn() ? c.city_en : c.name_ar;
+      const sub = isEn() ? `${I18N().translateCountry(c.country_ar)} • ${c.name_ar}` : `${c.country_ar} • ${c.city_en}`;
       btn.innerHTML = `
-        <span class="city-card-name">${c.name_ar}</span>
-        <span class="city-card-sub">${c.country_ar} • ${c.city_en}</span>
+        <span class="city-card-name">${primary}</span>
+        <span class="city-card-sub">${sub}</span>
       `;
       btn.addEventListener("click", () => {
         const patch = { city_key: c.key, use_custom_coords: false };
-        let msg = `تم اختيار مدينة ${c.name_ar} وتحديث المواقيت`;
+        let msg = tr(`تم اختيار مدينة ${c.name_ar} وتحديث المواقيت`, `Selected ${c.city_en} & updated prayer times`);
         if (NA_COUNTRIES.has(c.country_ar) && state.config.calc_method === "umm_al_qura") {
           patch.calc_method = "isna";
-          msg = `تم اختيار ${c.name_ar} وضبط طريقة الحساب على ISNA (أمريكا الشمالية)`;
+          msg = tr(`تم اختيار ${c.name_ar} وضبط طريقة الحساب على ISNA (أمريكا الشمالية)`, `Selected ${c.city_en} & set method to ISNA (North America)`);
         } else if (c.country_ar === "السعودية" && state.config.calc_method === "isna") {
           patch.calc_method = "umm_al_qura";
         }
@@ -422,42 +450,43 @@
 
     container.innerHTML = "";
     for (const key of state.prayer_keys) {
-      const nameAr = state.prayer_names_ar[key] || key;
+      const nameDisplay = isEn() ? (state.prayer_names_en[key] || key) : (state.prayer_names_ar[key] || key);
       const adj = Number(state.config.time_adjustments[key] || 0);
       const iqamah = Number(state.config.iqamah_offsets[key] || 20);
       const entry = entriesMap[key];
       const adhanLabel = entry ? entry.adhan_12 : "--:--";
       const iqamahLabel = entry ? entry.iqamah_12 : "--:--";
+      const mUnit = tr(" د", " min");
 
       const row = document.createElement("div");
       row.className = "mosque-row" + (adj !== 0 ? " has-adj" : "");
       row.innerHTML = `
         <div class="mosque-prayer-info">
-          <strong>${nameAr}</strong>
-          <span>${adj === 0 ? "بدون تعديل أذان" : `تعديل الأذان: ${adj > 0 ? "+" : ""}${adj} د`}</span>
+          <strong>${nameDisplay}</strong>
+          <span>${adj === 0 ? tr("بدون تعديل أذان", "No Adhan offset") : tr(`تعديل الأذان: ${adj > 0 ? "+" : ""}${adj} د`, `Adhan offset: ${adj > 0 ? "+" : ""}${adj} min`)}</span>
         </div>
 
         <div class="mosque-control">
           <div class="mosque-control-meta">
-            <span class="mosque-control-label">تعديل وقت الأذان (دقائق)</span>
+            <span class="mosque-control-label">${tr("تعديل وقت الأذان (دقائق)", "Adhan Offset (minutes)")}</span>
             <span class="mosque-control-time">${adhanLabel}</span>
           </div>
           <div class="stepper">
-            <button type="button" data-action="adj-minus" data-key="${key}" aria-label="إنقاص دقيقة للأذان">−</button>
-            <span class="stepper-val">${adj > 0 ? "+" : ""}${adj} د</span>
-            <button type="button" data-action="adj-plus" data-key="${key}" aria-label="زيادة دقيقة للأذان">+</button>
+            <button type="button" data-action="adj-minus" data-key="${key}" aria-label="${tr("إنقاص دقيقة للأذان", "Decrease Adhan offset")}">−</button>
+            <span class="stepper-val">${adj > 0 ? "+" : ""}${adj}${mUnit}</span>
+            <button type="button" data-action="adj-plus" data-key="${key}" aria-label="${tr("زيادة دقيقة للأذان", "Increase Adhan offset")}">+</button>
           </div>
         </div>
 
         <div class="mosque-control">
           <div class="mosque-control-meta">
-            <span class="mosque-control-label">مدة الإقامة بعد الأذان</span>
+            <span class="mosque-control-label">${tr("مدة الإقامة بعد الأذان", "Iqamah After Adhan")}</span>
             <span class="mosque-control-time">${iqamahLabel}</span>
           </div>
           <div class="stepper">
-            <button type="button" data-action="iq-minus" data-key="${key}" aria-label="إنقاص دقيقة للإقامة">−</button>
-            <span class="stepper-val">${iqamah} د</span>
-            <button type="button" data-action="iq-plus" data-key="${key}" aria-label="زيادة دقيقة للإقامة">+</button>
+            <button type="button" data-action="iq-minus" data-key="${key}" aria-label="${tr("إنقاص دقيقة للإقامة", "Decrease Iqamah offset")}">−</button>
+            <span class="stepper-val">${iqamah}${mUnit}</span>
+            <button type="button" data-action="iq-plus" data-key="${key}" aria-label="${tr("زيادة دقيقة للإقامة", "Increase Iqamah offset")}">+</button>
           </div>
         </div>
       `;
@@ -484,12 +513,42 @@
     const cfg = state.config;
     if (!cfg) return;
 
-    applyUiTheme(cfg.ui_theme, cfg.ui_skin, cfg.ui_layout);
+    applyUiTheme(cfg.ui_theme, cfg.ui_skin, cfg.ui_layout, cfg.ui_language || "ar");
+
+    // Refresh localized calc method dropdown labels
+    const methodSel = $("#select-calc-method");
+    if (methodSel && state.calc_methods.length) {
+      methodSel.innerHTML = "";
+      for (const m of state.calc_methods) {
+        const opt = document.createElement("option");
+        opt.value = m.key;
+        opt.textContent = isEn() ? (m.name_en || m.name_ar) : m.name_ar;
+        methodSel.appendChild(opt);
+      }
+    }
+
+    // Sidebar version & Store badge
+    $("#sidebar-version").textContent = state.is_store_package
+      ? tr(`الإصدار ${state.app_version} • Store`, `v${state.app_version} • Store`)
+      : tr(`الإصدار ${state.app_version}`, `Version ${state.app_version}`);
+    if (state.is_store_package) {
+      const msgEl = $("#update-status-message");
+      if (msgEl) {
+        msgEl.textContent = tr(
+          "✓ هذه النسخة الرسمية من Microsoft Store — تصلك التحديثات تلقائياً عبر متجر مايكروسوفت بدون الحاجة لتحديث يدوي.",
+          "✓ Official Microsoft Store edition — updates are delivered automatically through Microsoft Store."
+        );
+      }
+      const chkBtn = $("#btn-check-updates");
+      if (chkBtn) chkBtn.textContent = tr("فتح صفحة التطبيق في Microsoft Store", "Open App Page in Microsoft Store");
+    }
 
     // Sidebar overlay status
     $("#quick-overlay-toggle").checked = !!cfg.overlay_enabled;
     $("#overlay-status-dot").classList.toggle("off", !cfg.overlay_enabled);
-    $("#overlay-status-text").textContent = cfg.overlay_enabled ? "الأوفرلاي مفعّل" : "الأوفرلاي متوقف";
+    $("#overlay-status-text").textContent = cfg.overlay_enabled
+      ? tr("الأوفرلاي مفعّل", "Overlay Active")
+      : tr("الأوفرلاي متوقف", "Overlay Paused");
 
     // Location tab
     renderCityGrid();
@@ -550,14 +609,23 @@
     const scaleMap = { small: "0.9", medium: "1", large: "1.08" };
     mock.style.transform = `scale(${scaleMap[cfg.scale] || "1"})`;
     if (cfg.message_tone === "faith") {
-      $("#mock-badge").textContent = "🕌 حان أذان العصر";
-      $("#mock-msg").textContent = "﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾";
+      $("#mock-badge").textContent = tr("🕌 حان أذان العصر", "🕌 Time for Asr Adhan");
+      $("#mock-msg").textContent = tr(
+        "﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾",
+        '"Indeed, prayer has been decreed upon the believers at specified times."'
+      );
     } else if (cfg.message_tone === "classic") {
-      $("#mock-badge").textContent = "إقامة العصر";
-      $("#mock-msg").textContent = "تبقّى 5 دقائق • قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»";
+      $("#mock-badge").textContent = tr("إقامة العصر", "Asr Iqamah");
+      $("#mock-msg").textContent = tr(
+        "تبقّى 5 دقائق • قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»",
+        '5 mins left • "The most beloved deed to Allah is prayer on time."'
+      );
     } else {
-      $("#mock-badge").textContent = "⚡ الحق! إقامة العصر";
-      $("#mock-msg").textContent = "باقي 5 دقائق وتقام الصلاة! قال ﷺ: «صَلَاةُ الجَمَاعَةِ تَفْضُلُ صَلَاةَ الفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً»";
+      $("#mock-badge").textContent = tr("⚡ الحق! إقامة العصر", "⚡ Hurry! Asr Iqamah");
+      $("#mock-msg").textContent = tr(
+        "باقي 5 دقائق وتقام الصلاة! قال ﷺ: «صَلَاةُ الجَمَاعَةِ تَفْضُلُ صَلَاةَ الفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً»",
+        "5 mins left until prayer starts! Catch the congregation."
+      );
     }
 
     // Alerts tab
@@ -572,9 +640,9 @@
       el.classList.toggle("active", preIqamah.has(Number(el.dataset.min)))
     );
     $("#range-sticky").value = cfg.sticky_last_minutes;
-    $("#val-sticky").textContent = `${cfg.sticky_last_minutes} دقائق`;
+    $("#val-sticky").textContent = tr(`${cfg.sticky_last_minutes} دقائق`, `${cfg.sticky_last_minutes} mins`);
     $("#range-toast").value = cfg.toast_duration_sec;
-    $("#val-toast").textContent = `${cfg.toast_duration_sec} ثانية`;
+    $("#val-toast").textContent = tr(`${cfg.toast_duration_sec} ثانية`, `${cfg.toast_duration_sec} sec`);
     $("#select-friday-early").value = String(cfg.friday_early_minutes ?? 30);
 
     $$("#tone-cards .option-card").forEach((el) =>
@@ -589,6 +657,12 @@
     );
 
     // Updates & app settings tab
+    $$("#ui-lang-segmented button").forEach((el) =>
+      el.classList.toggle("selected", el.dataset.uiLang === (cfg.ui_language || "ar"))
+    );
+    $$("#ob-lang-bar .ob-lang-btn").forEach((el) =>
+      el.classList.toggle("active", el.dataset.obLang === (cfg.ui_language || "ar"))
+    );
     $$("#ui-theme-segmented button").forEach((el) =>
       el.classList.toggle("selected", el.dataset.uiTheme === (cfg.ui_theme || "dark"))
     );
@@ -616,7 +690,8 @@
       $("#btn-hk-dismiss").textContent = hkDismiss;
     }
     const mockHk = $("#mock-hotkey-hint");
-    if (mockHk) mockHk.textContent = `${hkDismiss} للإخفاء`;
+    if (mockHk) mockHk.textContent = tr(`${hkDismiss} للإخفاء`, `${hkDismiss} to dismiss`);
+    if (typeof window._renderObsPreview === "function") window._renderObsPreview(state.obsStyle || "card");
   }
 
   // ---------- Onboarding Wizard ----------
@@ -629,8 +704,8 @@
       btn.type = "button";
       btn.className = "city-card" + (state.obCityKey === c.key ? " selected" : "");
       btn.innerHTML = `
-        <span class="city-card-name">${c.name_ar}</span>
-        <span class="city-card-sub">${c.country_ar}</span>
+        <span class="city-card-name">${isEn() ? c.city_en : c.name_ar}</span>
+        <span class="city-card-sub">${isEn() ? I18N().translateCountry(c.country_ar) : c.country_ar}</span>
       `;
       btn.addEventListener("click", () => {
         state.obCityKey = c.key;
@@ -649,7 +724,7 @@
       dot.classList.toggle("done", idx < step);
     });
     $("#ob-prev-btn").style.visibility = step === 0 ? "hidden" : "visible";
-    $("#ob-next-btn").textContent = step === 3 ? "ابدأ استخدام أَقِمْ" : "التالي";
+    $("#ob-next-btn").textContent = step === 3 ? tr("ابدأ استخدام أَقِمْ", "Start Using Aqim") : tr("التالي", "Next");
   }
 
   function openOnboarding() {
@@ -1032,22 +1107,24 @@
       showToast("تم نسخ رابط OBS البث المباشر!");
     });
     function renderObsPreview(style) {
+      state.obsStyle = style || "card";
       const box = $("#obs-preview-box");
       if (!box) return;
       const esc = (v) => String(v || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-      const pName = (state.snapshot && state.snapshot.focus_prayer_ar) || "الظهر";
+      const pName = (state.snapshot && state.snapshot.focus_prayer_ar) || tr("الظهر", "Dhuhr");
       const cd = (state.snapshot && state.snapshot.countdown_text) || "02:14:30";
-      const city = (state.snapshot && state.snapshot.city_name) || "الدمام";
+      const city = (state.snapshot && state.snapshot.city_name) || tr("الدمام", "Riyadh");
       if (style === "pill") {
         box.innerHTML = `<div class="obs-mock-pill"><span class="obs-mock-dot"></span><strong style="font-size:13.5px;">🕌 ${esc(pName)}</strong><span class="obs-mock-timer" style="color:#10b981;margin-inline-start:auto;">${esc(cd)}</span></div>`;
       } else if (style === "bar") {
-        box.innerHTML = `<div class="obs-mock-bar"><div style="display:flex;align-items:center;gap:8px;"><strong style="color:#10b981;font-size:13.5px;">🕌 الصلاة القادمة: ${esc(pName)}</strong><span style="opacity:.25;">•</span><span style="font-size:12px;color:#94a3b8;">${esc(city)}</span></div><span class="obs-mock-timer">${esc(cd)}</span></div>`;
+        box.innerHTML = `<div class="obs-mock-bar"><div style="display:flex;align-items:center;gap:8px;"><strong style="color:#10b981;font-size:13.5px;">🕌 ${tr("الصلاة القادمة:", "Next Prayer:")} ${esc(pName)}</strong><span style="opacity:.25;">•</span><span style="font-size:12px;color:#94a3b8;">${esc(city)}</span></div><span class="obs-mock-timer">${esc(cd)}</span></div>`;
       } else if (style === "smart") {
-        box.innerHTML = `<div class="obs-mock-card" style="border-color:rgba(16,185,129,0.55);"><div class="obs-mock-stripe"></div><div class="obs-mock-body"><div class="obs-mock-badge">✓ متصل بتطبيق أَقِمْ بنجاح</div><div class="obs-mock-msg" style="white-space:normal;">الوضع الذكي مفعّل — سيظهر التنبيه هنا تلقائياً عند اقتراب الصلاة أو الأذان.</div></div></div>`;
+        box.innerHTML = `<div class="obs-mock-card" style="border-color:rgba(16,185,129,0.55);"><div class="obs-mock-stripe"></div><div class="obs-mock-body"><div class="obs-mock-badge">${tr("✓ متصل بتطبيق أَقِمْ بنجاح", "✓ Connected to Aqim Overlay")}</div><div class="obs-mock-msg" style="white-space:normal;">${tr("الوضع الذكي مفعّل — سيظهر التنبيه هنا تلقائياً عند اقتراب الصلاة أو الأذان.", "Smart mode active — alerts appear here automatically near prayer time.")}</div></div></div>`;
       } else {
-        box.innerHTML = `<div class="obs-mock-card"><div class="obs-mock-stripe"></div><div class="obs-mock-body"><div class="obs-mock-top"><span class="obs-mock-badge">🕌 ${esc(pName)}</span><span class="obs-mock-timer">${esc(cd)}</span></div><div class="obs-mock-msg">قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»</div><div class="obs-mock-foot"><span>الأذان القادم: ${esc(pName)}</span><span>${esc(city)}</span></div></div></div>`;
+        box.innerHTML = `<div class="obs-mock-card"><div class="obs-mock-stripe"></div><div class="obs-mock-body"><div class="obs-mock-top"><span class="obs-mock-badge">🕌 ${esc(pName)}</span><span class="obs-mock-timer">${esc(cd)}</span></div><div class="obs-mock-msg">${tr("قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»", 'Prophet ﷺ: "The most beloved deed to Allah is prayer on time."')}</div><div class="obs-mock-foot"><span>${tr("الأذان القادم:", "Next Adhan:")} ${esc(pName)}</span><span>${esc(city)}</span></div></div></div>`;
       }
     }
+    window._renderObsPreview = renderObsPreview;
     $$("#obs-widget-grid .obs-widget-opt").forEach((btn) => {
       btn.addEventListener("click", () => {
         $$("#obs-widget-grid .obs-widget-opt").forEach((b) => b.classList.remove("active"));
@@ -1059,13 +1136,32 @@
         const inp = $("#input-obs-url");
         if (inp) inp.value = url;
         const dims = $("#obs-selected-dims");
-        if (dims) dims.textContent = `الأبعاد المقترحة: ${w} × ${h}`;
+        if (dims) dims.textContent = tr(`الأبعاد المقترحة: ${w} × ${h}`, `Recommended Size: ${w} × ${h}`);
         const stepDims = $("#obs-step-dims");
-        if (stepDims) stepDims.innerHTML = `العرض <code>${w}</code> والارتفاع <code>${h}</code>`;
+        if (stepDims) stepDims.innerHTML = tr(`العرض <code>${w}</code> والارتفاع <code>${h}</code>`, `Width <code>${w}</code> & Height <code>${h}</code>`);
         renderObsPreview(style);
       });
     });
     renderObsPreview("card");
+
+    // Language switchers (Topbar quick toggle, Settings segmented, Onboarding Step 0)
+    const setLang = (lang) => {
+      const target = lang === "en" ? "en" : "ar";
+      persistConfig(
+        { ui_language: target },
+        target === "en" ? "Language switched to English" : "تم تغيير اللغة إلى العربية"
+      );
+    };
+    const quickLangBtn = $("#btn-quick-lang");
+    if (quickLangBtn) {
+      quickLangBtn.addEventListener("click", () => setLang(isEn() ? "ar" : "en"));
+    }
+    $$("#ui-lang-segmented button").forEach((btn) =>
+      btn.addEventListener("click", () => setLang(btn.dataset.uiLang))
+    );
+    $$("#ob-lang-bar .ob-lang-btn").forEach((btn) =>
+      btn.addEventListener("click", () => setLang(btn.dataset.obLang))
+    );
     $$("#skin-picker .skin-card").forEach((btn) =>
       btn.addEventListener("click", () => persistConfig({ ui_skin: btn.dataset.skin }, "تم تغيير ثيم التطبيق"))
     );
@@ -1357,6 +1453,7 @@
           state.calc_methods = init.calc_methods || [];
           state.prayer_keys = init.prayer_keys || state.prayer_keys;
           state.prayer_names_ar = init.prayer_names_ar || state.prayer_names_ar;
+          state.prayer_names_en = init.prayer_names_en || state.prayer_names_en;
 
           $("#sidebar-version").textContent = state.is_store_package
             ? `الإصدار ${state.app_version} • Store`

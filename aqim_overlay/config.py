@@ -60,12 +60,21 @@ PRAYER_NAMES_AR: Dict[str, str] = {
     "Isha": "العشاء",
 }
 
+PRAYER_NAMES_EN: Dict[str, str] = {
+    "Fajr": "Fajr",
+    "Sunrise": "Sunrise",
+    "Dhuhr": "Dhuhr",
+    "Asr": "Asr",
+    "Maghrib": "Maghrib",
+    "Isha": "Isha",
+}
+
 CALC_METHODS: Dict[str, Dict[str, object]] = {
-    "umm_al_qura": {"name_ar": "أم القرى (السعودية)", "aladhan_id": 4},
-    "mwl": {"name_ar": "رابطة العالم الإسلامي", "aladhan_id": 3},
-    "egypt": {"name_ar": "الهيئة المصرية العامة للمساحة", "aladhan_id": 5},
-    "isna": {"name_ar": "الجمعية الإسلامية بأمريكا الشمالية (ISNA)", "aladhan_id": 2},
-    "karachi": {"name_ar": "جامعة العلوم الإسلامية بكراتشي", "aladhan_id": 1},
+    "umm_al_qura": {"name_ar": "أم القرى (السعودية)", "name_en": "Umm Al-Qura (Saudi Arabia)", "aladhan_id": 4},
+    "mwl": {"name_ar": "رابطة العالم الإسلامي", "name_en": "Muslim World League (MWL)", "aladhan_id": 3},
+    "egypt": {"name_ar": "الهيئة المصرية العامة للمساحة", "name_en": "Egyptian General Authority", "aladhan_id": 5},
+    "isna": {"name_ar": "الجمعية الإسلامية بأمريكا الشمالية (ISNA)", "name_en": "Islamic Society of North America (ISNA)", "aladhan_id": 2},
+    "karachi": {"name_ar": "جامعة العلوم الإسلامية بكراتشي", "name_en": "University of Islamic Sciences, Karachi", "aladhan_id": 1},
 }
 
 
@@ -251,6 +260,7 @@ class AppConfig:
     ui_theme: str = "dark"  # "dark" | "light" | "system"
     ui_skin: str = "emerald"  # "emerald" | "royal_gold" | "cyber_purple"
     ui_layout: str = "classic"  # "classic" | "mihrab" | "hud_command" | "liquid_glass"
+    ui_language: str = "ar"  # "ar" | "en"
     hotkey_toggle: str = "Ctrl+Alt+P"
     hotkey_dismiss: str = "Ctrl+Alt+S"
     onboarding_completed: bool = False
@@ -261,7 +271,8 @@ class AppConfig:
 
     def active_location(self) -> tuple[float, float, float, str]:
         if self.use_custom_coords:
-            label = (self.custom_city_name or "").strip() or "موقع مخصص"
+            fallback = "Custom Location" if self.ui_language == "en" else "موقع مخصص"
+            label = (self.custom_city_name or "").strip() or fallback
             return (
                 float(self.custom_lat),
                 float(self.custom_lon),
@@ -269,7 +280,8 @@ class AppConfig:
                 label,
             )
         city = CITY_MAP.get(self.city_key, CITY_MAP["riyadh"])
-        return city.lat, city.lon, city.tz_offset, city.name_ar
+        display_name = city.city_en if self.ui_language == "en" else city.name_ar
+        return city.lat, city.lon, city.tz_offset, display_name
 
     def active_tz_name(self) -> str:
         if self.use_custom_coords:
@@ -307,6 +319,8 @@ class AppConfig:
             data["ui_skin"] = "emerald"
         if data.get("ui_layout") not in ("classic", "mihrab", "hud_command", "liquid_glass"):
             data["ui_layout"] = "classic"
+        if data.get("ui_language") not in ("ar", "en"):
+            data["ui_language"] = "ar"
         if data.get("card_style") not in ("classic", "ring_badge", "cyber_hud", "banner_slim"):
             data["card_style"] = "classic"
         if data.get("pill_style") not in ("capsule", "compact_orb", "hud_bar", "floating_text"):
@@ -389,13 +403,104 @@ def _pick_quote(stage: str, prayer_ar: str) -> str:
     return quotes[idx]
 
 
+PRAYER_REMINDERS_QUOTES_EN: Dict[str, List[str]] = {
+    "pre_adhan": [
+        '"Indeed, prayer has been decreed upon the believers at specified times." (Quran 4:103)',
+        '"Maintain with care the obligatory prayers and the middle prayer." (Quran 2:238)',
+        'Prophet ﷺ: "The most beloved deed to Allah is prayer performed on time."',
+    ],
+    "adhan": [
+        '"Indeed, prayer has been decreed upon the believers at specified times." (Quran 4:103)',
+        'Prophet ﷺ: "O Bilal, call to prayer and give us comfort by it."',
+        '"Establish prayer. Indeed, prayer prohibits immorality and wrongdoing." (Quran 29:45)',
+    ],
+    "iqamah_window": [
+        'Prophet ﷺ: "Prayer in congregation is twenty-seven degrees superior to praying alone."',
+        'Prophet ﷺ: "The most beloved deed to Allah is prayer performed on time."',
+    ],
+    "iqamah_urgent": [
+        'Prophet ﷺ: "Prayer in congregation is twenty-seven degrees superior to praying alone."',
+        'Prophet ﷺ: "The most beloved deed to Allah is prayer performed on time."',
+    ],
+    "iqamah_now": [
+        '"Certainly will the believers have succeeded: those who are humble in their prayer." (Quran 23:1-2)',
+        'Prophet ﷺ: "The closest a servant comes to his Lord is while prostrating."',
+    ],
+    "idle": [
+        '"Indeed, prayer has been decreed upon the believers at specified times." (Quran 4:103)',
+        'Prophet ﷺ: "The most beloved deed to Allah is prayer performed on time."',
+        'Prophet ﷺ: "Whoever prays the two cool prayers (Fajr & Asr) will enter Paradise."',
+    ],
+}
+
+
+def _pick_quote_en(stage: str, prayer_en: str) -> str:
+    if prayer_en == "Jumu'ah":
+        return "Blessed Friday — remember early arrival, Surah Al-Kahf, and Salawat upon the Prophet ﷺ."
+    if prayer_en in ("Fajr", "Asr") and stage in ("pre_adhan", "idle"):
+        return 'Prophet ﷺ: "Whoever prays the two cool prayers (Fajr & Asr) will enter Paradise."'
+    quotes = PRAYER_REMINDERS_QUOTES_EN.get(stage) or PRAYER_REMINDERS_QUOTES_EN["idle"]
+    idx = sum(ord(ch) for ch in prayer_en) % len(quotes)
+    return quotes[idx]
+
+
 def format_alert_message(
     stage: str,
     prayer_ar: str,
     minutes_left: int = 0,
     tone: str = "faith",
+    lang: str = "ar",
 ) -> tuple[str, str]:
-    """Return (badge_title, body_message) in Arabic for the given reminder stage."""
+    """Return (badge_title, body_message) in Arabic or English for the given reminder stage."""
+    if lang == "en":
+        mins = max(1, minutes_left)
+        m_txt = "1 min" if mins == 1 else f"{mins} mins"
+        quote = _pick_quote_en(stage, prayer_ar)
+
+        if tone == "faith":
+            if stage == "pre_adhan":
+                return (f"🕌 {prayer_ar} Adhan soon ({m_txt})", quote)
+            if stage == "adhan":
+                return (f"🕌 Time for {prayer_ar} Adhan", PRAYER_REMINDERS_QUOTES_EN["adhan"][0])
+            if stage == "iqamah_window":
+                return (f"⏱️ {prayer_ar} Iqamah in {m_txt}", quote)
+            if stage == "iqamah_urgent":
+                return (f"⚡ {prayer_ar} Iqamah ({m_txt})", PRAYER_REMINDERS_QUOTES_EN["iqamah_urgent"][0])
+            if stage == "iqamah_now":
+                return (f"🤲 {prayer_ar} Prayer Started", PRAYER_REMINDERS_QUOTES_EN["iqamah_now"][0])
+            return (f"🕌 Next Prayer: {prayer_ar}", quote)
+
+        if tone == "classic":
+            if stage == "pre_adhan":
+                return (f"{prayer_ar} Adhan Approaching", f"{m_txt} until {prayer_ar} Adhan • {quote}")
+            if stage == "adhan":
+                return (f"{prayer_ar} Adhan Now", PRAYER_REMINDERS_QUOTES_EN["adhan"][0])
+            if stage == "iqamah_urgent":
+                return (f"{prayer_ar} Iqamah", f"{m_txt} remaining • {PRAYER_REMINDERS_QUOTES_EN['iqamah_urgent'][1]}")
+            if stage == "iqamah_window":
+                return (f"Waiting for {prayer_ar} Iqamah", f"{m_txt} left until {prayer_ar} Iqamah.")
+            if stage == "iqamah_now":
+                return (f"{prayer_ar} Iqamah Now", PRAYER_REMINDERS_QUOTES_EN["iqamah_now"][0])
+            return (f"Next Prayer: {prayer_ar}", quote)
+
+        # Gamer-friendly English tone
+        if stage == "pre_adhan":
+            if minutes_left <= 5:
+                return (
+                    f"⏳ {prayer_ar} Adhan in {m_txt}",
+                    f"Don't queue a new match! {prayer_ar} Adhan in {m_txt}.",
+                )
+            return (f"🕒 {prayer_ar} Reminder", f"{m_txt} until {prayer_ar} Adhan — {quote}")
+        if stage == "adhan":
+            return (f"🕌 {prayer_ar} Adhan!", "Matches can wait — time to make Wudu and prepare for prayer.")
+        if stage == "iqamah_window":
+            return (f"⏱️ {prayer_ar} Iqamah", f"{m_txt} left until Iqamah • {quote}")
+        if stage == "iqamah_urgent":
+            return (f"⚡ Hurry! {prayer_ar} Iqamah", f"{m_txt} left until prayer starts! Catch the congregation.")
+        if stage == "iqamah_now":
+            return (f"🤲 {prayer_ar} Prayer Started", "May Allah accept your prayer!")
+        return (f"🕌 {prayer_ar}", quote)
+
     m_txt = _format_minutes_ar(max(1, minutes_left))
     quote = _pick_quote(stage, prayer_ar)
 

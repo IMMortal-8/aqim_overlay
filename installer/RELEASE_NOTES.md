@@ -1,21 +1,20 @@
-## 🕌 أَقِمْ — الإصدار v2.5.1
+## 🕌 أَقِمْ — الإصدار v2.6.0
 
-تحديث سريع يركّز على تحسين تجربة **البث المباشر (OBS & Streamlabs)** عشان يظهر الودجت للستريمر مباشرة بدون حيرة:
+تحديث رئيسي يضيف **دعم اللغة الإنجليزية الكامل** وتوافق **متجر مايكروسوفت الرسمي (Microsoft Store)** إلى جانب نسخة GitHub:
 
 ### ما تم إضافته وتعديله:
-- **4 أشكال ودجت للبث المباشر:**
-  - **بطاقة دائمة (`?style=card` — الافتراضي):** تظهر دائماً بالعدّاد والمدينة والحديث وتتحوّل تلقائياً للون التنبيه وقت الأذان والإقامة.
-  - **شريط مصغّر دائم (`?style=pill`):** كبسولة خفيفة لزاوية البث.
-  - **شريط عرضي (`?style=bar`):** شريط أفقي لأعلى أو أسفل الشاشة.
-  - **تنبيه ذكي فقط (`?style=smart`):** يبقى شفافاً أثناء البث ويظهر وقت الصلاة فقط، مع رسالة تأكيد اتصال لمدة 6 ثواني أول ما تضيفه في OBS عشان تعرف إنه شغال.
-- **معاينة واختيار الودجت داخل التطبيق:** تقدر تختار الشكل من تبويب «البث المباشر (OBS)» وتشوف معاينته، ويتحدّث الرابط والأبعاد المقترحة تلقائياً.
+- **دعم كامل للغتين (العربية + الإنجليزية / RTL & LTR):**
+  - التبديل الفوري بين العربية والإنجليزية بضغطة زر من الشريط العلوي (`EN / عربي`)، أو من الإعدادات، أو من شاشة الترحيب.
+  - ترجمة شاملة لجميع قوائم التطبيق، أسماء الصلوات، التواريخ الهجرية والميلادية، الأذكار والآيات في الأوفرلاي داخل الألعاب، وودجتات OBS.
+- **توافق كامل مع Microsoft Store (MSIX):**
+  - كشف تلقائي لنسخة المتجر لتُدار التحديثات عبر Microsoft Store مع بقاء نظام التحديث التلقائي المعتاد لنسخة GitHub.
+  - إضافة ملف سياسة الخصوصية `PRIVACY.md` وحزمة البناء التلقائي لـ `AqimOverlay.msix`.
 
 ### ما لم يتغير في هذا التحديث:
-- حسابات مواقيت الصلاة، الأوفرلاي داخل الألعاب، وإضافة Stream Deck بقيت كما هي في `v2.5.0` بدون تغيير.
+- حسابات مواقيت الصلاة، إعدادات المسجد، الاختصارات، وإضافة Stream Deck تعمل بنفس الدقة والأداء مع دعم اللغتين.
 
 ---
 
-### English Summary (v2.5.1)
-- **Added 4 OBS / Streamlabs widget modes:** always-visible Card (`default`), always-visible Pill (`?style=pill`), Ticker Bar (`?style=bar`), and Smart alert-only mode (`?style=smart`) with a 6-second connection confirmation message on load.
-- **Added in-app widget picker & live preview** in the OBS tab that automatically updates the URL and recommended dimensions.
-- **Unchanged:** Core prayer times, in-game overlay behavior, and Stream Deck integration remain the same as `v2.5.0`.
+### English Summary (v2.6.0)
+- **Full Bilingual Arabic & English Support (RTL & LTR):** Instant 1-click language switcher in the top bar, Settings, and Onboarding wizard, translating the entire desktop UI, prayer/date labels, in-game overlay alerts, and OBS stream widgets.
+- **Official Microsoft Store (MSIX) Support:** Automatic Store-edition detection (Store-managed updates while keeping GitHub's auto-updater for standalone EXE users), bilingual `PRIVACY.md`, and automated MSIX packaging.

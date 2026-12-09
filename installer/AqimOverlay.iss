@@ -2,7 +2,7 @@
 ; Bilingual (Arabic + English) single-click Windows installer — no Python required
 
 #ifndef AppVersion
-  #define AppVersion "2.5.1"
+  #define AppVersion "2.6.0"
 #endif
 
 #define AppName "Aqim Overlay"

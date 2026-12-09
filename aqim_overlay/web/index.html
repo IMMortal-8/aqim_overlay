@@ -102,6 +102,7 @@
         </div>
         <div class="topbar-left">
           <span class="source-pill" id="topbar-source">حساب فلكي محلي</span>
+          <button type="button" class="btn-lang-pill" id="btn-quick-lang" title="Switch Language / تغيير اللغة">EN</button>
           <button type="button" class="btn-icon" id="btn-refresh-times" title="تحديث المواقيت">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
           </button>
@@ -672,6 +673,13 @@
               <h3>إعدادات التطبيق</h3>
               <div class="form-stack">
                 <div class="field">
+                  <span>لغة التطبيق (Language)</span>
+                  <div class="segmented segmented-2" id="ui-lang-segmented">
+                    <button type="button" data-ui-lang="ar">العربية</button>
+                    <button type="button" data-ui-lang="en">English</button>
+                  </div>
+                </div>
+                <div class="field">
                   <span>ستايل وشكل الواجهة الكامل (Layout Style)</span>
                   <div class="layout-picker" id="layout-picker">
                     <button type="button" class="layout-card" data-layout="classic">
@@ -915,6 +923,10 @@
 
       <!-- Step 0: Welcome -->
       <div class="ob-step active" data-step="0">
+        <div class="ob-lang-bar" id="ob-lang-bar">
+          <button type="button" class="ob-lang-btn active" data-ob-lang="ar">العربية</button>
+          <button type="button" class="ob-lang-btn" data-ob-lang="en">English</button>
+        </div>
         <div class="ob-hero-icon" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="42" height="42" fill="none">
             <path d="M21.8 19.6A9.5 9.5 0 0 1 11.4 7.3a10.2 10.2 0 1 0 13.3 13.3c-.9.3-1.9.1-2.9-1Z" fill="currentColor"/>
@@ -1036,6 +1048,7 @@
     </form>
   </dialog>
 
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

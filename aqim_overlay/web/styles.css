@@ -3608,3 +3608,73 @@ input[type="checkbox"][switch].aqim-switch.fallback-switch:checked::after {
 @media (max-width: 820px) {
   .obs-widget-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Bilingual Language Switcher & LTR Polish ---------- */
+.btn-lang-pill {
+  height: 32px;
+  min-width: 44px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.btn-lang-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ob-lang-bar {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+
+.ob-lang-btn {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ob-lang-btn.active {
+  background: var(--accent);
+  color: #04130d;
+}
+
+:root[dir="ltr"] .nav-item.active {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+:root[dir="ltr"][data-layout="hud_command"] .nav-item.active {
+  box-shadow: inset 3px 0 0 var(--accent), 0 0 14px rgb(var(--accent-rgb) / 0.22);
+}
+
+:root[dir="ltr"] .mosque-control-time,
+:root[dir="ltr"] .stepper-val,
+:root[dir="ltr"] .pc-time,
+:root[dir="ltr"] .pc-iqamah,
+:root[dir="ltr"] .pc-iq-time {
+  direction: ltr;
+}
+
+:root[dir="ltr"] .mock-overlay-card {
+  border-right: none;
+  border-left: 4px solid #10b981;
+}

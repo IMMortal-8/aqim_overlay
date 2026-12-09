@@ -24,6 +24,7 @@ from aqim_overlay.config import (
     IS_STORE_PACKAGE,
     PRAYER_KEYS,
     PRAYER_NAMES_AR,
+    PRAYER_NAMES_EN,
     WEB_DIR,
     AppConfig,
 )
@@ -31,6 +32,7 @@ from aqim_overlay.overlay_widget import format_countdown
 from aqim_overlay.prayer_times import (
     PrayerSnapshot,
     detect_location_by_ip,
+    format_hijri_date,
     format_hijri_date_ar,
     search_global_cities,
 )
@@ -67,26 +69,59 @@ _MONTHS_AR = [
 ]
 
 
-def _format_time_12h(dt: Optional[datetime]) -> str:
+_WEEKDAYS_EN = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+]
+
+_MONTHS_EN = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
+
+
+def _format_time_12h(dt: Optional[datetime], lang: str = "ar") -> str:
     if dt is None:
         return "--:--"
     h = dt.hour % 12 or 12
-    suffix = "ص" if dt.hour < 12 else "م"
+    if lang == "en":
+        suffix = "AM" if dt.hour < 12 else "PM"
+    else:
+        suffix = "ص" if dt.hour < 12 else "م"
     return f"{h:02d}:{dt.minute:02d} {suffix}"
 
 
-def _format_gregorian_ar(dt: datetime) -> str:
+def _format_gregorian(dt: datetime, lang: str = "ar") -> str:
+    if lang == "en":
+        wd = _WEEKDAYS_EN[dt.weekday()]
+        mo = _MONTHS_EN[dt.month - 1]
+        return f"{wd}, {mo} {dt.day}, {dt.year}"
     wd = _WEEKDAYS_AR[dt.weekday()]
     mo = _MONTHS_AR[dt.month - 1]
     return f"{wd}، {dt.day} {mo} {dt.year}"
 
 
-def _format_time_display(dt: Optional[datetime], time_format: str = "12h") -> str:
+def _format_time_display(dt: Optional[datetime], time_format: str = "12h", lang: str = "ar") -> str:
     if dt is None:
         return "--:--"
     if time_format == "24h":
         return dt.strftime("%H:%M")
-    return _format_time_12h(dt)
+    return _format_time_12h(dt, lang=lang)
 
 
 def _serialize_snapshot(
@@ -98,14 +133,15 @@ def _serialize_snapshot(
 ) -> dict:
     now = snap.now if snap else datetime.now()
     tf = getattr(config, "time_format", "12h")
+    lang = getattr(config, "ui_language", "ar")
     hijri_adj = int(getattr(config, "hijri_adjustment", 0))
     if snap is None:
         return {
             "ready": False,
             "city_name": city_name,
             "source_label": source_label,
-            "hijri_date": format_hijri_date_ar(now.date(), hijri_adj),
-            "gregorian_date": _format_gregorian_ar(now),
+            "hijri_date": format_hijri_date(now.date(), hijri_adj, lang=lang),
+            "gregorian_date": _format_gregorian(now, lang=lang),
         }
 
     prayed_set = prayed_today or set()
@@ -118,9 +154,9 @@ def _serialize_snapshot(
                 "key": entry.key,
                 "name_ar": entry.name_ar,
                 "adhan_24": entry.adhan.strftime("%H:%M"),
-                "adhan_12": _format_time_display(entry.adhan, tf),
+                "adhan_12": _format_time_display(entry.adhan, tf, lang=lang),
                 "iqamah_24": entry.iqamah.strftime("%H:%M"),
-                "iqamah_12": _format_time_display(entry.iqamah, tf),
+                "iqamah_12": _format_time_display(entry.iqamah, tf, lang=lang),
                 "adjustment": int(config.time_adjustments.get(entry.key, 0)),
                 "iqamah_offset": int(config.iqamah_offsets.get(entry.key, 20)),
                 "is_passed": is_passed,
@@ -133,8 +169,8 @@ def _serialize_snapshot(
         "ready": True,
         "city_name": city_name,
         "source_label": source_label,
-        "hijri_date": format_hijri_date_ar(now.date(), hijri_adj),
-        "gregorian_date": _format_gregorian_ar(now),
+        "hijri_date": format_hijri_date(now.date(), hijri_adj, lang=lang),
+        "gregorian_date": _format_gregorian(now, lang=lang),
         "phase": snap.phase,
         "urgency": snap.urgency,
         "focus_prayer": snap.focus_prayer,
@@ -149,10 +185,10 @@ def _serialize_snapshot(
         "next_adhan_prayer": snap.next_adhan_prayer,
         "next_adhan_ar": snap.next_adhan_ar,
         "seconds_to_next_adhan": snap.seconds_to_next_adhan,
-        "sunrise_12": _format_time_display(snap.sunrise, tf),
+        "sunrise_12": _format_time_display(snap.sunrise, tf, lang=lang),
         "sunrise_24": snap.sunrise.strftime("%H:%M") if snap.sunrise else "--:--",
         "now_24": now.strftime("%H:%M"),
-        "now_12": _format_time_display(now, tf),
+        "now_12": _format_time_display(now, tf, lang=lang),
         "entries": entries,
     }
 
@@ -282,13 +318,18 @@ class WebBridge(QObject):
             for c in CITIES
         ]
         methods_list = [
-            {"key": k, "name_ar": v["name_ar"]}
+            {"key": k, "name_ar": v["name_ar"], "name_en": v.get("name_en", v["name_ar"])}
             for k, v in CALC_METHODS.items()
         ]
+        is_en = getattr(self._config, "ui_language", "ar") == "en"
         monitors_list = [
             {
                 "index": idx,
-                "label": f"الشاشة {idx + 1} ({s.geometry().width()}×{s.geometry().height()})",
+                "label": (
+                    f"Display {idx + 1} ({s.geometry().width()}×{s.geometry().height()})"
+                    if is_en
+                    else f"الشاشة {idx + 1} ({s.geometry().width()}×{s.geometry().height()})"
+                ),
             }
             for idx, s in enumerate(QGuiApplication.screens())
         ]
@@ -302,6 +343,7 @@ class WebBridge(QObject):
             "monitors": monitors_list,
             "prayer_keys": list(PRAYER_KEYS),
             "prayer_names_ar": PRAYER_NAMES_AR,
+            "prayer_names_en": PRAYER_NAMES_EN,
             "snapshot": self._last_snapshot_payload,
         }
         return json.dumps(payload, ensure_ascii=False)
@@ -668,13 +710,13 @@ class WebMainWindow(QMainWindow):
     def __init__(self, config: AppConfig) -> None:
         super().__init__()
         self._config = config
-        self.setWindowTitle("أَقِمْ — تذكير الصلاة للاعبين")
+        self._apply_window_language()
         self.setMinimumSize(960, 660)
         self.resize(1240, 800)
         self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
 
         self.bridge = WebBridge(config, self)
-        self.bridge.config_changed.connect(self.config_changed.emit)
+        self.bridge.config_changed.connect(self._on_bridge_config_changed)
         self.bridge.test_preview_requested.connect(self.test_preview_requested.emit)
         self.bridge.dismiss_current_requested.connect(self.dismiss_current_requested.emit)
         self.bridge.refresh_times_requested.connect(self.refresh_times_requested.emit)
@@ -696,7 +738,21 @@ class WebMainWindow(QMainWindow):
         self.web_view.load(QUrl.fromLocalFile(str(index_path)))
         self.setCentralWidget(self.web_view)
 
+    def _apply_window_language(self) -> None:
+        is_en = getattr(self._config, "ui_language", "ar") == "en"
+        self.setWindowTitle(
+            "Aqim Overlay — Prayer Times for Gamers" if is_en else "أَقِمْ — تذكير الصلاة للاعبين"
+        )
+        self.setLayoutDirection(
+            Qt.LayoutDirection.LeftToRight if is_en else Qt.LayoutDirection.RightToLeft
+        )
+
+    def _on_bridge_config_changed(self) -> None:
+        self._apply_window_language()
+        self.config_changed.emit()
+
     def load_from_config(self) -> None:
+        self._apply_window_language()
         self.bridge.push_config()
 
     def update_snapshot(
@@ -709,6 +765,8 @@ class WebMainWindow(QMainWindow):
         self.bridge.push_snapshot(snap, source_label, city_name, prayed_today)
 
     def trigger_auto_update_check(self) -> None:
+        if IS_STORE_PACKAGE:
+            return
         if self._config.auto_check_updates and self._config.update_manifest_url.strip():
             self.bridge.checkForUpdates(self._config.update_manifest_url)
 

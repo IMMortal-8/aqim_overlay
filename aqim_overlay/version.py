@@ -4,7 +4,7 @@ from __future__ import annotations
 
 APP_NAME = "AqimOverlay"
 APP_DISPLAY_NAME_AR = "أَقِمْ"
-APP_VERSION = "2.5.1"
+APP_VERSION = "2.6.0"
 
 # Default remote update manifest URL (GitHub Releases API — used by standalone GitHub edition).
 # Users or maintainers can change this anytime from the Updates tab in settings.
