@@ -14,6 +14,25 @@ from aqim_overlay.version import DEFAULT_UPDATE_URL
 
 IS_FROZEN = bool(getattr(sys, "frozen", False))
 
+
+def is_msix_store_package() -> bool:
+    """Return True when running inside a packaged MSIX / Microsoft Store container."""
+    if sys.platform != "win32":
+        return False
+    try:
+        import ctypes
+
+        length = ctypes.c_uint32(0)
+        # ERROR_INSUFFICIENT_BUFFER (122) => running inside MSIX package identity
+        # APPMODEL_ERROR_NO_PACKAGE (15700) => normal unpackaged EXE / script
+        rc = ctypes.windll.kernel32.GetCurrentPackageFullName(ctypes.byref(length), None)
+        return rc == 122 and length.value > 0
+    except Exception:
+        return False
+
+
+IS_STORE_PACKAGE = is_msix_store_package()
+
 if IS_FROZEN:
     # PyInstaller bundles read-only data (web/, assets/) inside _MEIPASS
     BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))

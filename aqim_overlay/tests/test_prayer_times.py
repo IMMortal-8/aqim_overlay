@@ -363,3 +363,35 @@ def test_live_state_server_endpoints():
         assert toggled == [True]
     finally:
         srv.stop()
+
+
+def test_msix_manifest_and_store_compliance():
+    """Verify Microsoft Store MSIX manifest, visual assets, and privacy policy."""
+    import xml.etree.ElementTree as ET
+    from pathlib import Path
+    from aqim_overlay.config import is_msix_store_package
+
+    root_dir = Path(__file__).resolve().parents[2]
+    assert (root_dir / "PRIVACY.md").is_file()
+
+    manifest_path = root_dir / "installer" / "msix" / "AppxManifest.xml"
+    assert manifest_path.is_file()
+    tree = ET.parse(manifest_path)
+    xml_text = manifest_path.read_text(encoding="utf-8")
+    assert 'Name="NawafAlomaireen.AqimOverlay"' in xml_text
+    assert 'Publisher="CN=5524DFB7-C553-4182-B9FA-0F0CAEBA191D"' in xml_text
+    assert "runFullTrust" in xml_text
+    assert "internetClient" in xml_text
+
+    assets_dir = root_dir / "installer" / "msix" / "Assets"
+    for fname in (
+        "StoreLogo.png",
+        "Square44x44Logo.png",
+        "Square150x150Logo.png",
+        "Wide310x150Logo.png",
+        "StoreListingIcon_300x300.png",
+    ):
+        assert (assets_dir / fname).is_file(), f"Missing MSIX asset: {fname}"
+
+    # Unpackaged test runner must never be misdetected as MSIX Store package
+    assert is_msix_store_package() is False

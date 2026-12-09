@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -31,13 +32,27 @@ jobs:
       - name: Build standalone EXE with PyInstaller
         run: python -m PyInstaller --noconfirm --clean installer/AqimOverlay.spec
 
-      - name: Build Windows Setup Installer with Inno Setup
+      - name: Build GitHub Windows Setup Installer (Inno Setup)
         shell: pwsh
         run: |
-          $ver = "${{ github.ref_name }}".TrimStart("v")
+          $ver = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { python -c "from aqim_overlay.version import APP_VERSION; print(APP_VERSION)" }
           iscc "/DAppVersion=$ver" installer/AqimOverlay.iss
 
-      - name: Publish GitHub Release
+      - name: Build Microsoft Store Package (MSIX)
+        shell: pwsh
+        run: |
+          $ver = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { python -c "from aqim_overlay.version import APP_VERSION; print(APP_VERSION)" }
+          python installer/msix/build_msix.py --version "$ver"
+
+      - name: Upload Microsoft Store MSIX Artifact (for Partner Center)
+        uses: actions/upload-artifact@v4
+        with:
+          name: AqimOverlay-MicrosoftStore-MSIX
+          path: dist/msix/AqimOverlay.msix
+          retention-days: 30
+
+      - name: Publish GitHub Release (EXE Installer)
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           body_path: installer/RELEASE_NOTES.md

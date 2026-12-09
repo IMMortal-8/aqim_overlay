@@ -21,6 +21,7 @@ from aqim_overlay.config import (
     ASSETS_DIR,
     CALC_METHODS,
     CITIES,
+    IS_STORE_PACKAGE,
     PRAYER_KEYS,
     PRAYER_NAMES_AR,
     WEB_DIR,
@@ -38,7 +39,7 @@ from aqim_overlay.updater import (
     download_update_package,
     prepare_and_launch_updater,
 )
-from aqim_overlay.version import APP_VERSION
+from aqim_overlay.version import APP_VERSION, MS_STORE_PROTOCOL_URL
 
 _WEEKDAYS_AR = [
     "الإثنين",
@@ -293,6 +294,8 @@ class WebBridge(QObject):
         ]
         payload = {
             "app_version": APP_VERSION,
+            "is_store_package": IS_STORE_PACKAGE,
+            "store_url": MS_STORE_PROTOCOL_URL,
             "config": asdict(self._config),
             "cities": cities_list,
             "calc_methods": methods_list,
@@ -400,6 +403,17 @@ class WebBridge(QObject):
 
     @Slot(str)
     def checkForUpdates(self, manifest_url: str) -> None:
+        if IS_STORE_PACKAGE:
+            self.updateEvent.emit(
+                json.dumps(
+                    {
+                        "stage": "store_managed",
+                        "message": "هذه النسخة الرسمية من Microsoft Store — تصلك جميع التحديثات تلقائياً عبر متجر مايكروسوفت.",
+                    },
+                    ensure_ascii=False,
+                )
+            )
+            return
         url = (manifest_url or "").strip() or self._config.update_manifest_url
         self.updateEvent.emit(
             json.dumps({"stage": "checking", "message": "جاري التحقق من وجود تحديثات..."}, ensure_ascii=False)
@@ -418,6 +432,9 @@ class WebBridge(QObject):
 
     @Slot(str, str)
     def downloadAndInstallUpdate(self, download_url: str, sha256: str) -> None:
+        if IS_STORE_PACKAGE:
+            self.openStorePage()
+            return
         self.updateEvent.emit(
             json.dumps(
                 {"stage": "downloading", "progress": 0, "message": "جاري تنزيل التحديث..."},
@@ -483,6 +500,10 @@ class WebBridge(QObject):
             w.finished.connect(t.quit)
 
         self._start_worker(worker, _wire)
+
+    @Slot()
+    def openStorePage(self) -> None:
+        QDesktopServices.openUrl(QUrl(MS_STORE_PROTOCOL_URL))
 
     @Slot(str)
     def openExternalUrl(self, url: str) -> None:

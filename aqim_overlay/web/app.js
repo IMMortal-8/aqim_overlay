@@ -1350,14 +1350,38 @@
         try {
           const init = JSON.parse(jsonStr);
           state.app_version = init.app_version || "2.0.0";
+          state.is_store_package = !!init.is_store_package;
+          state.store_url = init.store_url || "";
           state.config = init.config;
           state.cities = init.cities || [];
           state.calc_methods = init.calc_methods || [];
           state.prayer_keys = init.prayer_keys || state.prayer_keys;
           state.prayer_names_ar = init.prayer_names_ar || state.prayer_names_ar;
 
-          $("#sidebar-version").textContent = `الإصدار ${state.app_version}`;
+          $("#sidebar-version").textContent = state.is_store_package
+            ? `الإصدار ${state.app_version} • Store`
+            : `الإصدار ${state.app_version}`;
           $("#current-version-label").textContent = `v${state.app_version}`;
+
+          if (state.is_store_package) {
+            const msgEl = $("#update-status-message");
+            if (msgEl) {
+              msgEl.textContent = "✓ هذه النسخة الرسمية من Microsoft Store — تصلك التحديثات تلقائياً عبر متجر مايكروسوفت بدون الحاجة لتحديث يدوي.";
+            }
+            const chkBtn = $("#btn-check-updates");
+            if (chkBtn) {
+              chkBtn.textContent = "فتح صفحة التطبيق في Microsoft Store";
+              chkBtn.onclick = (ev) => {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                if (bridge && bridge.openStorePage) bridge.openStorePage();
+              };
+            }
+            const urlField = $("#input-update-url");
+            if (urlField && urlField.closest(".form-stack")) {
+              urlField.closest(".form-stack").style.display = "none";
+            }
+          }
 
           const methodSel = $("#select-calc-method");
           methodSel.innerHTML = "";
