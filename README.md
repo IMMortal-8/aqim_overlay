@@ -8,11 +8,13 @@
 <br />
 
 <a href="https://apps.microsoft.com/detail/9P18PPPX1B5G">
-  <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft Store" height="62" />
+  <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft Store" width="310" />
 </a>
-&nbsp;&nbsp;
+
+<br /><br />
+
 <a href="https://github.com/IMMortal-8/aqim_overlay/releases/latest/download/AqimOverlay_Setup.exe">
-  <img src="docs/download-btn.svg" alt="تنزيل التطبيق — Download for Windows (.EXE)" height="62" />
+  <img src="docs/download-btn.svg" alt="تنزيل التطبيق — Download for Windows (.EXE)" width="220" />
 </a>
 
 <br /><br />
