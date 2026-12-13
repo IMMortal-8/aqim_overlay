@@ -234,6 +234,9 @@ class DiscordRpcClient:
         return False
 
     def _send_activity(self, activity: Optional[dict]) -> bool:
+        # Don't open a pipe just to clear when we were never connected
+        if activity is None and self._pipe is None:
+            return True
         if self._pipe is None and not self._connect():
             return False
         payload = {
@@ -246,7 +249,9 @@ class DiscordRpcClient:
         }
         try:
             self._write_frame(1, payload)
-            self._read_frame()
+            resp = self._read_frame()
+            if resp and resp.get("evt") == "ERROR":
+                return False
             return True
         except Exception:
             self._close_pipe()

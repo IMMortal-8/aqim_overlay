@@ -237,6 +237,9 @@ class AqimController(QObject):
         self.overlay.update_config(self.config)
         # Re-register custom global hotkeys immediately & refresh tray labels
         self.hotkey_filter.register_all(self.config.hotkey_toggle, self.config.hotkey_dismiss)
+        if not self.config.discord_rpc_enabled:
+            self._discord_test_until = None
+            self.discord_rpc.clear()
         is_en = getattr(self.config, "ui_language", "ar") == "en"
         self.act_toggle.setText(
             f"Toggle Overlay ({self.config.hotkey_toggle})"
