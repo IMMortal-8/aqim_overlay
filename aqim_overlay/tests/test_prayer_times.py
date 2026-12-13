@@ -416,3 +416,38 @@ def test_english_bilingual_localization():
 
     h_en = format_hijri_date(friday, 0, lang="en")
     assert h_en.endswith("AH")
+
+
+def test_discord_rich_presence_lifecycle():
+    """Verify Discord Activity turns on around prayer time and auto-clears after Iqamah + 22m."""
+    from aqim_overlay.discord_rpc import build_discord_activity
+    from aqim_overlay.prayer_times import get_day_prayer_times
+
+    cfg = AppConfig(city_key="riyadh", ui_language="ar", use_online_api=False, discord_rpc_enabled=True)
+    d = date(2026, 12, 14)
+    tt, _ = get_day_prayer_times(d, cfg, allow_network=False)
+    tm, _ = get_day_prayer_times(d + timedelta(days=1), cfg, allow_network=False)
+
+    # 1. Idle (2 hours before Dhuhr) -> None (no clutter on Discord)
+    snap_idle, _ = evaluate_prayer_state(tt["Dhuhr"] - timedelta(hours=2), tt, tm, cfg)
+    assert build_discord_activity(snap_idle, cfg) is None
+
+    # 2. Active during Adhan -> Iqamah -> shows prayer status, authentic Hadith & buttons
+    snap_active, _ = evaluate_prayer_state(tt["Dhuhr"] + timedelta(minutes=2), tt, tm, cfg)
+    act = build_discord_activity(snap_active, cfg)
+    assert act is not None
+    assert "الظهر" in act["details"]
+    assert "ﷺ" in act["state"]
+    assert len(act["buttons"]) == 2
+    assert "9P18PPPX1B5G" in act["buttons"][0]["url"]
+
+    # 3. 25 minutes after Iqamah -> auto-clears (None)
+    iqamah_dt = tt["Dhuhr"] + timedelta(minutes=cfg.iqamah_offsets["Dhuhr"])
+    snap_after, _ = evaluate_prayer_state(iqamah_dt + timedelta(minutes=25), tt, tm, cfg)
+    assert build_discord_activity(snap_after, cfg) is None
+
+    # 4. Force test works anytime (and English mode)
+    cfg.ui_language = "en"
+    act_test = build_discord_activity(snap_idle, cfg, force_test=True)
+    assert act_test is not None
+    assert "Heading to pray" in act_test["details"]

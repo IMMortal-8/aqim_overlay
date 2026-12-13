@@ -655,6 +655,8 @@
     $$("#sound-profile-segmented button").forEach((el) =>
       el.classList.toggle("selected", el.dataset.soundProfile === (cfg.sound_profile || "soft"))
     );
+    const chkDiscord = $("#chk-discord-rpc");
+    if (chkDiscord) chkDiscord.checked = cfg.discord_rpc_enabled !== false;
 
     // Updates & app settings tab
     $$("#ui-lang-segmented button").forEach((el) =>
@@ -1063,6 +1065,24 @@
     );
     $("#btn-test-gentle").addEventListener("click", () => bridge && bridge.testSound(false));
     $("#btn-test-urgent").addEventListener("click", () => bridge && bridge.testSound(true));
+    const chkDiscord = $("#chk-discord-rpc");
+    if (chkDiscord) {
+      chkDiscord.addEventListener("change", (e) => {
+        persistConfig(
+          { discord_rpc_enabled: e.target.checked },
+          e.target.checked
+            ? tr("تم تفعيل حالة Discord التلقائية", "Discord Activity enabled")
+            : tr("تم إيقاف حالة Discord التلقائية", "Discord Activity disabled")
+        );
+      });
+    }
+    const btnDiscordTest = $("#btn-test-discord");
+    if (btnDiscordTest) {
+      btnDiscordTest.addEventListener("click", () => {
+        if (bridge && bridge.testDiscordRpc) bridge.testDiscordRpc();
+        showToast(tr("تم إرسال حالة التجربة إلى Discord لمدة 15 ثانية!", "Test prayer status sent to Discord for 15s!"));
+      });
+    }
 
     // App settings & Remote updates
     $$("#ui-theme-segmented button").forEach((btn) =>

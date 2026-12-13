@@ -195,6 +195,9 @@
     "رنين عميق": "Deep Resonance",
     "🔊 تجربة النغمة الهادئة": "🔊 Test Soft Chime",
     "🔔 تجربة النغمة العاجلة": "🔔 Test Urgent Chime",
+    "حالة الديسكورد التلقائية (Discord Activity)": "Automatic Discord Activity (Rich Presence)",
+    "تظهر «رايح أصلي» مع حديث نبوي صحيح وعدّاد الإقامة وقت الصلاة، وتختفي تلقائياً بعدها.": 'Shows "Heading to pray" with an authentic Hadith & Iqamah timer at prayer time, then clears automatically.',
+    "🎮 تجربة الظهور في Discord (15 ث)": "🎮 Test Discord Status (15s)",
 
     // Settings & Updates View
     "إعدادات التطبيق والتحديث عن بعد": "App Settings & Updates",

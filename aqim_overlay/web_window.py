@@ -260,6 +260,7 @@ class WebBridge(QObject):
     dismiss_current_requested = Signal()
     refresh_times_requested = Signal()
     test_sound_requested = Signal(bool)
+    test_discord_rpc_requested = Signal()
     quit_requested = Signal()
 
     def __init__(self, config: AppConfig, parent: Optional[QObject] = None) -> None:
@@ -410,6 +411,10 @@ class WebBridge(QObject):
     @Slot(bool)
     def testSound(self, urgent: bool) -> None:
         self.test_sound_requested.emit(bool(urgent))
+
+    @Slot()
+    def testDiscordRpc(self) -> None:
+        self.test_discord_rpc_requested.emit()
 
     @Slot()
     def dismissCurrent(self) -> None:
@@ -705,6 +710,7 @@ class WebMainWindow(QMainWindow):
     dismiss_current_requested = Signal()
     refresh_times_requested = Signal()
     test_sound_requested = Signal(bool)
+    test_discord_rpc_requested = Signal()
     quit_requested = Signal()
 
     def __init__(self, config: AppConfig) -> None:
@@ -721,6 +727,7 @@ class WebMainWindow(QMainWindow):
         self.bridge.dismiss_current_requested.connect(self.dismiss_current_requested.emit)
         self.bridge.refresh_times_requested.connect(self.refresh_times_requested.emit)
         self.bridge.test_sound_requested.connect(self.test_sound_requested.emit)
+        self.bridge.test_discord_rpc_requested.connect(self.test_discord_rpc_requested.emit)
         self.bridge.quit_requested.connect(self.quit_requested.emit)
 
         self.web_view = QWebEngineView(self)

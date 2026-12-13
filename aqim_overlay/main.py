@@ -19,6 +19,7 @@ from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from aqim_overlay.config import ASSETS_DIR, IS_FROZEN, AppConfig, format_alert_message
+from aqim_overlay.discord_rpc import DiscordRpcClient, build_discord_activity
 from aqim_overlay.live_server import LiveStateServer
 from aqim_overlay.overlay_widget import OverlayRenderState, OverlayWidget, format_countdown
 from aqim_overlay.prayer_times import (
@@ -90,6 +91,7 @@ class AqimController(QObject):
         self._toast_until: Optional[datetime] = None
         self._preview_state: Optional[OverlayRenderState] = None
         self._preview_until: Optional[datetime] = None
+        self._discord_test_until: Optional[datetime] = None
         self._fetch_thread: Optional[QThread] = None
         self._fetch_worker: Optional[TimesFetchWorker] = None
 
@@ -103,6 +105,9 @@ class AqimController(QObject):
         )
         self.live_server.start()
 
+        self.discord_rpc = DiscordRpcClient()
+        self.discord_rpc.start()
+
         # Wire settings signals
         self.settings.config_changed.connect(self._on_config_changed)
         self.settings.test_preview_requested.connect(self._on_test_preview)
@@ -115,6 +120,7 @@ class AqimController(QObject):
                 profile=self.config.sound_profile,
             )
         )
+        self.settings.test_discord_rpc_requested.connect(self._on_test_discord_rpc)
         self.settings.quit_requested.connect(self._quit_app)
 
         # Global hotkeys
@@ -275,6 +281,12 @@ class AqimController(QObject):
             self._toast_until = None
         self._tick()
 
+    def _on_test_discord_rpc(self) -> None:
+        self._discord_test_until = datetime.now() + timedelta(seconds=15)
+        self.discord_rpc.set_activity(
+            build_discord_activity(self._last_snapshot, self.config, force_test=True)
+        )
+
     def _on_test_preview(self, kind: str) -> None:
         if kind == "clear":
             self._preview_state = None
@@ -390,6 +402,15 @@ class AqimController(QObject):
                     QSystemTrayIcon.MessageIcon.Information,
                     8000,
                 )
+
+        # Update Discord Rich Presence (auto-active around prayer time, auto-clears after)
+        if self._discord_test_until is not None and now < self._discord_test_until:
+            self.discord_rpc.set_activity(
+                build_discord_activity(snapshot, self.config, force_test=True)
+            )
+        else:
+            self._discord_test_until = None
+            self.discord_rpc.set_activity(build_discord_activity(snapshot, self.config))
 
         # Preview override takes precedence for testing
         if self._preview_state is not None:
@@ -531,6 +552,8 @@ class AqimController(QObject):
             self._fetch_thread.quit()
             self._fetch_thread.wait(6000)
         self.live_server.stop()
+        self.discord_rpc.clear()
+        self.discord_rpc.stop()
         self.tray.hide()
         self.overlay.close()
         self.app.quit()

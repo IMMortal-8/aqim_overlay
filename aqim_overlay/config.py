@@ -255,6 +255,7 @@ class AppConfig:
     sound_enabled: bool = True
     sound_volume: int = 80  # 10 .. 100
     sound_profile: str = "soft"  # "soft" | "crystal" | "deep"
+    discord_rpc_enabled: bool = True
     start_minimized: bool = False
     startup_with_windows: bool = False
     ui_theme: str = "dark"  # "dark" | "light" | "system"
