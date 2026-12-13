@@ -265,6 +265,7 @@ class AppConfig:
     hotkey_toggle: str = "Ctrl+Alt+P"
     hotkey_dismiss: str = "Ctrl+Alt+S"
     onboarding_completed: bool = False
+    last_seen_version: str = ""
 
     # Remote updates
     auto_check_updates: bool = True

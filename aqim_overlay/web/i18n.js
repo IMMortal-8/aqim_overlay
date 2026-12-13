@@ -245,7 +245,9 @@
     "صليت / إخفاء تنبيه الصلاة الحالية": "Prayed / Dismiss Current Alert",
     "تصدير نسخة احتياطية": "Export Backup (JSON)",
     "استيراد إعدادات": "Import Settings",
+    "✨ ما الجديد في الإصدار": "✨ What's New",
     "إعادة الجولة التعريفية": "Replay Welcome Tour",
+    "رائع، لنبدأ!": "Awesome, Got It!",
     "استعادة الافتراضي": "Factory Reset",
 
     // Stream Deck View

@@ -797,6 +797,7 @@
               <div class="danger-actions">
                 <button type="button" class="btn-secondary btn-sm" id="btn-export-config">تصدير نسخة احتياطية</button>
                 <button type="button" class="btn-secondary btn-sm" id="btn-import-config">استيراد إعدادات</button>
+                <button type="button" class="btn-secondary btn-sm" id="btn-open-whats-new">✨ ما الجديد في الإصدار</button>
                 <button type="button" class="btn-secondary btn-sm" id="btn-replay-onboarding">إعادة الجولة التعريفية</button>
                 <button type="button" class="btn-danger-ghost btn-sm" id="btn-open-reset-dialog">استعادة الافتراضي</button>
               </div>
@@ -1046,6 +1047,21 @@
           <button type="button" class="btn-ghost btn-sm" id="ob-skip-btn">تخطي</button>
           <button type="button" class="btn-primary" id="ob-next-btn" autofocus>التالي</button>
         </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- WHAT'S NEW MODAL DIALOG (Shown once after each app update) -->
+  <dialog id="whats-new-dialog" class="modal-dialog whats-new-dialog" aria-labelledby="wn-title" closedby="any">
+    <div class="wn-inner">
+      <div class="wn-head">
+        <span class="wn-badge" id="wn-version-badge">✨ جديد v2.7.0</span>
+        <h2 id="wn-title">ما الجديد في هذا التحديث</h2>
+        <p class="muted small" id="wn-subtitle">أضفنا ميزات جديدة وتحسينات مهمة لتجربتك مع أَقِمْ:</p>
+      </div>
+      <div class="wn-list" id="wn-list"></div>
+      <div class="wn-footer">
+        <button type="button" class="btn-primary" id="btn-wn-close" autofocus>رائع، لنبدأ!</button>
       </div>
     </div>
   </dialog>

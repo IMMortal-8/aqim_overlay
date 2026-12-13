@@ -760,13 +760,63 @@
           display_mode: state.obDisplayMode,
           ui_layout: state.obLayout,
           onboarding_completed: true,
+          last_seen_version: state.app_version,
         },
-        "أهلاً بك في أَقِمْ! تم حفظ إعداداتك بنجاح."
+        tr("أهلاً بك في أَقِمْ! تم حفظ إعداداتك بنجاح.", "Welcome to Aqim Overlay! Your settings have been saved.")
       );
     } else {
-      persistConfig({ onboarding_completed: true });
+      persistConfig({ onboarding_completed: true, last_seen_version: state.app_version });
     }
     if (dlg.open) dlg.close();
+  }
+
+  // ---------- What's New Post-Update Dialog ----------
+  function openWhatsNew() {
+    const dlg = $("#whats-new-dialog");
+    const wn = state.whats_new;
+    if (!dlg || !wn) return;
+    const en = isEn();
+    const ver = wn.version || state.app_version;
+    const badge = $("#wn-version-badge");
+    if (badge) badge.textContent = en ? `✨ New in v${ver}` : `✨ جديد الإصدار v${ver}`;
+    const title = $("#wn-title");
+    if (title) title.textContent = en ? (wn.title_en || "What's New") : (wn.title_ar || "ما الجديد في هذا التحديث");
+    const sub = $("#wn-subtitle");
+    if (sub) sub.textContent = en ? (wn.subtitle_en || "") : (wn.subtitle_ar || "");
+    const closeBtn = $("#btn-wn-close");
+    if (closeBtn) closeBtn.textContent = en ? "Awesome, Got It!" : "رائع، لنبدأ!";
+
+    const listEl = $("#wn-list");
+    if (listEl) {
+      listEl.innerHTML = "";
+      for (const item of wn.items || []) {
+        const card = document.createElement("div");
+        card.className = "wn-item";
+        const iconSpan = document.createElement("span");
+        iconSpan.className = "wn-item-icon";
+        iconSpan.textContent = item.icon || "✨";
+        const body = document.createElement("div");
+        body.className = "wn-item-body";
+        const strong = document.createElement("strong");
+        strong.textContent = en ? item.title_en : item.title_ar;
+        const desc = document.createElement("span");
+        desc.textContent = en ? item.desc_en : item.desc_ar;
+        body.appendChild(strong);
+        body.appendChild(desc);
+        card.appendChild(iconSpan);
+        card.appendChild(body);
+        listEl.appendChild(card);
+      }
+    }
+    if (!dlg.open) dlg.showModal();
+  }
+
+  function acknowledgeWhatsNew() {
+    const dlg = $("#whats-new-dialog");
+    if (dlg && dlg.open) dlg.close();
+    if (state.config && state.config.last_seen_version !== state.app_version) {
+      persistConfig({ last_seen_version: state.app_version });
+    }
   }
 
   // ---------- Remote Update Events ----------
@@ -840,6 +890,18 @@
     $("#btn-goto-mosque").addEventListener("click", () => switchView("mosque"));
     $("#btn-open-onboarding").addEventListener("click", openOnboarding);
     $("#btn-replay-onboarding").addEventListener("click", openOnboarding);
+    const btnOpenWn = $("#btn-open-whats-new");
+    if (btnOpenWn) btnOpenWn.addEventListener("click", openWhatsNew);
+    const btnCloseWn = $("#btn-wn-close");
+    if (btnCloseWn) btnCloseWn.addEventListener("click", acknowledgeWhatsNew);
+    const wnDlg = $("#whats-new-dialog");
+    if (wnDlg) {
+      wnDlg.addEventListener("close", () => {
+        if (state.config && state.config.last_seen_version !== state.app_version) {
+          persistConfig({ last_seen_version: state.app_version });
+        }
+      });
+    }
     $("#btn-quit-app").addEventListener("click", () => bridge && bridge.quitApp());
     $("#btn-refresh-times").addEventListener("click", () => {
       if (bridge) {
@@ -1468,6 +1530,7 @@
           state.app_version = init.app_version || "2.0.0";
           state.is_store_package = !!init.is_store_package;
           state.store_url = init.store_url || "";
+          state.whats_new = init.whats_new || null;
           state.config = init.config;
           state.cities = init.cities || [];
           state.calc_methods = init.calc_methods || [];
@@ -1525,6 +1588,8 @@
 
           if (state.config && !state.config.onboarding_completed) {
             openOnboarding();
+          } else if (init.should_show_whats_new && state.whats_new) {
+            openWhatsNew();
           }
         } catch (_) {}
       });

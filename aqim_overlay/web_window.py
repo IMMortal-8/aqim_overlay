@@ -41,7 +41,7 @@ from aqim_overlay.updater import (
     download_update_package,
     prepare_and_launch_updater,
 )
-from aqim_overlay.version import APP_VERSION, MS_STORE_PROTOCOL_URL
+from aqim_overlay.version import APP_VERSION, MS_STORE_PROTOCOL_URL, WHATS_NEW_HIGHLIGHTS
 
 _WEEKDAYS_AR = [
     "الإثنين",
@@ -338,6 +338,11 @@ class WebBridge(QObject):
             "app_version": APP_VERSION,
             "is_store_package": IS_STORE_PACKAGE,
             "store_url": MS_STORE_PROTOCOL_URL,
+            "whats_new": {**WHATS_NEW_HIGHLIGHTS, "version": APP_VERSION},
+            "should_show_whats_new": bool(
+                self._config.onboarding_completed
+                and (self._config.last_seen_version or "") != APP_VERSION
+            ),
             "config": asdict(self._config),
             "cities": cities_list,
             "calc_methods": methods_list,
