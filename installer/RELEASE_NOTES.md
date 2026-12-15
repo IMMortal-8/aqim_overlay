@@ -1,20 +1,19 @@
-## 🕌 أَقِمْ — الإصدار v2.6.0
+## 🕌 أَقِمْ — الإصدار v2.7.0
 
-تحديث رئيسي يضيف **دعم اللغة الإنجليزية الكامل** وتوافق **متجر مايكروسوفت الرسمي (Microsoft Store)** إلى جانب نسخة GitHub:
+تحديث جديد يضيف **تكامل الديسكورد التلقائي** و**نافذة «ما الجديد»** بعد التحديثات:
 
 ### ما تم إضافته وتعديله:
-- **دعم كامل للغتين (العربية + الإنجليزية / RTL & LTR):**
-  - التبديل الفوري بين العربية والإنجليزية بضغطة زر من الشريط العلوي (`EN / عربي`)، أو من الإعدادات، أو من شاشة الترحيب.
-  - ترجمة شاملة لجميع قوائم التطبيق، أسماء الصلوات، التواريخ الهجرية والميلادية، الأذكار والآيات في الأوفرلاي داخل الألعاب، وودجتات OBS.
-- **توافق كامل مع Microsoft Store (MSIX):**
-  - كشف تلقائي لنسخة المتجر لتُدار التحديثات عبر Microsoft Store مع بقاء نظام التحديث التلقائي المعتاد لنسخة GitHub.
-  - إضافة ملف سياسة الخصوصية `PRIVACY.md` وحزمة البناء التلقائي لـ `AqimOverlay.msix`.
+- **حالة الديسكورد التلقائية (Discord Activity / Rich Presence):**
+  - عند دخول وقت الصلاة تتحدث حالتك في Discord تلقائياً إلى **«رايح أصلي [اسم الصلاة] — قوموا للصلاة 🕌»** مع حديث نبوي صحيح من الصحيحين يتبدّل حسب كل صلاة + عدّاد تنازلي للإقامة + زرّي تحميل التطبيق (`Microsoft Store` و `GitHub`).
+  - تختفي الحالة تلقائياً بعد مرور **22 دقيقة** من الإقامة (أو فوراً عند الضغط على «✓ صليت»)، مع سويتش تشغيل/إيقاف وزر تجربة (15 ثانية) في تبويب «التنبيهات والصوت».
+- **نافذة «✨ ما الجديد في هذا التحديث»:**
+  - تظهر تلقائياً مرة واحدة بعد كل تحديث (سواء من Microsoft Store أو GitHub) لتعريف المستخدم بالمميزات الجديدة.
 
 ### ما لم يتغير في هذا التحديث:
-- حسابات مواقيت الصلاة، إعدادات المسجد، الاختصارات، وإضافة Stream Deck تعمل بنفس الدقة والأداء مع دعم اللغتين.
+- حسابات مواقيت الصلاة، دعم اللغتين (العربية + English)، ودجتات OBS، وإضافة Stream Deck تعمل كما هي في `v2.6.0`.
 
 ---
 
-### English Summary (v2.6.0)
-- **Full Bilingual Arabic & English Support (RTL & LTR):** Instant 1-click language switcher in the top bar, Settings, and Onboarding wizard, translating the entire desktop UI, prayer/date labels, in-game overlay alerts, and OBS stream widgets.
-- **Official Microsoft Store (MSIX) Support:** Automatic Store-edition detection (Store-managed updates while keeping GitHub's auto-updater for standalone EXE users), bilingual `PRIVACY.md`, and automated MSIX packaging.
+### English Summary (v2.7.0)
+- **Automatic Discord Activity (Rich Presence):** Updates your Discord status around prayer time with an authentic Hadith from Sahih Bukhari/Muslim, live Iqamah countdown, and Microsoft Store / GitHub buttons — then clears automatically 22 minutes after Iqamah (with toggle & 15s test button in Alerts & Audio).
+- **Post-Update "What's New" Dialog:** Automatically highlights new features once after every Microsoft Store or GitHub update.
