@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أَقِمْ (Aqim Overlay) — تطبيق تذكير مواقيت الصلاة والأذان للاعبين على ويندوز | Prayer Times Gaming Overlay</title>
+  <meta name="description" content="أَقِمْ (Aqim Overlay) تطبيق مجاني ومفتوح المصدر لمواقيت الصلاة والأذان والإقامة على ويندوز 10 و11. أوفرلاي شفاف للاعبين بدون مقاطعة للعب، ودجتات OBS للبث المباشر، دعم Stream Deck و Discord Activity. متوفر رسمياً على Microsoft Store." />
+  <meta name="keywords" content="أقم, أَقِمْ, Aqim Overlay, مواقيت الصلاة للكمبيوتر, تطبيق أذان ويندوز, أوفرلاي الصلاة للاعبين, تذكير الصلاة اثناء اللعب, prayer times gaming overlay, Windows prayer times app, OBS prayer widget, Stream Deck prayer times, Islamic app Microsoft Store" />
+  <meta name="author" content="Nawaf Alomaireen (Nawwaf / immortal)" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://immortal-8.github.io/aqim_overlay/" />
+  <link rel="icon" type="image/png" href="screenshots/dashboard.png" />
+
+  <!-- Open Graph / Discord / WhatsApp Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://immortal-8.github.io/aqim_overlay/" />
+  <meta property="og:title" content="أَقِمْ (Aqim Overlay) — تذكير الصلاة الذكي للاعبين على ويندوز" />
+  <meta property="og:description" content="أوفرلاي شفاف لمواقيت الصلاة والأذان والإقامة على ويندوز 10/11 + ودجتات OBS + Stream Deck + Discord Activity. مجاني وموثّق على Microsoft Store." />
+  <meta property="og:image" content="https://immortal-8.github.io/aqim_overlay/screenshots/dashboard.png" />
+  <meta property="og:locale" content="ar_SA" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="أَقِمْ (Aqim Overlay) — Prayer Times Gaming Overlay for Windows" />
+  <meta name="twitter:description" content="Free & Open-Source click-through prayer times HUD for PC gamers & streamers. Official on Microsoft Store." />
+  <meta name="twitter:image" content="https://immortal-8.github.io/aqim_overlay/screenshots/dashboard.png" />
+
+  <!-- Structured Data (JSON-LD) for Google Search & AI Assistants -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "أَقِمْ — Aqim Overlay",
+    "alternateName": ["أقم - تذكير الصلاة", "Aqim Overlay", "أَقِمْ", "Aqim"],
+    "description": "تطبيق مجاني ومفتوح المصدر لمواقيت الصلاة والأذان والإقامة على ويندوز 10 و11، مصمم للاعبين والستريمرز بأوفرلاي شفاف لا يقاطع اللعب مع دعم OBS و Stream Deck و Discord Activity.",
+    "url": "https://immortal-8.github.io/aqim_overlay/",
+    "downloadUrl": "https://apps.microsoft.com/detail/9P18PPPX1B5G",
+    "installUrl": "https://apps.microsoft.com/detail/9P18PPPX1B5G",
+    "operatingSystem": "Windows 10, Windows 11",
+    "applicationCategory": "LifestyleApplication",
+    "inLanguage": ["ar", "en"],
+    "isAccessibleForFree": true,
+    "license": "https://opensource.org/licenses/MIT",
+    "softwareVersion": "2.7.0",
+    "screenshot": [
+      "https://immortal-8.github.io/aqim_overlay/screenshots/dashboard.png",
+      "https://immortal-8.github.io/aqim_overlay/screenshots/en/dashboard_en.png",
+      "https://immortal-8.github.io/aqim_overlay/screenshots/en/overlay_studio_en.png",
+      "https://immortal-8.github.io/aqim_overlay/screenshots/en/streaming_obs_en.png"
+    ],
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Nawaf Alomaireen",
+      "url": "https://github.com/IMMortal-8"
+    },
+    "sameAs": [
+      "https://apps.microsoft.com/detail/9P18PPPX1B5G",
+      "https://github.com/IMMortal-8/aqim_overlay"
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "هل تطبيق أَقِمْ (Aqim Overlay) آمن من أنظمة الحماية Anti-Cheat في الألعاب؟",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "نعم، تطبيق أَقِمْ آمن 100% ومفتوح المصدر بالكامل ولا يقوم بحقن أي ملفات داخل عمليات الألعاب، بل يعمل كنافذة ويندوز مستقلة شفافة لنقرات الماوس (Click-Through)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "هل تطبيق أَقِمْ مجاني ومتوفر على Microsoft Store؟",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "نعم، التطبيق مجاني 100% بدون إعلانات ومتوفر رسمياً وموقّعاً على متجر مايكروسوفت (Microsoft Store) بالإضافة إلى نسخة مفتوحة المصدر على GitHub."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "هل يدعم تطبيق Aqim Overlay بثوث OBS و Stream Deck و Discord؟",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "نعم، يتضمن التطبيق 4 ودجتات شفافة جاهزة لـ OBS و Streamlabs، وإضافة رسمية لأجهزة Stream Deck و Mirabox N4، وتكامل تلقائي لحالة Discord Activity وقت الصلاة."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070d12;
+      --surface: #0d161f;
+      --surface-2: #121f2b;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-rgb: 16 185 129;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --pattern: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke='black' stroke-width='1.2'><rect x='12' y='12' width='32' height='32'/><rect x='12' y='12' width='32' height='32' transform='rotate(45 28 28)'/></g></svg>");
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: var(--accent);
+      opacity: 0.055;
+      -webkit-mask-image: var(--pattern);
+      -webkit-mask-size: 56px 56px;
+      mask-image: var(--pattern);
+      mask-size: 56px 56px;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 13, 18, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-bar {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 19px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: color 0.16s ease;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    .lang-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgb(var(--accent-rgb) / 0.4);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 46px;
+      text-align: center;
+      background: radial-gradient(850px 380px at 50% -40px, rgba(16, 185, 129, 0.18), transparent 72%);
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgb(var(--accent-rgb) / 0.38);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 auto 14px;
+      max-width: 820px;
+      font-size: clamp(30px, 5vw, 50px);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .hero p.lead {
+      margin: 0 auto 28px;
+      max-width: 720px;
+      font-size: 17.5px;
+      color: var(--muted);
+    }
+
+    .cta-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    .store-btn {
+      display: inline-flex;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .store-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .secondary-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .hero-shot {
+      max-width: 980px;
+      margin: 0 auto;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgb(var(--accent-rgb) / 0.32);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+      background: var(--surface);
+    }
+
+    .hero-shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Sections */
+    section { padding: 54px 0; }
+    .sec-head { text-align: center; margin-bottom: 32px; }
+    .sec-head h2 { margin: 0 0 8px; font-size: clamp(24px, 3.2vw, 34px); font-weight: 800; }
+    .sec-head p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+    .grid-features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .f-card {
+      padding: 20px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .f-card:hover {
+      border-color: rgb(var(--accent-rgb) / 0.45);
+      transform: translateY(-2px);
+    }
+
+    .f-icon { font-size: 26px; margin-bottom: 10px; display: block; }
+    .f-card h3 { margin: 0 0 8px; font-size: 16.5px; font-weight: 800; }
+    .f-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+    /* Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .g-item {
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .g-item img { display: block; width: 100%; height: auto; }
+    .g-item figcaption {
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* FAQ */
+    .faq-list {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    details.faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+
+    details.faq-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15.5px;
+      list-style: none;
+    }
+
+    details.faq-item p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 34px 0 46px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    .lang-en { display: none; }
+    html[lang="en"] .lang-ar { display: none; }
+    html[lang="en"] .lang-en { display: revert; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav-bar">
+      <a class="brand" href="#top">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+            <path d="M21.8 19.6A9.5 9.5 0 0 1 11.4 7.3a10.2 10.2 0 1 0 13.3 13.3c-.9.3-1.9.1-2.9-1Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="lang-ar">أَقِمْ — Aqim Overlay</span>
+        <span class="lang-en">Aqim Overlay — أَقِمْ</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features"><span class="lang-ar">المميزات</span><span class="lang-en">Features</span></a>
+        <a href="#screenshots"><span class="lang-ar">الصور</span><span class="lang-en">Screenshots</span></a>
+        <a href="#faq"><span class="lang-ar">الأسئلة الشائعة</span><span class="lang-en">FAQ</span></a>
+        <a href="https://github.com/IMMortal-8/aqim_overlay" target="_blank" rel="noopener">GitHub</a>
+        <button type="button" class="lang-btn" id="btn-lang-switch">English</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <div class="pill-badge">
+          <span class="lang-ar">🕌 متوفر رسمياً ومجاناً على Microsoft Store • مفتوح المصدر 100%</span>
+          <span class="lang-en">🕌 Official &amp; Free on Microsoft Store • 100% Open Source (MIT)</span>
+        </div>
+
+        <h1 class="lang-ar">أَقِمْ — رفيقك الذكي لمواقيت الصلاة والأذان أثناء اللعب على ويندوز</h1>
+        <h1 class="lang-en">Aqim Overlay — Smart Prayer Times &amp; Adhan HUD for Windows Gamers</h1>
+
+        <p class="lead lang-ar">
+          أوفرلاي شفاف لنقرات الماوس لا يخرجك من اللعبة، مع عدّاد تنازلي للأذان والإقامة، 4 ودجتات للبث المباشر (OBS)، دعم Stream Deck و Discord Activity، ويعمل أوفلاين بالكامل على Windows 10 و 11.
+        </p>
+        <p class="lead lang-en">
+          A lightweight click-through Islamic prayer times &amp; Iqamah overlay for Windows 10/11 gamers and streamers. Includes 4 OBS Browser Source widgets, Stream Deck / Mirabox N4 plugin, automatic Discord Activity, and full offline calculation.
+        </p>
+
+        <div class="cta-group">
+          <a class="store-btn" href="https://apps.microsoft.com/detail/9P18PPPX1B5G" target="_blank" rel="noopener">
+            <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get Aqim Overlay from Microsoft Store" width="280" height="101" />
+          </a>
+          <div class="secondary-links">
+            <a class="btn-outline" href="https://github.com/IMMortal-8/aqim_overlay/releases/latest/download/AqimOverlay_Setup.exe">
+              <span class="lang-ar">⬇️ تحميل مباشر (.EXE) من GitHub</span>
+              <span class="lang-en">⬇️ Direct Windows Installer (.EXE)</span>
+            </a>
+            <a class="btn-outline" href="https://github.com/IMMortal-8/aqim_overlay" target="_blank" rel="noopener">
+              <span class="lang-ar">⭐ الكود المفتوح على GitHub</span>
+              <span class="lang-en">⭐ View Source on GitHub</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-shot">
+          <img
+            src="screenshots/dashboard.png"
+            alt="واجهة تطبيق أَقِمْ لمواقيت الصلاة على ويندوز — Aqim Overlay Windows Dashboard"
+            width="1240"
+            height="800"
+            fetchpriority="high"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 class="lang-ar">لماذا تطبيق «أَقِمْ»؟</h2>
+          <h2 class="lang-en">Why Aqim Overlay?</h2>
+          <p class="lang-ar">مصمّم خصيصاً للاعبين والستريمرز — خفيف، أنيق، وآمن 100% من الـ Anti-Cheat.</p>
+          <p class="lang-en">Built for gamers, streamers, and focused work — lightweight, customizable, and 100% Anti-Cheat safe.</p>
+        </div>
+
+        <div class="grid-features">
+          <article class="f-card">
+            <span class="f-icon">🎮</span>
+            <h3 class="lang-ar">بدون مقاطعة للعب (Click-Through)</h3>
+            <h3 class="lang-en">Zero Interruption (Click-Through)</h3>
+            <p class="lang-ar">يعمل كنافذة ويندوز مستقلة شفافة للماوس لا تحقن أي ملفات في الألعاب، مع 8 أشكال للبطاقات والشريط المصغّر.</p>
+            <p class="lang-en">Renders as an independent click-through HUD without injecting into game processes, with 8 card &amp; mini pill styles.</p>
+          </article>
+
+          <article class="f-card">
+            <span class="f-icon">💬</span>
+            <h3 class="lang-ar">حالة Discord التلقائية</h3>
+            <h3 class="lang-en">Automatic Discord Activity</h3>
+            <p class="lang-ar">يعرض تلقائياً «رايح أصلي» مع حديث نبوي صحيح من الصحيحين وعدّاد الإقامة وقت الصلاة، ثم يختفي تلقائياً بعدها.</p>
+            <p class="lang-en">Automatically updates your Discord Rich Presence at prayer time with an authentic Hadith and Iqamah timer, then clears.</p>
+          </article>
+
+          <article class="f-card">
+            <span class="f-icon">🎬</span>
+            <h3 class="lang-ar">4 ودجتات للبث المباشر (OBS)</h3>
+            <h3 class="lang-en">4 OBS &amp; Streamlabs Widgets</h3>
+            <p class="lang-ar">ودجتات شفافة جاهزة للـ Twitch و YouTube و Kick (بطاقة دائمة، شريط مصغّر، شريط عرضي، أو تنبيه ذكي).</p>
+            <p class="lang-en">Transparent local Browser Source overlays for Twitch, YouTube &amp; Kick — always-visible or smart alert-only.</p>
+          </article>
+
+          <article class="f-card">
+            <span class="f-icon">🎛️</span>
+            <h3 class="lang-ar">دعم Stream Deck و Mirabox N4</h3>
+            <h3 class="lang-en">Stream Deck &amp; Mirabox N4 Plugin</h3>
+            <p class="lang-ar">اعرض العدّاد التنازلي مباشرة على أزرار جهازك واضغط لتسجيل «صليت» أو إظهار وإخفاء الأوفرلاي بضغطة زر.</p>
+            <p class="lang-en">Install the companion plugin in 1 click to display live Adhan &amp; Iqamah timers directly on your hardware deck keys.</p>
+          </article>
+
+          <article class="f-card">
+            <span class="f-icon">🕌</span>
+            <h3 class="lang-ar">مخصّص لمسجدك بالدقيقة</h3>
+            <h3 class="lang-en">Per-Prayer Mosque Offsets</h3>
+            <p class="lang-ar">عدّل وقت الأذان ومدة الإقامة لكل صلاة، مع وضع يوم الجمعة التلقائي، مذهب العصر الحنفي/الجمهور، وتعديل الهجري.</p>
+            <p class="lang-en">Customize Adhan &amp; Iqamah minutes per prayer, automatic Friday Jumu'ah mode, Shafi/Hanafi Asr &amp; Hijri adjustment.</p>
+          </article>
+
+          <article class="f-card">
+            <span class="f-icon">🌍</span>
+            <h3 class="lang-ar">69+ مدينة + بحث عالمي + DST</h3>
+            <h3 class="lang-en">69+ Cities + Global Search + DST</h3>
+            <p class="lang-ar">تغطية كاملة للسعودية والخليج والعالم العربي وأمريكا وكندا وأوروبا مع التوقيت الصيفي التلقائي والعمل أوفلاين.</p>
+            <p class="lang-en">Covers Saudi Arabia, Gulf, Arab World, US, Canada &amp; Europe with automatic Daylight Saving Time and full offline mode.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 class="lang-ar">لقطات من داخل التطبيق (عربي + English)</h2>
+          <h2 class="lang-en">App Screenshots (Arabic &amp; English)</h2>
+          <p class="lang-ar">واجهة عصرية باللغتين مع 4 أنماط كاملة (Classic، المحراب، HUD، و Liquid Glass).</p>
+          <p class="lang-en">Bilingual RTL &amp; LTR interface with 4 full layouts (Classic, Mihrab, Gaming HUD &amp; Liquid Glass).</p>
+        </div>
+
+        <div class="gallery-grid">
+          <figure class="g-item">
+            <img src="screenshots/en/dashboard_en.png" alt="Aqim Overlay English Dashboard" width="1240" height="800" loading="lazy" />
+            <figcaption><span class="lang-ar">الواجهة الإنجليزية الكاملة مع تبديل فوري</span><span class="lang-en">Full English Dashboard (1-Click Language Switch)</span></figcaption>
+          </figure>
+          <figure class="g-item">
+            <img src="screenshots/en/overlay_studio_en.png" alt="Aqim Overlay Studio and Screen Position Picker" width="1240" height="800" loading="lazy" />
+            <figcaption><span class="lang-ar">استوديو تخصيص الأوفرلاي وموقعه على الشاشة</span><span class="lang-en">Overlay Studio &amp; Screen Position Picker</span></figcaption>
+          </figure>
+          <figure class="g-item">
+            <img src="screenshots/en/streaming_obs_en.png" alt="Aqim Overlay OBS and Streamlabs Widgets" width="1240" height="800" loading="lazy" />
+            <figcaption><span class="lang-ar">ودجتات البث المباشر لـ OBS و Streamlabs</span><span class="lang-en">OBS &amp; Streamlabs Live Stream Widgets</span></figcaption>
+          </figure>
+          <figure class="g-item">
+            <img src="screenshots/mosque_settings.png" alt="تعديل أوقات المسجد والأذان والإقامة في تطبيق أقم" width="1240" height="800" loading="lazy" />
+            <figcaption><span class="lang-ar">تعديل أوقات الأذان والإقامة لكل صلاة</span><span class="lang-en">Per-Prayer Mosque Adhan &amp; Iqamah Adjustments</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 class="lang-ar">الأسئلة الشائعة</h2>
+          <h2 class="lang-en">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary><span class="lang-ar">هل التطبيق آمن مع ألعاب الأونلاين وأنظمة الحماية (Anti-Cheat)؟</span><span class="lang-en">Is Aqim Overlay safe with Anti-Cheat systems (Valorant, Overwatch 2, etc.)?</span></summary>
+            <p class="lang-ar">نعم 100%. تطبيق أَقِمْ لا يحقن أي ملفات داخل الألعاب، بل يعمل كنافذة ويندوز مستقلة شفافة للماوس، ومفتوح المصدر بالكامل على GitHub.</p>
+            <p class="lang-en">Yes, 100%. Aqim Overlay never hooks or injects into game processes. It runs as an independent click-through Windows overlay and is fully open source on GitHub.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span class="lang-ar">هل التطبيق مجاني؟ وهل يستهلك موارد الجهاز أثناء اللعب؟</span><span class="lang-en">Is it free, and does it affect gaming FPS?</span></summary>
+            <p class="lang-ar">التطبيق مجاني 100% بدون إعلانات، ويستهلك أقل من 0.3% من المعالج و0% من كرت الشاشة أثناء اللعب.</p>
+            <p class="lang-en">It is 100% free with zero ads, using under 0.3% CPU and virtually 0% GPU while gaming.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span class="lang-ar">ما الفرق بين نسخة Microsoft Store ونسخة GitHub؟</span><span class="lang-en">What is the difference between the Microsoft Store and GitHub editions?</span></summary>
+            <p class="lang-ar">كلاهما بنفس المميزات المجانية، لكن نسخة Microsoft Store موقّعة رسمياً من مايكروسوفت وتصلك تحديثاتها تلقائياً عبر المتجر بدون أي تحذيرات أمان.</p>
+            <p class="lang-en">Both have the exact same free features. The Microsoft Store edition is officially signed by Microsoft and receives automatic Store updates with zero SmartScreen warnings.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>
+        <span class="lang-ar">تطوير <strong>نواف العميرين — Nawaf Alomaireen (immortal)</strong> • Discord: <code>pci9</code></span>
+        <span class="lang-en">Developed by <strong>Nawaf Alomaireen (immortal)</strong> • Discord: <code>pci9</code></span>
+      </p>
+      <p>
+        <a href="https://apps.microsoft.com/detail/9P18PPPX1B5G" target="_blank" rel="noopener">Microsoft Store</a> ·
+        <a href="https://github.com/IMMortal-8/aqim_overlay" target="_blank" rel="noopener">GitHub</a> ·
+        <a href="https://github.com/IMMortal-8/aqim_overlay/blob/main/PRIVACY.md" target="_blank" rel="noopener"><span class="lang-ar">سياسة الخصوصية</span><span class="lang-en">Privacy Policy</span></a> ·
+        <a href="https://github.com/IMMortal-8/aqim_overlay/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const btn = document.getElementById("btn-lang-switch");
+      function setLang(lang) {
+        const en = lang === "en";
+        document.documentElement.lang = en ? "en" : "ar";
+        document.documentElement.dir = en ? "ltr" : "rtl";
+        btn.textContent = en ? "العربية" : "English";
+      }
+      btn.addEventListener("click", () => {
+        setLang(document.documentElement.lang === "en" ? "ar" : "en");
+      });
+      if (new URLSearchParams(location.search).get("lang") === "en") setLang("en");
+    })();
+  </script>
+</body>
+</html>
