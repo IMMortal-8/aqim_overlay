@@ -341,6 +341,135 @@
       height: auto;
     }
 
+    .hero-shot-caption {
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      background: rgba(7, 13, 18, 0.9);
+      border-top: 1px solid var(--border);
+    }
+
+    .verse-banner {
+      display: inline-block;
+      margin: 0 auto 14px;
+      padding: 6px 18px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: #a7f3d0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Interactive In-Game Notification Demo */
+    .demo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .demo-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .demo-btn:hover { border-color: var(--accent); }
+    .demo-btn.active {
+      background: var(--accent);
+      color: #03150e;
+      border-color: var(--accent);
+    }
+
+    .demo-stage {
+      position: relative;
+      max-width: 900px;
+      min-height: 250px;
+      margin: 0 auto;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgb(var(--accent-rgb) / 0.35);
+      background:
+        radial-gradient(600px 260px at 80% 15%, rgba(16, 185, 129, 0.14), transparent 70%),
+        radial-gradient(500px 240px at 15% 85%, rgba(99, 102, 241, 0.12), transparent 70%),
+        linear-gradient(160deg, #0b131d, #05090f);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .demo-hud-label {
+      font-size: 12px;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: Consolas, monospace;
+    }
+
+    .demo-notif-wrap {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      min-height: 140px;
+    }
+
+    .live-card {
+      width: min(370px, 100%);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      gap: 11px;
+      background: linear-gradient(135deg, rgba(13, 21, 30, 0.96), rgba(8, 13, 20, 0.98));
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      transition: all 0.25s ease;
+    }
+
+    .live-card[data-u="warning"] { border-color: rgba(245, 158, 11, 0.65); }
+    .live-card[data-u="urgent"]  { border-color: rgba(239, 68, 68, 0.8); box-shadow: 0 14px 40px rgba(239, 68, 68, 0.22); }
+
+    .live-stripe { width: 4px; border-radius: 99px; background: #10b981; flex-shrink: 0; }
+    .live-card[data-u="warning"] .live-stripe { background: #f59e0b; }
+    .live-card[data-u="urgent"]  .live-stripe { background: #ef4444; }
+
+    .live-body { flex: 1; min-width: 0; }
+    .live-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .live-badge { font-weight: 800; font-size: 14.5px; color: #10b981; }
+    .live-card[data-u="warning"] .live-badge { color: #f59e0b; }
+    .live-card[data-u="urgent"]  .live-badge { color: #ef4444; }
+    .live-timer { font-weight: 900; font-size: 20px; direction: ltr; font-variant-numeric: tabular-nums; }
+    .live-msg { font-size: 12.5px; color: #cbd5e1; margin: 6px 0 9px; line-height: 1.5; }
+    .live-bar { height: 4px; border-radius: 99px; background: rgba(255,255,255,0.14); overflow: hidden; margin-bottom: 7px; }
+    .live-bar-fill { height: 100%; background: #10b981; transition: width 0.35s ease; }
+    .live-card[data-u="warning"] .live-bar-fill { background: #f59e0b; }
+    .live-card[data-u="urgent"]  .live-bar-fill { background: #ef4444; }
+    .live-foot { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(13, 21, 30, 0.96), rgba(8, 13, 20, 0.98));
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      font-weight: 800;
+    }
+    .live-pill-dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; box-shadow: 0 0 12px #10b981; }
+    .live-pill-timer { color: #10b981; direction: ltr; font-size: 18px; font-variant-numeric: tabular-nums; }
+
     /* Sections */
     section { padding: 54px 0; }
     .sec-head { text-align: center; margin-bottom: 32px; }
@@ -468,14 +597,18 @@
           <span class="lang-en">🕌 Official &amp; Free on Microsoft Store • 100% Open Source (MIT)</span>
         </div>
 
-        <h1 class="lang-ar">أَقِمْ — رفيقك الذكي لمواقيت الصلاة والأذان أثناء اللعب على ويندوز</h1>
-        <h1 class="lang-en">Aqim Overlay — Smart Prayer Times &amp; Adhan HUD for Windows Gamers</h1>
+        <br />
+        <div class="verse-banner lang-ar">﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾</div>
+        <div class="verse-banner lang-en">"Indeed, prayer has been decreed upon the believers at specified times." (Quran 4:103)</div>
+
+        <h1 class="lang-ar">لا تترك صلاتك بسبب القيم — «أَقِمْ» يذكّرك فوق لعبتك بدون ما يقاطعك!</h1>
+        <h1 class="lang-en">Never Miss Prayer Mid-Match — Smart In-Game Prayer HUD for Windows</h1>
 
         <p class="lead lang-ar">
-          أوفرلاي شفاف لنقرات الماوس لا يخرجك من اللعبة، مع عدّاد تنازلي للأذان والإقامة، 4 ودجتات للبث المباشر (OBS)، دعم Stream Deck و Discord Activity، ويعمل أوفلاين بالكامل على Windows 10 و 11.
+          كم مرة اندمجت في اللعب ونسيت الأذان أو فاتتك الإقامة؟ <strong>أَقِمْ (Aqim Overlay)</strong> يظهر لك تنبيه أنيق وشفاف لنقرات الماوس فوق لعبتك قبل الأذان وقبل الإقامة مع عدّاد تنازلي وآيات صحيحة — ويدعم OBS و Stream Deck و Discord Activity.
         </p>
         <p class="lead lang-en">
-          A lightweight click-through Islamic prayer times &amp; Iqamah overlay for Windows 10/11 gamers and streamers. Includes 4 OBS Browser Source widgets, Stream Deck / Mirabox N4 plugin, automatic Discord Activity, and full offline calculation.
+          Ever lose track of time in-game and miss Adhan or Iqamah? <strong>Aqim Overlay</strong> shows a lightweight, click-through prayer &amp; Iqamah HUD right over your game without stealing focus — plus 4 OBS widgets, Stream Deck plugin, and automatic Discord Activity.
         </p>
 
         <div class="cta-group">
@@ -506,12 +639,58 @@
 
         <div class="hero-shot">
           <img
-            src="screenshots/dashboard.png"
-            alt="واجهة تطبيق أَقِمْ لمواقيت الصلاة على ويندوز — Aqim Overlay Windows Dashboard"
-            width="1240"
-            height="800"
+            src="screenshots/ingame_overwatch.jpg"
+            alt="شكل تنبيه وأوفرلاي تطبيق أَقِمْ داخل لعبة Overwatch 2 — Aqim Overlay inside Overwatch 2"
+            width="1280"
+            height="720"
             fetchpriority="high"
           />
+          <div class="hero-shot-caption">
+            <span class="lang-ar">🎮 لقطة حقيقية للأوفرلاي داخل لعبة Overwatch 2 — يظهر في الزاوية بدون ما يأخذ التحكم من الماوس أو يخرّب الـ FPS</span>
+            <span class="lang-en">🎮 Real in-game screenshot inside Overwatch 2 — click-through corner HUD with zero FPS drop</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="live-demo">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 class="lang-ar">👀 جرّب وشوف كيف يطلع التنبيه فوق لعبتك!</h2>
+          <h2 class="lang-en">👀 Interactive Preview: How Alerts Appear In-Game</h2>
+          <p class="lang-ar">اضغط على أي مرحلة تحت وشاهد شكل التنبيه الفعلي اللي يطلع لك في زاوية الشاشة أثناء اللعب.</p>
+          <p class="lang-en">Click any stage below to see how Aqim notifies you right in the corner of your game.</p>
+        </div>
+
+        <div class="demo-controls" id="demo-controls">
+          <button type="button" class="demo-btn active" data-demo="pre">
+            <span class="lang-ar">⏳ قبل الأذان (5 دقائق)</span>
+            <span class="lang-en">⏳ Pre-Adhan (5 mins)</span>
+          </button>
+          <button type="button" class="demo-btn" data-demo="adhan">
+            <span class="lang-ar">🕌 حان وقت الأذان</span>
+            <span class="lang-en">🕌 Adhan Time</span>
+          </button>
+          <button type="button" class="demo-btn" data-demo="urgent">
+            <span class="lang-ar">⚡ إقامة عاجلة (آخر 5 د)</span>
+            <span class="lang-en">⚡ Urgent Iqamah (5m)</span>
+          </button>
+          <button type="button" class="demo-btn" data-demo="pill">
+            <span class="lang-ar">🌙 الشريط المصغّر الدائم</span>
+            <span class="lang-en">🌙 Always-On Mini Pill</span>
+          </button>
+        </div>
+
+        <div class="demo-stage">
+          <div class="demo-hud-label">
+            <span>GAMEPLAY VIEWPORT • 240 FPS • 0% CPU IMPACT</span>
+            <span>CLICK-THROUGH HUD</span>
+          </div>
+          <div class="demo-notif-wrap" id="demo-notif-wrap"></div>
+          <div class="demo-hud-label">
+            <span class="lang-ar">تقدر تخفي التنبيه بضغطة اختصار من الكيبورد (قابل للتخصيص)</span>
+            <span class="lang-en">Dismiss anytime with your custom global hotkey (default: Ctrl+Alt+S)</span>
+          </div>
         </div>
       </div>
     </section>
@@ -588,6 +767,10 @@
 
         <div class="gallery-grid">
           <figure class="g-item">
+            <img src="screenshots/dashboard.png" alt="واجهة تطبيق أَقِمْ الرئيسية بالعربية" width="1240" height="800" loading="lazy" />
+            <figcaption><span class="lang-ar">الواجهة العربية الرئيسية مع خط سير اليوم</span><span class="lang-en">Arabic Dashboard with Live Day Timeline</span></figcaption>
+          </figure>
+          <figure class="g-item">
             <img src="screenshots/en/dashboard_en.png" alt="Aqim Overlay English Dashboard" width="1240" height="800" loading="lazy" />
             <figcaption><span class="lang-ar">الواجهة الإنجليزية الكاملة مع تبديل فوري</span><span class="lang-en">Full English Dashboard (1-Click Language Switch)</span></figcaption>
           </figure>
@@ -655,16 +838,67 @@
   <script>
     (function () {
       const btn = document.getElementById("btn-lang-switch");
+      const wrap = document.getElementById("demo-notif-wrap");
+      let currentDemo = "pre";
+
+      function renderDemo(mode) {
+        currentDemo = mode;
+        const en = document.documentElement.lang === "en";
+        if (mode === "pill") {
+          wrap.innerHTML = `<div class="live-pill"><span class="live-pill-dot"></span><span>${en ? "🕌 Asr" : "🕌 العصر"}</span><span class="live-pill-timer">18:25</span></div>`;
+          return;
+        }
+        const map = {
+          pre: {
+            u: "calm",
+            badge: en ? "⏳ Asr Adhan in 5 mins" : "⏳ قرب أذان العصر (5 دقائق)",
+            timer: "05:00",
+            msg: en ? 'Don\'t queue a new match! "Indeed, prayer has been decreed upon the believers at specified times."' : "لا تدخل قيم جديد! ﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾",
+            pct: 0,
+            sub: en ? "Until Asr Adhan" : "متبقي على أذان العصر",
+          },
+          adhan: {
+            u: "warning",
+            badge: en ? "🕌 Time for Asr Adhan!" : "🕌 حان أذان العصر!",
+            timer: "19:45",
+            msg: en ? "Matches can wait — time to make Wudu and prepare for prayer." : "﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾ — القيم يتعوّض، جهّز نفسك وتوضّأ.",
+            pct: 85,
+            sub: en ? "Time until Iqamah" : "متبقي على الإقامة",
+          },
+          urgent: {
+            u: "urgent",
+            badge: en ? "⚡ Hurry! Asr Iqamah" : "⚡ الحق! إقامة العصر",
+            timer: "04:58",
+            msg: en ? '5 mins left until prayer starts! "Prayer in congregation is 27 degrees superior."' : "باقي 5 دقائق وتقام الصلاة! قال ﷺ: «صَلَاةُ الجَمَاعَةِ تَفْضُلُ صَلَاةَ الفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً»",
+            pct: 25,
+            sub: en ? "Final 5 minutes" : "آخر 5 دقائق للإقامة",
+          },
+        };
+        const d = map[mode] || map.pre;
+        const barHtml = d.pct > 0 ? `<div class="live-bar"><div class="live-bar-fill" style="width:${d.pct}%"></div></div>` : "";
+        wrap.innerHTML = `<div class="live-card" data-u="${d.u}"><div class="live-stripe"></div><div class="live-body"><div class="live-top"><span class="live-badge">${d.badge}</span><span class="live-timer">${d.timer}</span></div><div class="live-msg">${d.msg}</div>${barHtml}<div class="live-foot"><span>${d.sub}</span><span>${en ? "Ctrl+Alt+S to dismiss" : "Ctrl+Alt+S للإخفاء"}</span></div></div></div>`;
+      }
+
+      document.querySelectorAll("#demo-controls .demo-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("#demo-controls .demo-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          renderDemo(b.dataset.demo);
+        });
+      });
+
       function setLang(lang) {
         const en = lang === "en";
         document.documentElement.lang = en ? "en" : "ar";
         document.documentElement.dir = en ? "ltr" : "rtl";
         btn.textContent = en ? "العربية" : "English";
+        renderDemo(currentDemo);
       }
       btn.addEventListener("click", () => {
         setLang(document.documentElement.lang === "en" ? "ar" : "en");
       });
       if (new URLSearchParams(location.search).get("lang") === "en") setLang("en");
+      else renderDemo("pre");
     })();
   </script>
 </body>
