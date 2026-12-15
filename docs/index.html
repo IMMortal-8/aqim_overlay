@@ -264,32 +264,40 @@
       display: inline-flex;
       align-items: center;
       gap: 14px;
-      padding: 14px 28px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #03150e;
+      padding: 12px 24px;
+      border-radius: 10px;
+      background: #000000;
+      border: 1.5px solid #a6a6a6;
+      color: #ffffff;
       text-decoration: none;
-      font-weight: 800;
-      box-shadow: 0 12px 32px rgba(16, 185, 129, 0.36);
-      transition: transform 0.18s ease, filter 0.18s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .store-btn:hover {
+      transform: translateY(-2px);
+      border-color: #ffffff;
+      background: #0f0f0f;
     }
 
     .store-btn-text {
       display: flex;
       flex-direction: column;
       text-align: start;
-      line-height: 1.25;
+      line-height: 1.2;
     }
 
     .store-btn-text small {
-      font-size: 11.5px;
-      font-weight: 700;
-      opacity: 0.85;
+      font-size: 11px;
+      font-weight: 500;
+      color: #e2e8f0;
     }
 
     .store-btn-text strong {
-      font-size: 18px;
-      font-weight: 900;
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.2px;
     }
 
     .store-btn:hover {
@@ -613,16 +621,16 @@
 
         <div class="cta-group">
           <a class="store-btn" href="https://apps.microsoft.com/detail/9P18PPPX1B5G" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-              <rect x="2" y="2" width="9" height="9" rx="1.2" fill="#03150e"/>
-              <rect x="13" y="2" width="9" height="9" rx="1.2" fill="#03150e"/>
-              <rect x="2" y="13" width="9" height="9" rx="1.2" fill="#03150e"/>
-              <rect x="13" y="13" width="9" height="9" rx="1.2" fill="#03150e"/>
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="9.5" height="9.5" fill="#F25022"/>
+              <rect x="13" y="1.5" width="9.5" height="9.5" fill="#7FBA00"/>
+              <rect x="1.5" y="13" width="9.5" height="9.5" fill="#00A4EF"/>
+              <rect x="13" y="13" width="9.5" height="9.5" fill="#FFB900"/>
             </svg>
             <span class="store-btn-text">
-              <small class="lang-ar">التحميل الرسمي المجاني من</small>
-              <small class="lang-en">Official Free Download on</small>
-              <strong>Microsoft Store</strong>
+              <small class="lang-ar">احصل عليه من</small>
+              <small class="lang-en">Get it from</small>
+              <strong>Microsoft</strong>
             </span>
           </a>
           <div class="secondary-links">
