@@ -262,7 +262,34 @@
 
     .store-btn {
       display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 28px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #03150e;
+      text-decoration: none;
+      font-weight: 800;
+      box-shadow: 0 12px 32px rgba(16, 185, 129, 0.36);
       transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .store-btn-text {
+      display: flex;
+      flex-direction: column;
+      text-align: start;
+      line-height: 1.25;
+    }
+
+    .store-btn-text small {
+      font-size: 11.5px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .store-btn-text strong {
+      font-size: 18px;
+      font-weight: 900;
     }
 
     .store-btn:hover {
@@ -453,7 +480,17 @@
 
         <div class="cta-group">
           <a class="store-btn" href="https://apps.microsoft.com/detail/9P18PPPX1B5G" target="_blank" rel="noopener">
-            <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get Aqim Overlay from Microsoft Store" width="280" height="101" />
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+              <rect x="2" y="2" width="9" height="9" rx="1.2" fill="#03150e"/>
+              <rect x="13" y="2" width="9" height="9" rx="1.2" fill="#03150e"/>
+              <rect x="2" y="13" width="9" height="9" rx="1.2" fill="#03150e"/>
+              <rect x="13" y="13" width="9" height="9" rx="1.2" fill="#03150e"/>
+            </svg>
+            <span class="store-btn-text">
+              <small class="lang-ar">التحميل الرسمي المجاني من</small>
+              <small class="lang-en">Official Free Download on</small>
+              <strong>Microsoft Store</strong>
+            </span>
           </a>
           <div class="secondary-links">
             <a class="btn-outline" href="https://github.com/IMMortal-8/aqim_overlay/releases/latest/download/AqimOverlay_Setup.exe">
