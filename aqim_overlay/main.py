@@ -18,7 +18,13 @@ from PySide6.QtGui import QAction, QColor, QFont, QIcon, QPainter, QPainterPath,
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
-from aqim_overlay.config import ASSETS_DIR, IS_FROZEN, AppConfig, format_alert_message
+from aqim_overlay.config import (
+    ASSETS_DIR,
+    IS_FROZEN,
+    AppConfig,
+    format_alert_message,
+    pick_hadith_with_source,
+)
 from aqim_overlay.discord_rpc import DiscordRpcClient, build_discord_activity
 from aqim_overlay.live_server import LiveStateServer
 from aqim_overlay.overlay_widget import OverlayRenderState, OverlayWidget, format_countdown
@@ -302,6 +308,7 @@ class AqimController(QObject):
         prayer_ar = "Asr" if is_en else "العصر"
         if kind == "pre_adhan":
             badge, msg = format_alert_message("pre_adhan", prayer_ar, 5, self.config.message_tone, lang=lang)
+            hadith_txt, hadith_src = pick_hadith_with_source("pre_adhan", prayer_ar, lang=lang)
             self._preview_state = OverlayRenderState(
                 mode="card",
                 urgency="warning",
@@ -311,10 +318,13 @@ class AqimController(QObject):
                 countdown_text="05:00",
                 sub_label="Preview • Until Adhan" if is_en else "معاينة • متبقي على الأذان",
                 progress_ratio=0.0,
+                hadith_text=hadith_txt,
+                hadith_source=hadith_src,
             )
             urgent_sound = False
         elif kind == "adhan":
             badge, msg = format_alert_message("adhan", prayer_ar, 0, self.config.message_tone, lang=lang)
+            hadith_txt, hadith_src = pick_hadith_with_source("adhan", prayer_ar, lang=lang)
             self._preview_state = OverlayRenderState(
                 mode="card",
                 urgency="warning",
@@ -324,6 +334,8 @@ class AqimController(QObject):
                 countdown_text="19:45",
                 sub_label="Preview • Until Iqamah" if is_en else "معاينة • متبقي على الإقامة",
                 progress_ratio=0.05,
+                hadith_text=hadith_txt,
+                hadith_source=hadith_src,
             )
             urgent_sound = False
         elif kind == "pill":
@@ -340,6 +352,7 @@ class AqimController(QObject):
             urgent_sound = False
         else:  # "iqamah_urgent"
             badge, msg = format_alert_message("iqamah_urgent", prayer_ar, 5, self.config.message_tone, lang=lang)
+            hadith_txt, hadith_src = pick_hadith_with_source("iqamah_urgent", prayer_ar, lang=lang)
             self._preview_state = OverlayRenderState(
                 mode="card",
                 urgency="urgent",
@@ -349,6 +362,8 @@ class AqimController(QObject):
                 countdown_text="04:58",
                 sub_label="Preview • Last 5 minutes" if is_en else "معاينة • آخر 5 دقائق",
                 progress_ratio=0.75,
+                hadith_text=hadith_txt,
+                hadith_source=hadith_src,
             )
             urgent_sound = True
 
@@ -360,6 +375,8 @@ class AqimController(QObject):
                 profile=self.config.sound_profile,
             )
         self._tick()
+        if self.config.overlay_enabled and kind != "pill":
+            self.overlay.replay_island_animation()
 
     def _tick(self) -> None:
         now = datetime.now()
@@ -523,6 +540,8 @@ class AqimController(QObject):
             show_card = toast_active or in_sticky_iqamah or snap.phase == "adhan"
 
         if show_card:
+            lang = getattr(self.config, "ui_language", "ar")
+            hadith_txt, hadith_src = pick_hadith_with_source(snap.phase, snap.focus_prayer_ar, lang=lang)
             return OverlayRenderState(
                 mode="card",
                 urgency=snap.urgency,
@@ -532,6 +551,8 @@ class AqimController(QObject):
                 countdown_text=format_countdown(snap.seconds_remaining),
                 sub_label=snap.target_label,
                 progress_ratio=snap.progress_ratio,
+                hadith_text=hadith_txt,
+                hadith_source=hadith_src,
             )
 
         if mode == "always_pill":

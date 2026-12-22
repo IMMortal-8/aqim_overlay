@@ -1,4 +1,4 @@
-"""Unit tests for prayer times calculation, alert milestones, and config persistence."""
+﻿"""Unit tests for prayer times calculation, alert milestones, and config persistence."""
 
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -451,3 +451,53 @@ def test_discord_rich_presence_lifecycle():
     act_test = build_discord_activity(snap_idle, cfg, force_test=True)
     assert act_test is not None
     assert "Heading to pray" in act_test["details"]
+
+
+def test_dynamic_island_config_hadith_and_render(tmp_path: Path):
+    """Verify dynamic_island config persistence, Hadith lookup, and 3-stage QPainter rendering."""
+    from aqim_overlay.config import pick_hadith_with_source
+
+    cfg_path = tmp_path / "di_settings.json"
+    cfg = AppConfig(card_style="dynamic_island", position="top_center")
+    cfg.save(cfg_path)
+    loaded = AppConfig.load(cfg_path)
+    assert loaded.card_style == "dynamic_island"
+
+    h_ar, s_ar = pick_hadith_with_source("adhan", "العصر", lang="ar")
+    assert h_ar and s_ar
+    h_en, s_en = pick_hadith_with_source("adhan", "Asr", lang="en")
+    assert h_en and s_en
+
+    # Offscreen QPainter smoke test across all 3 morph stages
+    import os
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtGui import QImage
+    from PySide6.QtWidgets import QApplication
+    from aqim_overlay.overlay_widget import OverlayRenderState, OverlayWidget
+
+    app = QApplication.instance() or QApplication([])
+    widget = OverlayWidget(loaded)
+    widget._state = OverlayRenderState(
+        mode="card",
+        urgency="warning",
+        badge_text="🕌 حان أذان العصر",
+        message_text=h_ar,
+        prayer_ar="العصر",
+        countdown_text="19:45",
+        sub_label="متبقي على الإقامة",
+        progress_ratio=0.35,
+        hadith_text=h_ar,
+        hadith_source=s_ar,
+    )
+    widget._update_geometry_from_config()
+
+    for stage_t in ('dot', 'compact', 'expanded'):
+        widget._island.jump(stage_t)
+        img = QImage(widget.size(), QImage.Format.Format_ARGB32_Premultiplied)
+        img.fill(0)
+        widget.render(img)
+        assert not img.isNull()
+        assert img.width() == widget.width() and img.height() == widget.height()
+    widget.close()
+
+

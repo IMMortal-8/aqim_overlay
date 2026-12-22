@@ -243,8 +243,8 @@ class AppConfig:
     opacity: float = 0.92
     scale: str = "medium"  # "small" | "medium" | "large"
     theme: str = "glass_dark"  # "glass_dark" | "emerald_night" | "royal_gold" | "cyber_purple" | "minimal"
-    card_style: str = "classic"  # "classic" | "ring_badge" | "cyber_hud" | "banner_slim"
-    pill_style: str = "capsule"  # "capsule" | "compact_orb" | "hud_bar" | "floating_text"
+    card_style: str = "classic"  # "classic" | "ring_badge" | "cyber_hud" | "banner_slim" | "dynamic_island"
+    pill_style: str = "capsule"  # "capsule" | "compact_orb" | "hud_bar" | "floating_text" | "dynamic_island"
     message_tone: str = "faith"  # "faith" | "gamer" | "classic"
     show_quran_hadith: bool = True
     monitor_index: int = -1  # -1 = primary/auto, 0..N = specific monitor
@@ -323,9 +323,9 @@ class AppConfig:
             data["ui_layout"] = "classic"
         if data.get("ui_language") not in ("ar", "en"):
             data["ui_language"] = "ar"
-        if data.get("card_style") not in ("classic", "ring_badge", "cyber_hud", "banner_slim"):
+        if data.get("card_style") not in ("classic", "ring_badge", "cyber_hud", "banner_slim", "dynamic_island"):
             data["card_style"] = "classic"
-        if data.get("pill_style") not in ("capsule", "compact_orb", "hud_bar", "floating_text"):
+        if data.get("pill_style") not in ("capsule", "compact_orb", "hud_bar", "floating_text", "dynamic_island"):
             data["pill_style"] = "capsule"
         if data.get("asr_madhab") not in ("shafi", "hanafi"):
             data["asr_madhab"] = "shafi"
@@ -357,6 +357,98 @@ def _format_minutes_ar(minutes: int) -> str:
     if 3 <= minutes <= 10:
         return f"{minutes} دقائق"
     return f"{minutes} دقيقة"
+
+
+# Curated authentic Hadiths & Quranic verses with verified sources for Dynamic Island
+DYNAMIC_ISLAND_HADITHS_AR: Dict[str, List[tuple[str, str]]] = {
+    "pre_adhan": [
+        ("قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»", "متفق عليه"),
+        ("﴿حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ وَقُومُوا لِلَّهِ قَانِتِينَ﴾", "سورة البقرة : ٢٣٨"),
+        ("قال ﷺ: «مَنْ تَوَضَّأَ لِلصَّلَاةِ فَأَسْبَغَ الوُضُوءَ ثُمَّ مَشَى إِلَى الصَّلَاةِ المَكْتُوبَةِ غَفَرَ اللَّهُ لَهُ ذَنْبَهُ»", "رواه مسلم"),
+    ],
+    "adhan": [
+        ("قال ﷺ: «أَرِحْنَا بِهَا يَا بِلَالُ» — قُم إلى راحتك وطمأنينتك", "رواه أبو داود"),
+        ("﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾", "سورة النساء : ١٠٣"),
+        ("قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»", "متفق عليه"),
+        ("قال ﷺ: «الصَّلَاةُ نُورٌ»", "رواه مسلم"),
+    ],
+    "iqamah_window": [
+        ("قال ﷺ: «صَلَاةُ الجَمَاعَةِ تَفْضُلُ صَلَاةَ الفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً»", "متفق عليه"),
+        ("قال ﷺ: «أَوَّلُ مَا يُحَاسَبُ بِهِ العَبْدُ يَوْمَ القِيَامَةِ الصَّلَاةُ»", "صحيح الجامع"),
+        ("﴿وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ وَارْكَعُوا مَعَ الرَّاكِعِينَ﴾", "سورة البقرة : ٤٣"),
+    ],
+    "iqamah_urgent": [
+        ("قال ﷺ: «صَلَاةُ الجَمَاعَةِ تَفْضُلُ صَلَاةَ الفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً»", "متفق عليه"),
+        ("قال ﷺ: «لَوْ يَعْلَمُ النَّاسُ مَا فِي النِّدَاءِ وَالصَّفِّ الأَوَّلِ لَاسْتَهَمُوا عَلَيْهِ»", "متفق عليه"),
+        ("قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»", "متفق عليه"),
+    ],
+    "iqamah_now": [
+        ("﴿قَدْ أَفْلَحَ الْمُؤْمِنُونَ ۝ الَّذِينَ هُمْ فِي صَلَاتِهِمْ خَاشِعُونَ﴾", "سورة المؤمنون : ١-٢"),
+        ("قال ﷺ: «أَقْرَبُ مَا يَكُونُ العَبْدُ مِنْ رَبِّهِ وَهُوَ سَاجِدٌ»", "رواه مسلم"),
+    ],
+    "idle": [
+        ("قال ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ الصَّلَاةُ عَلَى وَقْتِهَا»", "متفق عليه"),
+        ("قال ﷺ: «مَنْ صَلَّى البَرْدَيْنِ دَخَلَ الجَنَّةَ»", "متفق عليه"),
+        ("﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾", "سورة النساء : ١٠٣"),
+    ],
+}
+
+DYNAMIC_ISLAND_HADITHS_EN: Dict[str, List[tuple[str, str]]] = {
+    "pre_adhan": [
+        ('Prophet ﷺ: "The most beloved deed to Allah is prayer performed on time."', "Bukhari & Muslim"),
+        ('"Maintain with care the obligatory prayers and the middle prayer."', "Quran 2:238"),
+    ],
+    "adhan": [
+        ('Prophet ﷺ: "O Bilal, call to prayer and give us comfort by it."', "Abu Dawud"),
+        ('"Indeed, prayer has been decreed upon the believers at specified times."', "Quran 4:103"),
+        ('Prophet ﷺ: "Prayer is light."', "Sahih Muslim"),
+    ],
+    "iqamah_window": [
+        ('Prophet ﷺ: "Prayer in congregation is twenty-seven degrees superior to praying alone."', "Bukhari & Muslim"),
+        ('Prophet ﷺ: "The first matter a servant will be asked about on the Day of Judgment is prayer."', "Authentic"),
+    ],
+    "iqamah_urgent": [
+        ('Prophet ﷺ: "Prayer in congregation is twenty-seven degrees superior to praying alone."', "Bukhari & Muslim"),
+        ('Prophet ﷺ: "The most beloved deed to Allah is prayer performed on time."', "Bukhari & Muslim"),
+    ],
+    "iqamah_now": [
+        ('"Certainly will the believers have succeeded: those who are humble in their prayer."', "Quran 23:1-2"),
+        ('Prophet ﷺ: "The closest a servant comes to his Lord is while prostrating."', "Sahih Muslim"),
+    ],
+    "idle": [
+        ('Prophet ﷺ: "The most beloved deed to Allah is prayer performed on time."', "Bukhari & Muslim"),
+        ('Prophet ﷺ: "Whoever prays the two cool prayers (Fajr & Asr) will enter Paradise."', "Bukhari & Muslim"),
+    ],
+}
+
+
+def pick_hadith_with_source(stage: str, prayer_name: str, lang: str = "ar") -> tuple[str, str]:
+    """Return (authentic_quote, source_reference) tailored to prayer & stage."""
+    if lang == "en":
+        if prayer_name == "Jumu'ah":
+            return (
+                "Blessed Friday — remember early arrival, Surah Al-Kahf, and Salawat upon the Prophet ﷺ.",
+                "Sunnah of Jumu'ah",
+            )
+        if prayer_name in ("Fajr", "Asr") and stage in ("pre_adhan", "idle"):
+            return (
+                'Prophet ﷺ: "Whoever prays the two cool prayers (Fajr & Asr) will enter Paradise."',
+                "Bukhari & Muslim",
+            )
+        pool = DYNAMIC_ISLAND_HADITHS_EN.get(stage) or DYNAMIC_ISLAND_HADITHS_EN["idle"]
+        idx = sum(ord(ch) for ch in prayer_name) % len(pool)
+        return pool[idx]
+
+    if prayer_name == "الجمعة":
+        return (
+            "يوم الجمعة — لا تنسَ التبكير وقراءة سورة الكهف والإكثار من الصلاة على النبي ﷺ",
+            "سنن الجمعة",
+        )
+    if prayer_name in ("الفجر", "العصر") and stage in ("pre_adhan", "idle"):
+        return ("قال ﷺ: «مَنْ صَلَّى البَرْدَيْنِ دَخَلَ الجَنَّةَ»", "متفق عليه")
+    pool = DYNAMIC_ISLAND_HADITHS_AR.get(stage) or DYNAMIC_ISLAND_HADITHS_AR["idle"]
+    idx = sum(ord(ch) for ch in prayer_name) % len(pool)
+    return pool[idx]
 
 
 # Verified Quranic verses and authentic Hadiths for prayer reminders

@@ -608,7 +608,15 @@
     }
     const scaleMap = { small: "0.9", medium: "1", large: "1.08" };
     mock.style.transform = `scale(${scaleMap[cfg.scale] || "1"})`;
-    if (cfg.message_tone === "faith") {
+    const hadithSrcEl = $("#mock-hadith-source");
+    if (cfg.card_style === "dynamic_island") {
+      $("#mock-badge").textContent = tr("🕌 حان وقت صلاة العصر", "🕌 Time for Asr Prayer");
+      $("#mock-msg").textContent = tr(
+        "قال ﷺ: «صَلَاةُ الجَمَاعَةِ تَفْضُلُ صَلَاةَ الفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً»",
+        'Prophet ﷺ: "Prayer in congregation is twenty-seven degrees superior to praying alone."'
+      );
+      if (hadithSrcEl) hadithSrcEl.textContent = tr("✦ متفق عليه", "✦ Bukhari & Muslim");
+    } else if (cfg.message_tone === "faith") {
       $("#mock-badge").textContent = tr("🕌 حان أذان العصر", "🕌 Time for Asr Adhan");
       $("#mock-msg").textContent = tr(
         "﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾",
@@ -1035,9 +1043,27 @@
     $$("#overlay-theme-swatches .swatch").forEach((btn) =>
       btn.addEventListener("click", () => persistConfig({ theme: btn.dataset.theme }))
     );
+    const replayMockDynamicIsland = () => {
+      const mock = $("#mock-overlay");
+      if (!mock) return;
+      mock.classList.remove("di-animating");
+      void mock.offsetWidth;
+      mock.classList.add("di-animating");
+    };
     $$("#card-style-picker .chip").forEach((btn) =>
-      btn.addEventListener("click", () => persistConfig({ card_style: btn.dataset.cardStyle }))
+      btn.addEventListener("click", () => {
+        const style = btn.dataset.cardStyle;
+        persistConfig({ card_style: style });
+        if (style === "dynamic_island") {
+          setTimeout(replayMockDynamicIsland, 30);
+        }
+      })
     );
+    $("#mock-overlay")?.addEventListener("click", () => {
+      if (state.config?.card_style === "dynamic_island") {
+        replayMockDynamicIsland();
+      }
+    });
     $$("#pill-style-picker .chip").forEach((btn) =>
       btn.addEventListener("click", () => persistConfig({ pill_style: btn.dataset.pillStyle }))
     );

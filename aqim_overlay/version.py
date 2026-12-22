@@ -4,7 +4,7 @@ from __future__ import annotations
 
 APP_NAME = "AqimOverlay"
 APP_DISPLAY_NAME_AR = "أَقِمْ"
-APP_VERSION = "2.7.0"
+APP_VERSION = "2.8.0"
 
 # Default remote update manifest URL (GitHub Releases API — used by standalone GitHub edition).
 # Users or maintainers can change this anytime from the Updates tab in settings.
@@ -24,25 +24,25 @@ WHATS_NEW_HIGHLIGHTS = {
     "subtitle_en": "We've added new features and polish to improve your Aqim Overlay experience:",
     "items": [
         {
-            "icon": "🎮",
-            "title_ar": "حالة الديسكورد التلقائية (Discord Activity)",
-            "desc_ar": "تتحدث حالتك في Discord تلقائياً وقت الصلاة إلى «رايح أصلي» مع حديث نبوي صحيح من البخاري ومسلم وعدّاد الإقامة، وتختفي تلقائياً بعدها (مع زر تشغيل/إيقاف وتجربة فورية).",
-            "title_en": "Automatic Discord Activity (Rich Presence)",
-            "desc_en": 'Automatically shows "Heading to pray" with an authentic Hadith and live Iqamah countdown on your Discord profile, then clears automatically (toggleable anytime in Alerts & Audio).',
-        },
-        {
             "icon": "✨",
-            "title_ar": "نافذة «ما الجديد» بعد كل تحديث",
-            "desc_ar": "من الآن فصاعداً، بعد كل تحديث تلقائي من Microsoft Store أو GitHub ستظهر لك خلاصة سريعة بأهم الإضافات الجديدة.",
-            "title_en": 'Automatic "What\'s New" Highlights',
-            "desc_en": "After every Microsoft Store or GitHub update, you'll see a clean summary of everything new right on first launch.",
+            "title_ar": "الجزيرة التفاعلية (Dynamic Island) بأنيميشن أبل",
+            "desc_ar": "نمط جديد كلياً يتحول بفيزياء نابض حقيقية من دويرة صغيرة إلى كبسولة ثم بطاقة حديث وآية بتصميم أسود عميق وحلقة ضوئية وتدرّج كشف للحديث.",
+            "title_en": "Apple-Style Dynamic Island Overlay",
+            "desc_en": "A brand-new spring-physics Dynamic Island style that morphs smoothly from a dot into a compact capsule and an expanded Hadith card with an obsidian finish, aurora rim, and live progress ring.",
         },
         {
-            "icon": "🌍",
-            "title_ar": "دعم كامل للغتين العربية والإنجليزية + ودجتات OBS",
-            "desc_ar": "تبديل فوري بين العربية والإنجليزية (RTL ↔ LTR) من الشريط العلوي، مع 4 ودجتات جاهزة للبث المباشر.",
-            "title_en": "Full Bilingual UI (Arabic & English) + OBS Widgets",
-            "desc_en": "Instant 1-click language switching in the top bar plus 4 ready-to-use transparent OBS / Streamlabs stream widgets.",
+            "icon": "🌙",
+            "title_ar": "جزيرة مصغّرة دائمة (Mini Dynamic Island)",
+            "desc_ar": "نفس التصميم الفاخر متاح الآن أيضاً كشريط مصغّر دائم بأرقام ثابتة العرض، ويتمدد تلقائياً للبطاقة عند دخول التنبيه ثم يعود كبسولة.",
+            "title_en": "Persistent Mini Dynamic Island",
+            "desc_en": "The same obsidian Dynamic Island design is now available as an always-on mini pill with tabular digits that expands automatically during alerts and collapses back.",
+        },
+        {
+            "icon": "🎮",
+            "title_ar": "حالة الديسكورد التلقائية + نافذة «ما الجديد»",
+            "desc_ar": "تحديث تلقائي لحالتك في Discord وقت الصلاة مع حديث نبوي صحيح وعدّاد الإقامة، وملخص تلقائي للميزات الجديدة بعد كل تحديث.",
+            "title_en": "Automatic Discord Activity + What's New",
+            "desc_en": "Auto-updates your Discord status around prayer time with an authentic Hadith and Iqamah timer, plus a concise summary on first launch after each update.",
         },
     ],
 }

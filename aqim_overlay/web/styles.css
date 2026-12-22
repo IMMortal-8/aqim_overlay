@@ -2617,6 +2617,126 @@ dialog::backdrop {
   display: none;
 }
 
+.mock-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mock-di-icon,
+.mock-hadith-source {
+  display: none;
+}
+
+.mock-msg-box {
+  display: contents;
+}
+
+@keyframes di-bloom-preview {
+  0% {
+    width: 52px;
+    min-height: 52px;
+    max-height: 52px;
+    border-radius: 999px;
+    transform: scale(0.75);
+    opacity: 0.4;
+  }
+  28% {
+    width: 260px;
+    min-height: 54px;
+    max-height: 54px;
+    border-radius: 999px;
+    transform: scale(1.02);
+    opacity: 1;
+  }
+  100% {
+    width: 420px;
+    min-height: 174px;
+    max-height: 220px;
+    border-radius: 28px;
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.mock-overlay[data-card-style="dynamic_island"] {
+  width: 420px;
+  border-radius: 28px;
+  padding: 16px 18px 14px;
+  background: linear-gradient(155deg, rgba(9, 12, 17, 0.98), rgba(4, 6, 10, 0.99));
+  border: 1.4px solid rgba(239, 68, 68, 0.58);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6), 0 0 36px rgba(239, 68, 68, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.mock-overlay[data-card-style="dynamic_island"].di-animating {
+  animation: di-bloom-preview 0.95s cubic-bezier(0.34, 1.38, 0.5, 1) both;
+}
+
+.mock-overlay[data-card-style="dynamic_island"] .mock-stripe {
+  display: none;
+}
+
+.mock-overlay[data-card-style="dynamic_island"] .mock-di-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1.2px solid rgba(239, 68, 68, 0.52);
+  color: #f87171;
+  font-size: 16px;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.32);
+  flex-shrink: 0;
+}
+
+.mock-overlay[data-card-style="dynamic_island"] .mock-badge {
+  color: #f8fafc;
+  font-size: 13.5px;
+}
+
+.mock-overlay[data-card-style="dynamic_island"] .mock-timer {
+  font-family: Consolas, monospace;
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  color: #f8fafc;
+}
+
+.mock-overlay[data-card-style="dynamic_island"] .mock-msg-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 10px;
+  padding: 10px 14px 8px 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-inline-start: 3px solid #ef4444;
+}
+
+.mock-overlay[data-card-style="dynamic_island"] .mock-msg {
+  margin: 0;
+  color: #f1f5f9;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.mock-overlay[data-card-style="dynamic_island"] .mock-hadith-source {
+  display: block;
+  align-self: flex-end;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #f87171;
+  opacity: 0.9;
+}
+
 .mock-pill {
   display: inline-flex;
   align-items: center;
@@ -3768,4 +3888,13 @@ input[type="checkbox"][switch].aqim-switch.fallback-switch:checked::after {
   justify-content: flex-end;
   padding-top: 6px;
   border-top: 1px solid var(--border);
+}
+
+
+.mock-pill[data-pill-style="dynamic_island"] {
+  background: linear-gradient(180deg, #111217, #020204);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(16, 185, 129, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  padding: 9px 20px;
+  min-width: 190px;
 }

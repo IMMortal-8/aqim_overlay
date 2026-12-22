@@ -17,6 +17,8 @@ a = Analysis(
     hiddenimports=[
         "aqim_overlay",
         "aqim_overlay.config",
+        "aqim_overlay.discord_rpc",
+        "aqim_overlay.island",
         "aqim_overlay.live_server",
         "aqim_overlay.main",
         "aqim_overlay.overlay_widget",

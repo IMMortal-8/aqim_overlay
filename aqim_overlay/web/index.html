@@ -347,10 +347,16 @@
                 <div class="mock-ring-dial"><span>04:58</span></div>
                 <div class="mock-body">
                   <div class="mock-top">
-                    <span class="mock-badge" id="mock-badge">⚡ الحق! إقامة العصر</span>
+                    <div class="mock-title-group">
+                      <span class="mock-di-icon" aria-hidden="true">☾</span>
+                      <span class="mock-badge" id="mock-badge">⚡ الحق! إقامة العصر</span>
+                    </div>
                     <span class="mock-timer">04:58</span>
                   </div>
-                  <p class="mock-msg" id="mock-msg">باقي 5 دقائق وتقام الصلاة — وقف اللعب والحق الجماعة!</p>
+                  <div class="mock-msg-box">
+                    <p class="mock-msg" id="mock-msg">باقي 5 دقائق وتقام الصلاة — وقف اللعب والحق الجماعة!</p>
+                    <span class="mock-hadith-source" id="mock-hadith-source">✦ متفق عليه</span>
+                  </div>
                   <div class="mock-progress"><div class="mock-progress-fill"></div></div>
                   <div class="mock-foot">
                     <span>متبقي على الإقامة</span>
@@ -386,14 +392,16 @@
 
               <h3 class="mt-20">شكل بطاقة التنبيه (الوضع الذكي / المؤقت)</h3>
               <div class="chip-selector" id="card-style-picker">
+                <button type="button" class="chip" data-card-style="dynamic_island">✨ الجزيرة التفاعلية (Dynamic Island)</button>
                 <button type="button" class="chip" data-card-style="classic">كلاسيكي</button>
                 <button type="button" class="chip" data-card-style="ring_badge">ساعة دائرية</button>
                 <button type="button" class="chip" data-card-style="cyber_hud">تكتيكي قيمنق</button>
-                <button type="button" class="chip" data-card-style="banner_slim">شريط مدمج (Dynamic Island)</button>
+                <button type="button" class="chip" data-card-style="banner_slim">شريط مدمج (Slim Banner)</button>
               </div>
 
               <h3 class="mt-20">شكل الشريط المصغّر الدائم (Mini Pill)</h3>
               <div class="chip-selector" id="pill-style-picker">
+                <button type="button" class="chip" data-pill-style="dynamic_island">✨ جزيرة مصغّرة (Dynamic Island)</button>
                 <button type="button" class="chip" data-pill-style="capsule">كبسولة</button>
                 <button type="button" class="chip" data-pill-style="compact_orb">دائرة مصغّرة</button>
                 <button type="button" class="chip" data-pill-style="hud_bar">تكتيكي HUD</button>

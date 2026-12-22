@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Optional
 
-from PySide6.QtCore import QEasingCurve, QPropertyAnimation, QRectF, Qt, QTimer
+from PySide6.QtCore import QElapsedTimer, QEasingCurve, QPropertyAnimation, QRectF, Qt, QTimer
 from PySide6.QtGui import (
     QColor,
     QFont,
@@ -14,10 +15,12 @@ from PySide6.QtGui import (
     QPainter,
     QPainterPath,
     QPen,
+    QRadialGradient,
 )
 from PySide6.QtWidgets import QWidget
 
 from aqim_overlay.config import AppConfig
+from aqim_overlay.island import PAD as ISLAND_PAD, WINDOW as ISLAND_WINDOW, IslandEngine
 from aqim_overlay.win32_overlay import (
     apply_click_through_no_activate,
     is_exclusive_fullscreen,
@@ -35,6 +38,24 @@ class OverlayRenderState:
     countdown_text: str
     sub_label: str
     progress_ratio: float  # 0.0 .. 1.0
+    hadith_text: str = ""
+    hadith_source: str = ""
+
+
+def _clamp(value: float, lo: float = 0.0, hi: float = 1.0) -> float:
+    return max(lo, min(hi, value))
+
+
+def _ease_out_cubic(x: float) -> float:
+    x = _clamp(x)
+    return 1.0 - (1.0 - x) ** 3
+
+
+def _ease_out_back(x: float, overshoot: float = 1.25) -> float:
+    x = _clamp(x)
+    c1 = overshoot
+    c3 = c1 + 1.0
+    return 1.0 + c3 * ((x - 1.0) ** 3) + c1 * ((x - 1.0) ** 2)
 
 
 _SCALE_FACTORS = {
@@ -132,6 +153,14 @@ class OverlayWidget(QWidget):
         self._fade_anim.setEasingCurve(QEasingCurve.Type.OutCubic)
         self._fade_anim.finished.connect(self._on_fade_finished)
 
+        # Apple-style spring-driven Dynamic Island
+        self._island = IslandEngine()
+        self._island_clock = QElapsedTimer()
+        self._island_timer = QTimer(self)
+        self._island_timer.setInterval(16)
+        self._island_timer.setTimerType(Qt.TimerType.PreciseTimer)
+        self._island_timer.timeout.connect(self._on_island_tick)
+
         # Responsive topmost refresh while visible (helps stay above FSO / borderless games)
         self._topmost_timer = QTimer(self)
         self._topmost_timer.setInterval(500)
@@ -140,47 +169,125 @@ class OverlayWidget(QWidget):
         self.setWindowOpacity(0.0)
         self._update_geometry_from_config()
 
+    def _is_dynamic_island_active(self) -> bool:
+        return (
+            self._state is not None
+            and (
+                (self._state.mode == "card" and getattr(self._config, "card_style", "classic") == "dynamic_island")
+                or (self._state.mode == "pill" and getattr(self._config, "pill_style", "capsule") == "dynamic_island")
+            )
+        )
+
+    def _on_island_tick(self) -> None:
+        dt = self._island_clock.restart() / 1000.0
+        alive = self._island.tick(dt)
+        if not alive and not self._target_visible:
+            self._island_timer.stop()
+            self.hide()
+            return
+        if self.isVisible():
+            self.update()
+
+    def _start_island(self) -> None:
+        self._fade_anim.stop()
+        self.setWindowOpacity(self._config.opacity)
+        self._island.compact_only = bool(self._state is not None and self._state.mode == "pill")
+        self._island.open()
+        if self._state is not None:
+            self._island.key = self._island_key(self._state)
+        self._island_clock.start()
+        if not self._island_timer.isActive():
+            self._island_timer.start()
+
+    @staticmethod
+    def _island_key(state: "OverlayRenderState") -> str:
+        return f"{state.urgency}|{state.hadith_text}|{state.prayer_ar}"
+
+    def replay_island_animation(self) -> None:
+        """Replay the full dot -> capsule -> expanded animation."""
+        if not self._is_dynamic_island_active():
+            return
+        self._target_visible = True
+        self._update_geometry_from_config()
+        if not self.isVisible():
+            self.show()
+            apply_click_through_no_activate(int(self.winId()))
+        self._island.reset()
+        self._start_island()
+        if not self._topmost_timer.isActive():
+            self._topmost_timer.start()
+
     def update_config(self, config: AppConfig) -> None:
+        prev_style = getattr(self._config, "card_style", "classic")
         self._config = config
         self._update_geometry_from_config()
         if self._target_visible:
             self.setWindowOpacity(self._config.opacity)
+            if self._is_dynamic_island_active() and prev_style != "dynamic_island":
+                self._start_island()
+            elif not self._is_dynamic_island_active():
+                self._island_timer.stop()
+                self._island.reset()
         self.update()
 
     def set_render_state(self, state: Optional[OverlayRenderState]) -> None:
         if state is None:
             self.hide_smooth()
             return
+        was_island = self._is_dynamic_island_active()
         mode_changed = self._state is None or self._state.mode != state.mode
         self._state = state
+        is_island = self._is_dynamic_island_active()
         if mode_changed:
             self._update_geometry_from_config()
+        if is_island and not was_island and self._target_visible:
+            self._start_island()
+        elif not is_island and was_island:
+            self._island_timer.stop()
+            self._island.reset()
+        elif is_island and self._target_visible:
+            if mode_changed:
+                self._island.compact_only = state.mode == "pill"
+                (self._island.compact if state.mode == "pill" else self._island.expand)()
+            self._island.notify(self._island_key(state))
         self.show_smooth()
         self.update()
 
     def show_smooth(self) -> None:
-        if not self._target_visible:
-            self._target_visible = True
-            self._update_geometry_from_config()
-            if not self.isVisible():
-                self.setWindowOpacity(0.0)
-                self.show()
-                apply_click_through_no_activate(int(self.winId()))
+        if self._target_visible:
+            return
+        self._target_visible = True
+        self._update_geometry_from_config()
+        if not self.isVisible():
+            self.setWindowOpacity(0.0)
+            self.show()
+            apply_click_through_no_activate(int(self.winId()))
+        if self._is_dynamic_island_active():
+            self._start_island()
+        else:
             self._fade_anim.stop()
             self._fade_anim.setStartValue(self.windowOpacity())
             self._fade_anim.setEndValue(self._config.opacity)
             self._fade_anim.start()
-            if not self._topmost_timer.isActive():
-                self._topmost_timer.start()
+        if not self._topmost_timer.isActive():
+            self._topmost_timer.start()
 
     def hide_smooth(self) -> None:
-        if self._target_visible or self.isVisible():
-            self._target_visible = False
-            self._topmost_timer.stop()
-            self._fade_anim.stop()
-            self._fade_anim.setStartValue(self.windowOpacity())
-            self._fade_anim.setEndValue(0.0)
-            self._fade_anim.start()
+        if not (self._target_visible or self.isVisible()):
+            return
+        self._target_visible = False
+        self._topmost_timer.stop()
+        if self._is_dynamic_island_active() and self.isVisible():
+            self._island.close()
+            if not self._island_timer.isActive():
+                self._island_clock.start()
+                self._island_timer.start()
+            return
+        self._island_timer.stop()
+        self._fade_anim.stop()
+        self._fade_anim.setStartValue(self.windowOpacity())
+        self._fade_anim.setEndValue(0.0)
+        self._fade_anim.start()
 
     def _on_fade_finished(self) -> None:
         if not self._target_visible and self.windowOpacity() <= 0.01:
@@ -222,7 +329,10 @@ class OverlayWidget(QWidget):
         mode = self._state.mode if self._state else "pill"
         if mode == "pill":
             p_style = getattr(self._config, "pill_style", "capsule")
-            if p_style == "compact_orb":
+            if p_style == "dynamic_island":
+                w = int(round(ISLAND_WINDOW[0] * s))
+                h = int(round(ISLAND_WINDOW[1] * s))
+            elif p_style == "compact_orb":
                 w = int(round(98 * s))
                 h = int(round(98 * s))
             elif p_style == "hud_bar":
@@ -236,7 +346,10 @@ class OverlayWidget(QWidget):
                 h = int(round(44 * s))
         else:
             c_style = getattr(self._config, "card_style", "classic")
-            if c_style == "banner_slim":
+            if c_style == "dynamic_island":
+                w = int(round(ISLAND_WINDOW[0] * s))
+                h = int(round(ISLAND_WINDOW[1] * s))
+            elif c_style == "banner_slim":
                 w = int(round(430 * s))
                 h = int(round(88 * s))
             elif c_style == "ring_badge":
@@ -258,6 +371,11 @@ class OverlayWidget(QWidget):
         geo = screen.geometry()
         mx = int(self._config.margin_x)
         my = int(self._config.margin_y)
+        # Compensate for the 16*s transparent glow/overshoot padding on Dynamic Island
+        if self._is_dynamic_island_active():
+            pad_comp = int(round(ISLAND_PAD * s))
+            mx -= pad_comp
+            my -= pad_comp
         pos = self._config.position
 
         if pos == "top_left":
@@ -289,6 +407,21 @@ class OverlayWidget(QWidget):
         theme = _THEMES.get(self._config.theme, _THEMES["glass_dark"])
         accent = _ACCENTS.get(self._state.urgency, _ACCENTS["calm"])
         s = self._scale()
+
+        if self._is_dynamic_island_active():
+            self._island.paint(
+                painter,
+                self.width(),
+                self.height(),
+                s,
+                self._config.position,
+                accent,
+                self._config.theme,
+                self._state,
+                getattr(self._config, "ui_language", "ar") == "en",
+                getattr(self._config, "hotkey_dismiss", "Ctrl+Alt+S") or "Ctrl+Alt+S",
+            )
+            return
 
         rect = QRectF(1.5, 1.5, self.width() - 3.0, self.height() - 3.0)
         c_style = getattr(self._config, "card_style", "classic")
